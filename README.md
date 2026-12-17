@@ -1,4 +1,9 @@
-# RomExtract
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/title-dark.svg">
+    <img src="docs/title-light.svg" width="500" alt="RomExtract">
+  </picture>
+</h1>
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
 
@@ -124,6 +129,10 @@ A game that needs its own decoder can be added as a `.py` file with `MODULE = {.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
 - **Arcade ROMs.** Arcade ROMs in SNK 40th and Cowabunga need MAME set rebuilding and aren't extracted.
 - **Headerless ROMs.** These are saved only when their hash is in a database. Intellivision and ColecoVision ROMs can be found inside larger files; turn on **Deep scan** for very large ones. Atari 2600 ROMs are recognised only as separate files.
+
+## Logo
+
+The logo is made by `docs/make_logo.py`, which writes `docs/logo.svg`, the light and dark titles and the app's copy. Change sizes or colours there and run it again.
 
 ## Tests
 

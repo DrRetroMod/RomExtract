@@ -130,6 +130,9 @@ class Handler(BaseHTTPRequestHandler):
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
                 html = f.read().replace(b"__TOKEN__", TOKEN.encode()).replace(b"__VERSION__", __version__.encode())
             return self._send(200, html, "text/html; charset=utf-8")
+        if u.path == "/logo.svg":   # public: just the icon
+            with open(os.path.join(STATIC, "logo.svg"), "rb") as f:
+                return self._send(200, f.read(), "image/svg+xml")
         if not self._authed():
             return self._send(403, {"error": "forbidden"})
         if u.path == "/api/state":
