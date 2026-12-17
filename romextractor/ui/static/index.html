@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RomExtract</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
 :root{
   --bg:#f5f5f7;--panel:#fff;--side:#ececef;--line:#dcdce1;--text:#1d1d1f;--muted:#6e6e73;
@@ -19,7 +20,7 @@ body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Ne
 button{font:inherit;color:inherit}
 aside{width:290px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
 .brand{padding:18px 16px 10px;display:flex;align-items:center;gap:10px}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0a66ff,#7b3bff);display:grid;place-items:center;color:#fff;font-weight:700}
+.brand .logo{width:32px;height:32px;flex:none}
 .brand b{font-size:15px}.brand span{color:var(--muted);font-size:11px;display:block}
 .search{margin:4px 12px 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);width:calc(100% - 24px)}
 nav{overflow:auto;flex:1;padding:0 8px 12px}
@@ -104,7 +105,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
 </head>
 <body>
 <aside>
-  <div class="brand"><div class="logo">R</div><div><b>RomExtract</b><span>v__VERSION__ · verified with No-Intro</span></div></div>
+  <div class="brand"><img class="logo" src="/logo.svg" alt=""><div><b>RomExtract</b><span>v__VERSION__ · verified with No-Intro</span></div></div>
   <input class="search" id="q" placeholder="Filter collections" oninput="renderNav()">
   <nav id="nav"></nav>
   <div class="sidefoot">
