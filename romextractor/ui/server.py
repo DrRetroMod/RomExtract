@@ -102,7 +102,7 @@ def new_collection(d):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ROMExtractor/" + __version__
+    server_version = "RomExtract/" + __version__
 
     def log_message(self, *a):
         pass
@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         if u.path in ("/", "/index.html"):
             if q.get("t", [""])[0] != TOKEN:
-                return self._send(403, b"Open ROM Extractor from its launcher.", "text/plain")
+                return self._send(403, b"Open RomExtract from its launcher.", "text/plain")
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
                 html = f.read().replace(b"__TOKEN__", TOKEN.encode()).replace(b"__VERSION__", __version__.encode())
             return self._send(200, html, "text/html; charset=utf-8")
@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port=0, open_browser=True):
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = "http://127.0.0.1:%d/?t=%s" % (httpd.server_address[1], TOKEN)
-    print("ROM Extractor %s running at %s" % (__version__, url))
+    print("RomExtract %s running at %s" % (__version__, url))
     print("Close this window (or press Ctrl+C) to quit.")
     if open_browser:
         threading.Timer(0.3, lambda: _open(url)).start()

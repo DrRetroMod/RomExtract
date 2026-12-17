@@ -7,7 +7,7 @@ A module is either
   * ``<id>.py``   – defines ``MODULE = {...}`` and optionally ``register(api)``.
 
 Modules load from the built-in ``collections`` folder and from the user
-folder (``~/Library/Application Support/ROM Extractor/collections`` on macOS),
+folder (``~/Library/Application Support/RomExtract/collections`` on macOS),
 so new games can be added without touching the code.
 """
 from __future__ import annotations
@@ -25,8 +25,8 @@ BUILTIN_DIR = os.path.join(os.path.dirname(__file__), "collections")
 def user_dir():
     home = os.path.expanduser("~")
     if os.path.isdir(os.path.join(home, "Library")):
-        return os.path.join(home, "Library/Application Support/ROM Extractor/collections")
-    return os.path.join(home, ".config/rom-extractor/collections")
+        return os.path.join(home, "Library/Application Support/RomExtract/collections")
+    return os.path.join(home, ".config/romextract/collections")
 
 
 class Collection:

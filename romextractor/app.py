@@ -10,15 +10,18 @@ from typing import Callable, Optional
 from . import crypto, db as dbmod, modules
 from .scanner import Scanner
 
-APP_NAME = "ROM Extractor"
+APP_NAME = "RomExtract"
 
 
 def support_dir():
     home = os.path.expanduser("~")
     if os.path.isdir(os.path.join(home, "Library")):
         d = os.path.join(home, "Library/Application Support", APP_NAME)
+        old = os.path.join(home, "Library/Application Support", "ROM Extractor")
+        if os.path.isdir(old) and not os.path.exists(d):
+            os.rename(old, d)          # keep settings from before the rename
     else:
-        d = os.path.join(home, ".config", "rom-extractor")
+        d = os.path.join(home, ".config", "romextract")
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -27,7 +30,7 @@ PROJECT_DATS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 DEFAULTS = {
     "inputs": [],
-    "output": os.path.join(os.path.expanduser("~"), "ROM Extractor Output"),
+    "output": os.path.join(os.path.expanduser("~"), "RomExtract Output"),
     "dat_paths": [],            # extra DAT files/folders
     "key_files": [],            # prod.keys, title.keys, keys.txt, otp.bin ...
     "auto_keys": True,          # look in Ryujinx/yuzu/Dolphin folders
