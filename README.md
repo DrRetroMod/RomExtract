@@ -5,6 +5,9 @@
   </picture>
 </h1>
 
+> [!WARNING]
+> **RomExtract is in alpha (0.0.1).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
 
 It isn't limited to the collections listed below. It also works on games nobody has written a module for. A ROM sitting in a save state, a memory dump or a `.dol` executable is found by its header and named by its hash.
