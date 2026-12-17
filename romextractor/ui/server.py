@@ -15,7 +15,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .. import __version__, app, modules
+from .. import VERSION_LABEL, __version__, app, modules
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 TOKEN = os.environ.get("ROMEXTRACTOR_TOKEN") or secrets.token_urlsafe(18)
@@ -128,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("t", [""])[0] != TOKEN:
                 return self._send(403, b"Open RomExtract from its launcher.", "text/plain")
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
-                html = f.read().replace(b"__TOKEN__", TOKEN.encode()).replace(b"__VERSION__", __version__.encode())
+                html = f.read().replace(b"__TOKEN__", TOKEN.encode()).replace(b"__VERSION__", VERSION_LABEL.encode())
             return self._send(200, html, "text/html; charset=utf-8")
         if u.path == "/logo.svg":   # public: just the icon
             with open(os.path.join(STATIC, "logo.svg"), "rb") as f:
@@ -194,7 +194,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port=0, open_browser=True):
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = "http://127.0.0.1:%d/?t=%s" % (httpd.server_address[1], TOKEN)
-    print("RomExtract %s running at %s" % (__version__, url))
+    print("RomExtract %s running at %s" % (VERSION_LABEL, url))
     print("Close this window (or press Ctrl+C) to quit.")
     if open_browser:
         threading.Timer(0.3, lambda: _open(url)).start()

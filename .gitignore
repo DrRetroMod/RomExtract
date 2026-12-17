@@ -10,3 +10,5 @@ __pycache__/
 .DS_Store
 # Local output
 RomExtract Output/
+# Local tool settings
+.claude/

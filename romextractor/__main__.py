@@ -9,13 +9,13 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import __version__
+from . import VERSION_LABEL
 from .app import load_settings, run_scan
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="romextractor", description="Find and extract ROMs from game collections, disc images, archives and save states.")
-    ap.add_argument("--version", action="version", version=__version__)
+    ap.add_argument("--version", action="version", version="RomExtract " + VERSION_LABEL)
     sub = ap.add_subparsers(dest="cmd")
 
     sc = sub.add_parser("scan", help="scan files/folders and extract verified ROMs")
