@@ -1,4 +1,4 @@
-# ROM Extractor
+# RomExtract
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
 
@@ -6,7 +6,7 @@ It isn't limited to the collections listed below. It also works on games nobody 
 
 ## Start it
 
-Double-click **`ROM Extractor.command`**, or from a terminal:
+Double-click **`RomExtract.command`**, or from a terminal:
 
 ```bash
 /usr/bin/python3 -m romextractor
@@ -86,7 +86,7 @@ The Sega Mega Drive Mini is deliberately left out because it's hardware.
 There are two ways to add a game:
 
 - Click **＋ Add collection** in the app.
-- Drop a JSON file into `~/Library/Application Support/ROM Extractor/collections/`.
+- Drop a JSON file into `~/Library/Application Support/RomExtract/collections/`.
 
 A collection file looks like this:
 

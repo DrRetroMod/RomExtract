@@ -333,8 +333,8 @@ RDB_WANTED = [
 
 def _cache_dir():
     d = os.environ.get("ROMEXTRACTOR_CACHE") or os.path.join(
-        os.path.expanduser("~"), "Library/Caches/ROM Extractor"
-        if os.path.isdir(os.path.expanduser("~/Library")) else ".cache/rom-extractor")
+        os.path.expanduser("~"), "Library/Caches/RomExtract"
+        if os.path.isdir(os.path.expanduser("~/Library")) else ".cache/romextract")
     os.makedirs(d, exist_ok=True)
     return d
 
