@@ -1,0 +1,290 @@
+"""Disc filesystems: GameCube (GCM/ISO and embedded TGC), Wii (encrypted
+partitions, decrypted on the fly), ISO9660 (PS2/PC discs) and XDVDFS
+(original Xbox / Xbox 360 game partitions)."""
+from __future__ import annotations
+
+import struct
+from typing import List, Optional
+
+from .blob import Blob, TransformBlob
+from . import crypto
+
+GC_MAGIC = 0xC2339F3D
+WII_MAGIC = 0x5D1C9EA3
+TGC_MAGIC = 0xAE0F38A2
+
+
+# ------------------------------------------------------- GameCube FST ---
+def _fst_files(blob: Blob, fst_off: int, fst_size: int, shift: int = 0,
+               file_base_adjust: int = 0, prefix: str = "") -> List[Blob]:
+    if fst_off <= 0 or fst_size <= 12 or fst_off + fst_size > blob.size or fst_size > 64 << 20:
+        return []
+    fst = blob.read(fst_off, fst_size)
+    total = struct.unpack(">I", fst[8:12])[0]
+    if total == 0 or total * 12 > len(fst):
+        return []
+    strtab = fst[total * 12:]
+
+    def name_at(o):
+        e = strtab.find(b"\0", o)
+        return strtab[o:e if e >= 0 else None].decode("shift_jis", "replace")
+
+    out: List[Blob] = []
+    dir_stack = [(total, "")]
+    for i in range(1, total):
+        while dir_stack and i >= dir_stack[-1][0]:
+            dir_stack.pop()
+        word, a, b = struct.unpack(">III", fst[i * 12:i * 12 + 12])
+        is_dir = word >> 24
+        name = name_at(word & 0xFFFFFF)
+        path = (dir_stack[-1][1] if dir_stack else "") + name
+        if is_dir:
+            dir_stack.append((b, path + "/"))
+            continue
+        off = (a << shift) + file_base_adjust
+        if b and 0 <= off and off + b <= blob.size:
+            out.append(blob.slice(off, b, prefix + path))
+    return out
+
+
+def _gc_system_files(blob: Blob, prefix: str = "", shift: int = 0) -> List[Blob]:
+    out = []
+    dol = blob.u32be(0x420) << shift
+    if 0 < dol < blob.size:
+        # DOL size: max(section offset + size) over 18 sections
+        h = blob.read(dol, 0x100)
+        if len(h) == 0x100:
+            offs = struct.unpack(">18I", h[:72])
+            sizes = struct.unpack(">18I", h[0x90:0x90 + 72])
+            end = max([o + s for o, s in zip(offs, sizes) if o] or [0x100])
+            out.append(blob.slice(dol, end, prefix + "sys/main.dol"))
+    return out
+
+
+def gcm_files(blob: Blob) -> List[Blob]:
+    if blob.size < 0x440 or blob.u32be(0x1C) != GC_MAGIC:
+        return []
+    files = _fst_files(blob, blob.u32be(0x424), blob.u32be(0x428))
+    return _gc_system_files(blob) + files
+
+
+def tgc_files(blob: Blob) -> List[Blob]:
+    """TGC: a GameCube disc embedded in a file (used by the Zelda/OoT discs)."""
+    if blob.size < 0x40 or blob.u32be(0) != TGC_MAGIC:
+        return []
+    h = struct.unpack(">14I", blob.read(0, 56))
+    hdr_size, fst_real, fst_size = h[2], h[4], h[5]
+    dol_real, dol_size = h[7], h[8]
+    file_area_real, file_area_virtual = h[9], h[13]
+    adjust = file_area_real - file_area_virtual
+    out = []
+    if 0 < dol_real < blob.size and dol_size:
+        out.append(blob.slice(dol_real, dol_size, "sys/main.dol"))
+    files = _fst_files(blob, fst_real, fst_size, 0, adjust)
+    if not files:  # some TGCs store real offsets in the FST
+        files = _fst_files(blob, fst_real, fst_size, 0, 0)
+    return out + files
+
+
+# ---------------------------------------------------------------- Wii ---
+def wii_partitions(blob: Blob, common_keys: List[bytes]) -> List[Blob]:
+    """Decrypt every partition of a Wii disc image (all four groups) and
+    return each partition's files plus its main.dol."""
+    if blob.size < 0x50000 or blob.u32be(0x18) != WII_MAGIC:
+        return []
+    if not crypto.available():
+        raise crypto.CryptoMissing("Wii discs need the 'cryptography' module")
+    if not common_keys:
+        raise crypto.KeyMissing("Wii common key (add a keys file or Wii/Wii U otp.bin)")
+    out: List[Blob] = []
+    for g in range(4):
+        count, table = struct.unpack(">II", blob.read(0x40000 + g * 8, 8))
+        table <<= 2
+        for i in range(min(count, 64)):
+            poff, ptype = struct.unpack(">II", blob.read(table + i * 8, 8))
+            poff <<= 2
+            part = _wii_partition(blob, poff, common_keys, "partition %d.%d" % (g, i))
+            if part is None:
+                continue
+            gid = part.read(0, 6).decode("ascii", "replace")
+            label = {0: "DATA", 1: "UPDATE", 2: "CHANNEL"}.get(ptype, "P-" + gid[:4])
+            prefix = label + "/"
+            part.name = "%s (%s)" % (label, gid)
+            files = _fst_files(part, part.u32be(0x424) << 2, part.u32be(0x428) << 2, shift=2)
+            out.extend(_gc_system_files(part, "", shift=2))
+            out.extend(files)
+    return out
+
+
+def _wii_partition(blob: Blob, poff: int, common_keys, name) -> Optional[Blob]:
+    tik = blob.read(poff, 0x2C0)
+    if len(tik) < 0x2C0:
+        return None
+    enc_key = tik[0x1BF:0x1CF]
+    iv = tik[0x1DC:0x1E4] + bytes(8)
+    key_index = tik[0x1F1]
+    data_off = poff + (struct.unpack(">I", tik[0x2B8:0x2BC])[0] << 2)
+    data_size = struct.unpack(">I", tik[0x2BC:0x2C0])[0] << 2
+    keys = list(common_keys)
+    if key_index < len(keys):
+        keys.insert(0, keys.pop(key_index))
+    for ck in keys:
+        title_key = crypto.aes_cbc_decrypt(ck, iv, enc_key)
+        first = blob.read(data_off, 0x8000)
+        if len(first) < 0x8000:
+            return None
+        plain = crypto.aes_cbc_decrypt(title_key, first[0x3D0:0x3E0], first[0x400:])
+        if struct.unpack(">I", plain[0x18:0x1C])[0] == WII_MAGIC:
+            clusters = data_size // 0x8000
+
+            def block(i, tk=title_key, base=data_off):
+                c = blob.read(base + i * 0x8000, 0x8000)
+                if len(c) < 0x8000:
+                    return bytes(0x7C00)
+                return crypto.aes_cbc_decrypt(tk, c[0x3D0:0x3E0], c[0x400:])
+
+            return TransformBlob(clusters * 0x7C00, 0x7C00, block, name=name, parent=blob)
+    return None
+
+
+# ------------------------------------------------------------ ISO9660 ---
+def iso9660_files(blob: Blob) -> List[Blob]:
+    pvd = blob.read(0x8000, 0x800)
+    if len(pvd) < 0x800 or pvd[1:6] != b"CD001":
+        return []
+    # Some images are raw 2352-byte sector dumps; only 2048-byte images here.
+    root = pvd[156:156 + 34]
+    out: List[Blob] = []
+    seen = set()
+
+    def walk(extent, size, path, depth):
+        if depth > 16 or (extent, size) in seen:
+            return
+        seen.add((extent, size))
+        data = blob.read(extent * 2048, min(size, 16 << 20))
+        p = 0
+        while p < len(data):
+            ln = data[p]
+            if ln == 0:
+                p = (p // 2048 + 1) * 2048
+                continue
+            rec = data[p:p + ln]
+            p += ln
+            if len(rec) < 34:
+                break
+            ext = struct.unpack("<I", rec[2:6])[0]
+            sz = struct.unpack("<I", rec[10:14])[0]
+            flags = rec[25]
+            nl = rec[32]
+            name = rec[33:33 + nl]
+            if name in (b"\0", b"\1"):
+                continue
+            nm = name.decode("latin-1", "replace").split(";")[0]
+            if flags & 2:
+                walk(ext, sz, path + nm + "/", depth + 1)
+            elif sz and ext * 2048 + sz <= blob.size:
+                out.append(blob.slice(ext * 2048, sz, path + nm))
+
+    walk(struct.unpack("<I", root[2:6])[0], struct.unpack("<I", root[10:14])[0], "", 0)
+    return out
+
+
+# ------------------------------------------------------------- XDVDFS ---
+XDVD_MAGIC = b"MICROSOFT*XBOX*MEDIA"
+XDVD_OFFSETS = (0, 0x18300000, 0xFD90000, 0x2080000)
+
+
+def xdvdfs_files(blob: Blob) -> List[Blob]:
+    base = None
+    for o in XDVD_OFFSETS:
+        if blob.read(o + 0x10000, 20) == XDVD_MAGIC:
+            base = o
+            break
+    if base is None:
+        return []
+    hdr = blob.read(base + 0x10000, 0x20)
+    root_sector, root_size = struct.unpack("<II", hdr[20:28])
+    out: List[Blob] = []
+
+    def walk(sector, size, path, depth):
+        if depth > 32 or size == 0:
+            return
+        d = blob.read(base + sector * 2048, min(size, 8 << 20))
+        stack = [0]
+        visited = set()
+        while stack:
+            off = stack.pop()
+            if off in visited or off + 14 > len(d):
+                continue
+            visited.add(off)
+            left, right, start, fsize, attr, nl = struct.unpack("<HHIIBB", d[off:off + 14])
+            if left == 0xFFFF:
+                continue
+            name = d[off + 14:off + 14 + nl].decode("latin-1", "replace")
+            if left:
+                stack.append(left * 4)
+            if right:
+                stack.append(right * 4)
+            if attr & 0x10:
+                walk(start, fsize, path + name + "/", depth + 1)
+            elif fsize:
+                o = base + start * 2048
+                if o + fsize <= blob.size:
+                    out.append(blob.slice(o, fsize, path + name))
+
+    walk(root_sector, root_size, "", 0)
+    return out
+
+
+# ------------------------------------------------- CISO (Dolphin/USB Loader) ---
+CISO_MAP = 0x8000 - 8
+
+
+def ciso_image(blob: Blob) -> Optional[Blob]:
+    """Compact ISO: 'CISO', u32 LE block size, then a one-byte-per-block map.
+    Present blocks are stored in order from 0x8000; absent ones read as zeros."""
+    if blob.size < 0x8000 or blob.read(0, 4) != b"CISO":
+        return None
+    bs = blob.u32le(4)
+    if bs == 0 or bs & (bs - 1) or bs > 64 << 20:
+        return None
+    m = blob.read(8, CISO_MAP)
+    where, stored = {}, 0
+    last = -1
+    for i, used in enumerate(m):
+        if used:
+            where[i] = 0x8000 + stored * bs
+            stored += 1
+            last = i
+    if last < 0:
+        return None
+
+    name = (blob.name or "disc").rsplit(".", 1)[0] + " [ciso].iso"
+    return CisoBlob(blob, bs, where, (last + 1) * bs, name)
+
+
+class CisoBlob(Blob):
+    """Direct offset mapping onto the .ciso file: reads copy only the bytes
+    asked for (no whole-block decoding), so scattered small reads stay cheap."""
+
+    def __init__(self, parent: Blob, bs: int, where: dict, size: int, name: str):
+        self.parent, self.bs, self.where, self.size, self.name = parent, bs, where, size, name
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        parts = []
+        while n > 0:
+            blk, inner = divmod(off, self.bs)
+            take = min(n, self.bs - inner)
+            src = self.where.get(blk)
+            if src is None:
+                parts.append(bytes(take))
+            else:
+                d = self.parent.read(src + inner, take)
+                parts.append(d + bytes(take - len(d)))
+            off += take
+            n -= take
+        return parts[0] if len(parts) == 1 else b"".join(parts)
+

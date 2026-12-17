@@ -1,0 +1,35 @@
+{
+  "title": "Super Smash Bros. Brawl (Masterpieces)",
+  "group": "Nintendo",
+  "platform": "Wii disc",
+  "source": "Wii disc image (.iso / .wbfs not supported) or a Dolphin 'Extract Entire Disc' folder",
+  "how": "Every Wii partition is decrypted on the fly. NES Masterpieces are found inside each channel's main.dol, N64 ROMs are the 'rom' files, and the SNES ones are Virtual Console .rom files.",
+  "needs": [
+    "The Wii common key: put your keys file or a Wii/Wii U otp.bin in Settings → Key files. Not needed for a Dolphin-extracted folder.",
+    "SNES Masterpieces (Super Mario World, F-Zero, Super Metroid) have their audio samples moved to a .pcm file by the Virtual Console. They are saved as unverified until restored with vcromclaim's snesrestore."
+  ],
+  "status": "partial",
+  "match": [
+    "rsbp01",
+    "rsbe01",
+    "rsbj01",
+    "smash bros. brawl",
+    "p-ha8e"
+  ],
+  "expected": [
+    "Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De) (Rev 1)",
+    "Lylatwars (Europe) (En,Fr,De)",
+    "Donkey Kong (World) (Rev 1)",
+    "Ice Climber",
+    "Kid Icarus",
+    "Kirby's Adventure (Europe)",
+    "Kirby's Adventure (France)",
+    "Legend of Zelda, The (Europe) (Rev 1) (Virtual Console)",
+    "Super Mario Bros. (Europe)",
+    "Super Mario Bros. 2",
+    "F-Zero",
+    "Super Mario World",
+    "Super Metroid"
+  ],
+  "id": "smash-brawl"
+}

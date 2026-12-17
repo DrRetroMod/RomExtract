@@ -1,0 +1,20 @@
+{
+  "title": "The Legend of Zelda: Ocarina of Time & Master Quest",
+  "group": "Nintendo",
+  "platform": "GameCube disc",
+  "source": "Disc image (.iso / .gcm)",
+  "how": "Add the disc image. Both N64 ROMs are inside embedded .tgc images and are verified against No-Intro.",
+  "needs": [],
+  "status": "supported",
+  "match": [
+    "d43p01",
+    "d43e01",
+    "d43j01",
+    "master quest"
+  ],
+  "expected": [
+    "Legend of Zelda, The - Ocarina of Time - Master Quest (Europe) (En,Fr,De) (Zelda Collection)",
+    "Legend of Zelda, The - Ocarina of Time (Europe) (GameCube)"
+  ],
+  "id": "zelda-oot-master-quest"
+}

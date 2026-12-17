@@ -1,0 +1,28 @@
+{
+  "title": "NEOGEO POCKET COLOR SELECTION Vol. 1",
+  "group": "SNK",
+  "platform": "Steam",
+  "source": "Steam install folder",
+  "how": "The ROMs and the NGP/NGPC BIOS sit in Data/game/SNK/NGPC. They are found, verified and named.",
+  "needs": [],
+  "status": "supported",
+  "match": [
+    "neogeo pocket color selection",
+    "ngpc"
+  ],
+  "expected": [
+    "Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana",
+    "Crush Roller (World) (En,Ja)",
+    "Dark Arms - Beast Buster 1999",
+    "Fatal Fury F-Contact - Pocket Fighting Series",
+    "King of Fighters R-2 - Pocket Fighting Series",
+    "Last Blade, The - Beyond the Destiny",
+    "Metal Slug - 1st Mission",
+    "Metal Slug - 2nd Mission",
+    "Neo Turf Masters",
+    "Samurai Shodown_ 2",
+    "SNK Gals' Fighters (Japan???)",
+    "SNK Gals' Fighters (USA, Europe)"
+  ],
+  "id": "ngpc-selection-1"
+}

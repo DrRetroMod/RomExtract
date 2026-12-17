@@ -1,0 +1,37 @@
+{
+  "title": "Sonic Mega Collection Plus",
+  "group": "SEGA",
+  "platform": "PS2 / Xbox / PC",
+  "source": "Disc image (.iso) or install folder",
+  "how": "The disc filesystem is read; ROMs are found whether stored plainly, zlib-compressed, PRS-compressed or in the Mega Collection .dat format.",
+  "needs": [],
+  "status": "best-effort",
+  "match": [
+    "mega collection plus",
+    "slus_210",
+    "sles_52"
+  ],
+  "expected": [
+    "Dr. Robotnik's Mean Bean Machine (USA, Europe)",
+    "Sonic Blast (World)",
+    "Sonic Chaos (USA, Europe, Brazil) (En)",
+    "Sonic Drift (Japan) (En)",
+    "Sonic Labyrinth (World)",
+    "Sonic The Hedgehog (World) (Rev A)",
+    "Comix Zone (Europe) (En,Fr,De,Es)",
+    "Dr. Robotnik's Mean Bean Machine (Europe)",
+    "Flicky (USA, Europe)",
+    "Ooze, The (Europe)",
+    "Ristar (USA, Europe) (Beta)",
+    "Sonic & Knuckles (World)",
+    "Sonic & Knuckles + Sonic The Hedgehog (USA, Europe) (Lock-on Combination)",
+    "Sonic & Knuckles + Sonic the Hedgehog 2",
+    "Sonic & Knuckles + Sonic the Hedgehog 3",
+    "Sonic 3 (Europe)",
+    "Sonic 3D Blast (USA, Europe, Korea) (En)",
+    "Sonic Spinball (Europe)",
+    "Sonic The Hedgehog (World) (Sonic Mega Collection)",
+    "Sonic The Hedgehog 2 (World) (Rev A) (Sonic Mega Collection)"
+  ],
+  "id": "sonic-mega-collection-plus"
+}

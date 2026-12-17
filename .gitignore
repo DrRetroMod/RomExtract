@@ -1,0 +1,12 @@
+# Third-party DATs are used locally but not redistributed
+dats/
+# Never commit console keys
+*.keys
+keys.txt
+otp.bin
+# Python / macOS
+__pycache__/
+*.pyc
+.DS_Store
+# Local output
+ROM Extractor Output/

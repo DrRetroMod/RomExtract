@@ -1,0 +1,22 @@
+{
+  "title": "The Legend of Zelda: Collector's Edition",
+  "group": "Nintendo",
+  "platform": "GameCube disc",
+  "source": "Disc image (.iso / .gcm)",
+  "how": "Add the disc image. The N64 and NES games are stored as embedded GameCube images (.tgc); these are opened and the ROMs verified.",
+  "needs": [],
+  "status": "supported",
+  "match": [
+    "pzlp01",
+    "pzle01",
+    "pzlj01",
+    "collector"
+  ],
+  "expected": [
+    "Legend of Zelda, The - Majora's Mask (Europe) (Zelda Collection)",
+    "Legend of Zelda, The - Ocarina of Time (Europe) (GameCube)",
+    "Legend of Zelda, The (USA) (Zelda Collection)",
+    "Zelda II - The Adventure of Link (USA) (Zelda Collection)"
+  ],
+  "id": "zelda-collectors-edition"
+}
