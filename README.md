@@ -1,0 +1,147 @@
+# ROM Extractor
+
+Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
+
+It isn't limited to the collections listed below. It also works on games nobody has written a module for. A ROM sitting in a save state, a memory dump or a `.dol` executable is found by its header and named by its hash.
+
+## Start it
+
+Double-click **`ROM Extractor.command`**, or from a terminal:
+
+```bash
+/usr/bin/python3 -m romextractor
+```
+
+Nothing has to be installed. macOS's built-in Python includes everything, including the decryption library used for Switch and Wii images.
+
+To use it from the command line instead:
+
+```bash
+python3 -m romextractor scan "~/Games/Animal Crossing.iso" -o ~/ROMs
+python3 -m romextractor scan ~/Games/Steam/TMNT --dry-run
+python3 -m romextractor collections
+```
+
+## How it works
+
+1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:
+   - **Disc images:** GameCube (ISO, GCM, CISO, embedded TGC), Wii (encrypted partitions are decrypted on the fly), ISO9660 (PS2/PC) and Xbox/Xbox 360 XDVDFS.
+   - **Switch:** NSP, XCI, NCA and RomFS.
+   - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
+   - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11 and Wii U RPX.
+   - **SEGA formats:** PRS, Sonic Mega Collection `.dat`, Mega Drive Classics PSCD `.pak` and PS2 Genesis Collection `.SR`.
+   - **Digital Eclipse:** `.mbundle` (Apple binary plist) and `assets.pie`.
+   - **Embedded streams:** zlib and Yaz0 data hidden inside other files.
+2. **Fingerprint.** It searches every byte for cartridge headers:
+   - **Nintendo:** iNES, FDS (including the QuickDisk format, which is converted), SNES, Game Boy/Color, GBA (including multiboot), N64 (in all three byte orders) and Pokémon mini.
+   - **SEGA:** Mega Drive (including byte-swapped and interleaved `.smd` dumps), Master System and Game Gear.
+   - **Others:** Neo Geo Pocket, Atari 7800 and Lynx.
+   - **Headerless systems:** ColecoVision and Intellivision ROMs are found by hash-guided search.
+3. **Verify.** It hashes each candidate (CRC32, then SHA-1 or MD5) and checks it against:
+   - RetroArch's No-Intro databases, which are found automatically.
+   - Any DAT files you add.
+   - Hash tables built into the collection modules.
+
+   Size is taken from the header where there is one. Where there isn't, it tries every size No-Intro knows for that system.
+4. **Write.** Files are sorted into these folders:
+   - `<System>/<No-Intro name>` for ROMs that match a hash.
+   - `BIOS/<System>/` for BIOS files.
+   - `_Unverified/<System>/` for ROMs with no hash match. These are optional and named with their CRC.
+
+   `extraction-report.json` records the source of every file.
+
+## Collections
+
+Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing.
+
+| Collection | Platform | Status |
+|---|---|---|
+| Animal Crossing (NES/FDS + GBA e+ multiboot) | GameCube | Supported |
+| Atari: 80 Classic Games in One! | PC | Supported |
+| ColecoVision Flashback (`AUTO` file) | Steam | Supported |
+| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys) |
+| Intellivision Lives! | PS2 | Best effort |
+| Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported |
+| NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (plus NGP/NGPC BIOS) |
+| Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`) |
+| Mega Drive & Genesis Classics | Steam | Supported |
+| Sega Genesis Collection | PS2/PSP | Supported |
+| Mega Drive Ultimate Collection | Xbox 360 | Best effort |
+| SNK 40th Anniversary Collection (NES ports) | PC | Supported |
+| Sonic Adventure DX (Game Gear games) | GC / PC | Supported |
+| Sonic Mega Collection | GameCube | Supported |
+| Sonic Mega Collection Plus | PS2 / Xbox / PC | Best effort |
+| Super Smash Bros. Brawl Masterpieces | Wii | Partial (SNES audio, see below) |
+| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Best effort |
+| Kirby's Dream Collection | Wii | Partial (SNES audio) |
+| Pokémon Channel (Pokémon mini games) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro) |
+| TMNT: The Cowabunga Collection | Steam | Supported |
+| Wonder Boy: The Dragon's Trap | PC | Supported |
+| DOOM 64 | Epic | No ROM inside (native remaster) |
+
+The Sega Mega Drive Mini is deliberately left out because it's hardware.
+
+### Adding a game
+
+There are two ways to add a game:
+
+- Click **＋ Add collection** in the app.
+- Drop a JSON file into `~/Library/Application Support/ROM Extractor/collections/`.
+
+A collection file looks like this:
+
+```json
+{
+  "id": "my-collection",
+  "title": "My Collection",
+  "group": "Publisher",
+  "platform": "Steam",
+  "how": "Point at the install folder.",
+  "needs": [],
+  "status": "supported",
+  "match": ["words that appear in its file paths"],
+  "expected": ["No-Intro names of the ROMs inside"],
+  "known": [{"md5": "…", "size": 524288, "name": "Game (Region).gg", "system": "gg"}]
+}
+```
+
+A game that needs its own decoder can be added as a `.py` file with `MODULE = {...}` and a `register(api)` function that adds an unpacker. `collections/colecovision_flashback.py` is a working example.
+
+## Hash databases and keys
+
+- **Databases.** RetroArch's databases are used automatically. You can add DAT files from No-Intro, Redump or [RED-Project](https://github.com/RED-Project-Group/RED-Project) in Settings. Any DATs in the local `dats/` folder are always loaded; that folder isn't committed because the files belong to their authors.
+- **Keys.** These come from your own console and are only read on this Mac. They're never copied into output or logs.
+  - Switch `prod.keys`/`title.keys`: picked up automatically from Ryujinx or yuzu.
+  - Wii common key: from a keys file or a Wii/Wii U `otp.bin`.
+
+  You don't need either for Dolphin "Extract Entire Disc" folders or PC releases.
+
+## Limitations
+
+- **Disc formats.** RVZ, WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO or CISO, or extract them to a folder with Dolphin or Cemu first.
+- **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
+- **SNES Virtual Console audio.** In Brawl and Kirby's Dream Collection, SNES games keep their audio samples in a separate `.pcm` file. These ROMs are saved as unverified until restored with vcromclaim's `snesrestore`.
+- **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
+- **Arcade ROMs.** Arcade ROMs in SNK 40th and Cowabunga need MAME set rebuilding and aren't extracted.
+- **Headerless ROMs.** These are saved only when their hash is in a database. Intellivision and ColecoVision ROMs can be found inside larger files; turn on **Deep scan** for very large ones. Atari 2600 ROMs are recognised only as separate files.
+
+## Tests
+
+```bash
+/usr/bin/python3 -m unittest discover -s tests -v
+```
+
+The synthetic tests build each container format in memory: a GameCube disc holding a RARC holding Yaz0 holding NES, PRS, the SMC `.dat` format, `assets.pie`, bplist inside ZIP, embedded zlib, the ColecoVision `AUTO` file, and ROMs inside random data. If `~/Games` has real ROMs, two more tests run: a GBA ROM inside a fake save state and a byte-swapped N64 ROM inside a fake `.dol`.
+
+## Credits
+
+Format research came from these projects. The code here is a fresh implementation.
+
+- [RED-Project](https://github.com/RED-Project-Group/RED-Project) and its wiki
+- [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox)
+- Seth Larson's Animal Crossing and Sonic Mega Collection write-ups
+- PscdPack
+- vcromclaim
+- wiiu-vc-extractor
+- ZetTheLegendaryHero's ColecoVision Flashback offsets
+- The Cowabunga extractor

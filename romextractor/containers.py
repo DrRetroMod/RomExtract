@@ -1,0 +1,556 @@
+"""Container unpackers. Each turns one Blob into child Blobs.
+
+The registry is ordered; the first unpacker whose ``probe`` accepts a blob
+and returns children wins. Collection modules can register more.
+"""
+from __future__ import annotations
+
+import bz2
+import gzip
+import io
+import lzma
+import os
+import shutil
+import struct
+import subprocess
+import tempfile
+import zipfile
+import zlib
+from typing import Callable, List, Optional
+
+from .blob import Blob, BytesBlob, FileBlob, TransformBlob
+from . import codecs, crypto, discs, switch
+
+MAX_STREAM = 1 << 30
+
+
+class Unpacker:
+    def __init__(self, name: str, probe: Callable[[Blob, "Context"], bool],
+                 open_: Callable[[Blob, "Context"], List[Blob]], exclusive: bool = True,
+                 description: str = ""):
+        self.name, self.probe, self.open = name, probe, open_
+        self.exclusive = exclusive
+        self.description = description
+
+
+class Context:
+    """Scan-wide state the unpackers can use."""
+
+    def __init__(self, keyring: crypto.Keyring, tmpdir: str, log=print, options=None):
+        self.keyring = keyring
+        self.tmpdir = tmpdir
+        self.log = log
+        self.options = options or {}
+        self.hints = {}     # module hints, e.g. {"smc_dat": True}
+        self.warnings = []
+
+    def warn(self, msg):
+        if msg not in self.warnings:
+            self.warnings.append(msg)
+            self.log("⚠ " + msg)
+
+
+REGISTRY: List[Unpacker] = []
+
+
+def register(u: Unpacker, first=False):
+    if first:
+        REGISTRY.insert(0, u)
+    else:
+        REGISTRY.append(u)
+
+
+def _mem(data: bytes, name: str, parent: Blob) -> Blob:
+    return BytesBlob(data, name, parent)
+
+
+def _head(b: Blob, n=16) -> bytes:
+    return b.read(0, n)
+
+
+# ------------------------------------------------------------- archives ---
+def _zip_probe(b, ctx):
+    return _head(b, 4) in (b"PK\x03\x04", b"PK\x05\x06")
+
+
+def _zip_children(b: Blob, ctx, name_prefix=""):
+    out = []
+    try:
+        zf = zipfile.ZipFile(b.open())
+    except (zipfile.BadZipFile, OSError, ValueError, EOFError):
+        return []
+    for zi in zf.infolist():
+        if zi.is_dir() or zi.file_size == 0 or zi.file_size > MAX_STREAM:
+            continue
+        if zi.compress_type == zipfile.ZIP_STORED and not zi.flag_bits & 1:
+            # stored: slice directly, no copy
+            try:
+                lh = b.read(zi.header_offset, 30)
+                nl, el = struct.unpack("<HH", lh[26:30])
+                start = zi.header_offset + 30 + nl + el
+                out.append(b.slice(start, zi.file_size, name_prefix + zi.filename))
+                continue
+            except Exception:
+                pass
+        try:
+            out.append(_mem(zf.read(zi), name_prefix + zi.filename, b))
+        except Exception as e:
+            ctx.log("  zip member %s: %s" % (zi.filename, e))
+    return out
+
+
+register(Unpacker("zip", _zip_probe, _zip_children, description="ZIP / PCSX2 .p2s states"))
+
+
+def _stream(name, magic, fn):
+    def probe(b, ctx):
+        return _head(b, len(magic)) == magic
+
+    def open_(b, ctx):
+        try:
+            return [_mem(fn(b.read(0, min(b.size, MAX_STREAM))), b.basename + ".out", b)]
+        except Exception:
+            return []
+    register(Unpacker(name, probe, open_))
+
+
+_stream("gzip", b"\x1f\x8b", gzip.decompress)
+_stream("xz", b"\xfd7zXZ\x00", lzma.decompress)
+_stream("bzip2", b"BZh", bz2.decompress)
+
+
+def _sevenz_tool():
+    for t in ("7zz", "7z", "7za"):
+        p = shutil.which(t)
+        if p:
+            return p
+    return None
+
+
+def _7z_probe(b, ctx):
+    if _head(b, 6) == b"7z\xbc\xaf\x27\x1c":
+        return True
+    # self-extracting EXE: 7z signature inside the first 4 MiB
+    return b.ext == "exe" and b.size < 1 << 32 and b.find(b"7z\xbc\xaf\x27\x1c", 0, 4 << 20) > 0
+
+
+def _7z_open(b, ctx):
+    tool = _sevenz_tool()
+    path = b.fs_path() if b.parent is None else None
+    if not tool:
+        ctx.warn("%s is a 7-Zip archive; install 7-Zip (brew install sevenzip) to unpack it"
+                 % b.basename)
+        return []
+    if path is None:
+        path = os.path.join(ctx.tmpdir, "in_%d.7z" % id(b))
+        with open(path, "wb") as f:
+            pos = 0
+            while pos < b.size:
+                f.write(b.read(pos, 16 << 20))
+                pos += 16 << 20
+    dest = tempfile.mkdtemp(prefix="7z_", dir=ctx.tmpdir)
+    r = subprocess.run([tool, "x", "-y", "-o" + dest, path], capture_output=True)
+    if r.returncode not in (0, 1):
+        ctx.warn("7-Zip could not unpack %s" % b.basename)
+        return []
+    out = []
+    for root, _d, files in os.walk(dest):
+        for fn in files:
+            p = os.path.join(root, fn)
+            fb = FileBlob(p, os.path.relpath(p, dest))
+            fb.parent = b
+            out.append(fb)
+    return out
+
+
+register(Unpacker("7z", _7z_probe, _7z_open, description="7-Zip / SFX (needs 7zz)"))
+
+
+# --------------------------------------------------- Apple binary plist ---
+def bplist_files(b: Blob) -> List[Blob]:
+    """Walk a bplist00 (Digital Eclipse .mbundle) and return every <data>
+    object as a slice named by its dictionary key path. No copying."""
+    if _head(b, 8) != b"bplist00" or b.size < 40:
+        return []
+    tr = b.read(b.size - 32, 32)
+    osz, rsz = tr[6], tr[7]
+    nobj, top, otab = struct.unpack(">QQQ", tr[8:32])
+    if not (1 <= osz <= 8 and 1 <= rsz <= 8) or nobj > 50_000_000:
+        return []
+    offs_raw = b.read(otab, nobj * osz)
+
+    def off(i):
+        return int.from_bytes(offs_raw[i * osz:(i + 1) * osz], "big")
+
+    def length(p, low):
+        if low != 0xF:
+            return low, p + 1
+        m = b.read(p + 1, 1)[0]
+        nb = 1 << (m & 0xF)
+        return int.from_bytes(b.read(p + 2, nb), "big"), p + 2 + nb
+
+    def string(i):
+        p = off(i)
+        m = b.read(p, 1)[0]
+        t, low = m >> 4, m & 0xF
+        n, p = length(p, low)
+        if t == 0x5:
+            return b.read(p, n).decode("latin-1")
+        if t == 0x6:
+            return b.read(p, n * 2).decode("utf-16-be", "replace")
+        return None
+
+    out: List[Blob] = []
+    seen = set()
+
+    def walk(i, path, depth):
+        if depth > 32 or i in seen:
+            return
+        seen.add(i)
+        p = off(i)
+        m = b.read(p, 1)[0]
+        t, low = m >> 4, m & 0xF
+        if t == 0x4:  # data
+            n, q = length(p, low)
+            if n:
+                out.append(b.slice(q, n, path or "data_%d" % i))
+        elif t in (0xA, 0xD):
+            n, q = length(p, low)
+            refs = b.read(q, n * rsz * (2 if t == 0xD else 1))
+            r = [int.from_bytes(refs[k * rsz:(k + 1) * rsz], "big") for k in range(len(refs) // rsz)]
+            if t == 0xD:
+                for k in range(n):
+                    key = string(r[k]) or str(k)
+                    walk(r[n + k], (path + "/" if path else "") + key, depth + 1)
+            else:
+                for k, ref in enumerate(r):
+                    walk(ref, "%s[%d]" % (path, k), depth + 1)
+
+    walk(top, "", 0)
+    return out
+
+
+register(Unpacker("bplist", lambda b, c: _head(b, 8) == b"bplist00",
+                  lambda b, c: bplist_files(b), description="Apple bplist (.mbundle)"))
+
+
+# -------------------------------------------------------- GameCube RARC ---
+def rarc_files(b: Blob) -> List[Blob]:
+    if _head(b, 4) != b"RARC":
+        return []
+    h = b.read(0, 0x40)
+    data_off = struct.unpack(">I", h[0x0C:0x10])[0] + 0x20
+    _nn, _no, nent, eoff, _ss, soff = struct.unpack(">IIIIII", h[0x20:0x38])
+    eoff += 0x20
+    soff += 0x20
+    if nent > 1_000_000:
+        return []
+    ents = b.read(eoff, nent * 0x14)
+    strs = b.read(soff, max(0, data_off - soff))
+    out = []
+    for i in range(nent):
+        fid, _hash, typ, nofs, doff, dsize = struct.unpack(">HHHHII", ents[i * 20:i * 20 + 16])
+        if fid == 0xFFFF or (typ >> 8) & 0x02:
+            continue
+        e = strs.find(b"\0", nofs)
+        name = strs[nofs:e if e >= 0 else None].decode("shift_jis", "replace")
+        if dsize and data_off + doff + dsize <= b.size:
+            out.append(b.slice(data_off + doff, dsize, name))
+    return out
+
+
+register(Unpacker("rarc", lambda b, c: _head(b, 4) == b"RARC", lambda b, c: rarc_files(b),
+                  description="GameCube RARC (.arc)"))
+
+
+# ------------------------------------------------------------- Wii U8 ---
+def u8_files(b: Blob) -> List[Blob]:
+    if _head(b, 4) != b"\x55\xAA\x38\x2D":
+        return []
+    root = b.u32be(4)
+    first = b.read(root, 12)
+    total = struct.unpack(">I", first[8:12])[0]
+    if total > 1_000_000:
+        return []
+    nodes = b.read(root, total * 12)
+    strtab = b.read(root + total * 12, 1 << 20)
+    out, stack = [], [(total, "")]
+    for i in range(1, total):
+        while stack and i >= stack[-1][0]:
+            stack.pop()
+        word, off, size = struct.unpack(">III", nodes[i * 12:i * 12 + 12])
+        e = strtab.find(b"\0", word & 0xFFFFFF)
+        name = strtab[word & 0xFFFFFF:e].decode("latin-1", "replace")
+        path = (stack[-1][1] if stack else "") + name
+        if word >> 24:
+            stack.append((size, path + "/"))
+        elif size and off + size <= b.size:
+            out.append(b.slice(off, size, path))
+    return out
+
+
+register(Unpacker("u8", lambda b, c: _head(b, 4) == b"\x55\xAA\x38\x2D",
+                  lambda b, c: u8_files(b), description="Wii U8 archive"))
+
+
+# ---------------------------------------------------------- compression ---
+def _decomp(name, probe, fn, desc=""):
+    def open_(b, ctx):
+        try:
+            return [_mem(fn(b.read(0, min(b.size, 256 << 20))), b.basename + " [%s]" % name, b)]
+        except Exception as e:
+            ctx.log("  %s: %s failed (%s)" % (b.basename, name, e))
+            return []
+    register(Unpacker(name, probe, open_, description=desc))
+
+
+_decomp("yaz0", lambda b, c: _head(b, 4) == b"Yaz0", codecs.yaz0_decompress, "Nintendo Yaz0 (.szs)")
+
+
+def _nlz_probe(b, c):
+    h = _head(b, 8)
+    if h[:4] == b"LZ77":
+        return True
+    return b.ext in ("lz", "lz77", "cmp", "lzs") and h[:1] in (b"\x10", b"\x11")
+
+
+_decomp("lz77", _nlz_probe, codecs.nlz_decompress, "Nintendo LZ10/LZ11")
+_decomp("prs", lambda b, c: b.ext == "prs", codecs.prs_decompress, "SEGA PRS (.prs)")
+
+
+def _smc_probe(b, c):
+    if b.ext != "dat" or not 16 <= b.size <= 8 << 20:
+        return False
+    # Only files directly inside a "roms" folder (sonic/data/roms/*.dat),
+    # judged from the file's own parent, never from the user's folder names.
+    parent = b.display_path().replace("\\", "/").lower().rsplit("/", 2)
+    return bool(c.hints.get("smc_dat")) or (len(parent) == 3 and parent[1].strip() == "roms")
+
+
+_decomp("smc-dat", _smc_probe, codecs.smc_dat_decompress, "Sonic Mega Collection ROM .dat")
+
+
+def _pscd_open(b, ctx):
+    try:
+        rom, name = codecs.pscd_unpack(b.read(0, b.size))
+    except codecs.CodecError as e:
+        ctx.log("  %s: %s" % (b.basename, e))
+        return []
+    return [_mem(rom, "%s [%s]" % (b.basename, name), b)]
+
+
+register(Unpacker("pscd", lambda b, c: _head(b, 4) == b"PSCD", _pscd_open,
+                  description="Sega Mega Drive & Genesis Classics .pak"))
+
+
+# ------------------------------------------------- Digital Eclipse .pie ---
+def _pie_probe(b, c):
+    return b.ext == "pie" and b.size > 64
+
+
+def _pie_open(b, ctx):
+    keys = list(codecs.PIE_KEYS.values())
+    custom = ctx.options.get("pie_key")
+    if custom:
+        keys.insert(0, int(str(custom), 16))
+    try:
+        key = codecs.pie_find_key(b.read(0, 4), keys)
+    except codecs.CodecError:
+        ctx.warn("%s: no known assets.pie key matched (set a custom key in Settings)" % b.basename)
+        return []
+
+    def block(i, bs=0x10000):
+        return codecs.pie_decrypt_range(b.read(i * bs, bs), i * bs, key)
+
+    dec = TransformBlob(b.size, 0x10000, block, name=b.basename + " [decrypted]", parent=b, cache=16)
+    return _zip_children(dec, ctx)
+
+
+register(Unpacker("pie", _pie_probe, _pie_open, description="Digital Eclipse assets.pie"))
+
+
+# ------------------------------------------- PS2 Sega Genesis Collection ---
+def _sr_open(b, ctx):
+    text = b.read(0, 1 << 16)
+    lines = text.split(b"\n")
+    try:
+        hdr = lines[0].split()
+        nfiles, start = int(hdr[-3]), int(hdr[-1])
+    except (ValueError, IndexError):
+        return []
+    out = []
+    for ln in lines[1:1 + nfiles]:
+        parts = ln.split()
+        if len(parts) < 6:
+            continue
+        try:
+            off, size = int(parts[0]), int(parts[1])
+        except ValueError:
+            continue
+        name = parts[-1].decode("latin-1")
+        if not name.upper().endswith(".QZ"):
+            continue
+        o = off + start
+        raw = b.read(o + 4, size - 4)
+        try:
+            out.append(_mem(zlib.decompress(raw), name[:-3], b))
+        except zlib.error:
+            pass
+    return out
+
+
+register(Unpacker("sega-sr", lambda b, c: b.ext == "sr", _sr_open,
+                  description="Sega Genesis Collection (PS2/PSP) .SR"))
+
+
+# --------------------------------------------------------- Wii U RPX ---
+def rpx_sections(b: Blob) -> List[Blob]:
+    h = b.read(0, 0x34)
+    if h[:4] != b"\x7fELF" or h[4] != 1 or h[5] != 2:
+        return []
+    shoff = struct.unpack(">I", h[0x20:0x24])[0]
+    shentsize, shnum = struct.unpack(">HH", h[0x2E:0x32])
+    out = []
+    for i in range(min(shnum, 512)):
+        sh = b.read(shoff + i * shentsize, 40)
+        if len(sh) < 40:
+            break
+        _n, typ, flags, _addr, off, size = struct.unpack(">IIIIII", sh[:24])
+        if not size or off + size > b.size or typ == 8:
+            continue
+        if flags & 0x08000000:
+            try:
+                out.append(_mem(zlib.decompress(b.read(off + 4, size - 4)), "section %d" % i, b))
+            except zlib.error:
+                pass
+        elif size > 0x1000:
+            out.append(b.slice(off, size, "section %d" % i))
+    return out
+
+
+register(Unpacker("rpx", lambda b, c: _head(b, 4) == b"\x7fELF" and b.ext in ("rpx", "rpl"),
+                  lambda b, c: rpx_sections(b), description="Wii U RPX/RPL"))
+
+
+# ---------------------------------------------------------------- discs ---
+register(Unpacker("gamecube-disc", lambda b, c: b.size > 0x440 and b.u32be(0x1C) == discs.GC_MAGIC,
+                  lambda b, c: discs.gcm_files(b), description="GameCube disc (.iso/.gcm)"))
+def _ciso_open(b, ctx):
+    img = discs.ciso_image(b)
+    return [img] if img is not None else []
+
+
+register(Unpacker("ciso", lambda b, c: _head(b, 4) == b"CISO", _ciso_open,
+                  exclusive=True, description="Compact ISO (.ciso)"))
+register(Unpacker("tgc", lambda b, c: b.size > 0x40 and b.u32be(0) == discs.TGC_MAGIC,
+                  lambda b, c: discs.tgc_files(b), description="Embedded GameCube image (.tgc)"))
+
+
+def _wii_open(b, ctx):
+    try:
+        return discs.wii_partitions(b, ctx.keyring.wii_common)
+    except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+        ctx.warn("%s: needs %s" % (b.basename, e))
+        return []
+
+
+register(Unpacker("wii-disc", lambda b, c: b.size > 0x50000 and b.u32be(0x18) == discs.WII_MAGIC,
+                  _wii_open, description="Wii disc (decrypted on the fly)"))
+register(Unpacker("iso9660", lambda b, c: b.read(0x8001, 5) == b"CD001",
+                  lambda b, c: discs.iso9660_files(b), description="ISO9660 (PS2/PC discs)"))
+register(Unpacker("xdvdfs", lambda b, c: b.size > 0x10000 and any(
+    b.read(o + 0x10000, 20) == discs.XDVD_MAGIC for o in discs.XDVD_OFFSETS if o + 0x10014 < b.size),
+    lambda b, c: discs.xdvdfs_files(b), description="Xbox / Xbox 360 disc"))
+
+
+# --------------------------------------------------------------- Switch ---
+def _switch_guard(fn):
+    def open_(b, ctx):
+        try:
+            return fn(b, ctx)
+        except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+            ctx.warn("%s: needs %s" % (b.basename, e))
+            return []
+    return open_
+
+
+def _nsp_open(b, ctx):
+    files = switch.pfs0_files(b)
+    out = []
+    for f in files:
+        if f.basename.lower().endswith((".nca", ".ncz")):
+            if f.basename.lower().endswith(".ncz"):
+                ctx.warn("%s: compressed NCZ is not supported; decompress to NSP first" % f.basename)
+                continue
+            try:
+                out.extend(switch.nca_sections(f, ctx.keyring, files))
+            except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+                ctx.warn("%s: needs %s" % (f.display_path(), e))
+        elif not f.basename.lower().endswith((".tik", ".cert", ".xml", ".cnmt")):
+            out.append(f)
+    return out
+
+
+register(Unpacker("nsp", lambda b, c: _head(b, 4) == b"PFS0", _switch_guard(_nsp_open),
+                  description="Switch NSP / PFS0"))
+
+
+def _xci_open(b, ctx):
+    out = []
+    files = switch.xci_files(b)
+    for f in files:
+        if f.basename.lower().endswith(".nca"):
+            try:
+                out.extend(switch.nca_sections(f, ctx.keyring, files))
+            except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+                ctx.warn("%s: needs %s" % (f.display_path(), e))
+    return out
+
+
+register(Unpacker("xci", lambda b, c: b.read(0x100, 4) == b"HEAD", _switch_guard(_xci_open),
+                  description="Switch XCI cartridge image"))
+register(Unpacker("nca", lambda b, c: b.ext == "nca", _switch_guard(
+    lambda b, c: switch.nca_sections(b, c.keyring)), description="Switch NCA"))
+register(Unpacker("romfs", lambda b, c: _head(b, 8) == b"\x50\x00\x00\x00\x00\x00\x00\x00",
+                  lambda b, c: switch.romfs_files(b), description="Switch RomFS"))
+
+
+def find_embedded_yaz0(b: Blob, ctx, limit=4096) -> List[Blob]:
+    """Yaz0 streams stored inside other data (e.g. inside .dol or .rel)."""
+    out = []
+    for pos in b.iter_find(b"Yaz0", 1, limit=limit):
+        h = b.read(pos, 16)
+        size = struct.unpack(">I", h[4:8])[0]
+        if not 32 <= size <= 64 << 20 or h[8:16] != bytes(8):
+            continue
+        try:
+            data = codecs.yaz0_decompress(b.read(pos, min(b.size - pos, size + size // 8 + 1024)))
+        except codecs.CodecError:
+            continue
+        out.append(_mem(data, "Yaz0@0x%X" % pos, b))
+    return out
+
+
+def find_embedded_zlib(b: Blob, ctx, limit=2048) -> List[Blob]:
+    out = []
+    tried = 0
+    for magic in (b"\x78\xda", b"\x78\x9c", b"\x78\x01", b"\x78\x5e"):
+        for pos in b.iter_find(magic, 1, limit=limit):
+            tried += 1
+            if tried > limit:
+                return out
+            d = zlib.decompressobj()
+            try:
+                first = d.decompress(b.read(pos, 4096), 1 << 16)
+            except zlib.error:
+                continue
+            if len(first) < 2048:
+                continue
+            try:
+                d = zlib.decompressobj()
+                data = d.decompress(b.read(pos, min(b.size - pos, 64 << 20)), 128 << 20)
+            except zlib.error:
+                continue
+            if len(data) >= 4096:
+                out.append(_mem(data, "zlib@0x%X" % pos, b))
+    return out

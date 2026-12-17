@@ -1,0 +1,133 @@
+"""Glue between settings, databases, keys, collection modules and the scanner.
+Used by both the command line and the desktop UI."""
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Callable, Optional
+
+from . import crypto, db as dbmod, modules
+from .scanner import Scanner
+
+APP_NAME = "ROM Extractor"
+
+
+def support_dir():
+    home = os.path.expanduser("~")
+    if os.path.isdir(os.path.join(home, "Library")):
+        d = os.path.join(home, "Library/Application Support", APP_NAME)
+    else:
+        d = os.path.join(home, ".config", "rom-extractor")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+PROJECT_DATS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dats")
+
+DEFAULTS = {
+    "inputs": [],
+    "output": os.path.join(os.path.expanduser("~"), "ROM Extractor Output"),
+    "dat_paths": [],            # extra DAT files/folders
+    "key_files": [],            # prod.keys, title.keys, keys.txt, otp.bin ...
+    "auto_keys": True,          # look in Ryujinx/yuzu/Dolphin folders
+    "use_retroarch": True,
+    "rdb_dirs": [],             # extra RetroArch rdb folders
+    "deep": False,
+    "unverified": True,
+    "dry_run": False,
+    "pie_key": "",
+    "theme": "system",
+}
+
+
+def settings_path():
+    return os.path.join(support_dir(), "settings.json")
+
+
+def load_settings() -> dict:
+    s = dict(DEFAULTS)
+    try:
+        with open(settings_path(), encoding="utf-8") as f:
+            s.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+    return s
+
+
+def save_settings(s: dict):
+    clean = {k: s.get(k, v) for k, v in DEFAULTS.items()}
+    with open(settings_path(), "w", encoding="utf-8") as f:
+        json.dump(clean, f, indent=2)
+
+
+def build_keyring(settings) -> crypto.Keyring:
+    kr = crypto.Keyring()
+    if settings.get("auto_keys", True):
+        kr.autodetect()
+    for p in settings.get("key_files", []):
+        p = os.path.expanduser(p)
+        if os.path.isdir(p):
+            for fn in os.listdir(p):
+                kr.load_file(os.path.join(p, fn))
+        elif os.path.isfile(p):
+            kr.load_file(p)
+    return kr
+
+
+def build_database(settings, colls, log=print):
+    rdb_dirs = list(settings.get("rdb_dirs", []))
+    if settings.get("use_retroarch", True):
+        rdb_dirs = dbmod.default_rdb_dirs() + rdb_dirs
+    dats = list(settings.get("dat_paths", []))
+    if os.path.isdir(PROJECT_DATS):
+        dats.insert(0, PROJECT_DATS)
+    return dbmod.build_db(rdb_dirs, [os.path.expanduser(d) for d in dats],
+                          modules.known_tables(colls), log=log)
+
+
+def environment(settings, log=print) -> dict:
+    """What the UI shows in its status panel before a scan."""
+    colls = modules.load_collections(log=log)
+    kr = build_keyring(settings)
+    return {
+        "retroarch_dirs": dbmod.default_rdb_dirs(),
+        "project_dats": PROJECT_DATS if os.path.isdir(PROJECT_DATS) else None,
+        "keys": kr.summary(),
+        "crypto": crypto.available(),
+        "sevenzip": bool(__import__("shutil").which("7zz") or __import__("shutil").which("7z")),
+        "collections": [c.to_dict() for c in colls],
+        "user_collections_dir": modules.user_dir(),
+        "settings_path": settings_path(),
+    }
+
+
+def run_scan(settings: dict, log: Callable[[str], None] = print,
+             progress: Optional[Callable[[dict], None]] = None, scanner_holder=None) -> dict:
+    t0 = time.time()
+    colls = modules.load_collections(log=log)
+    log("Loading hash databases…")
+    db = build_database(settings, colls, log)
+    log("  %d entries from %d sources" % (db.count, len(db.sources)))
+    kr = build_keyring(settings)
+    ks = kr.summary()
+    if ks["switch_keys"] or ks["wii_common_keys"]:
+        log("Keys: %d Switch, %d title, %d Wii common key candidate(s)"
+            % (ks["switch_keys"], ks["title_keys"], ks["wii_common_keys"]))
+    opts = {"deep": settings.get("deep"), "unverified": settings.get("unverified", True),
+            "pie_key": settings.get("pie_key") or None}
+    sc = Scanner(db, kr, opts, log=log, progress=progress, modules=colls)
+    if scanner_holder is not None:
+        scanner_holder.append(sc)
+    sc.scan_paths(settings.get("inputs", []))
+    report = sc.write(settings["output"], dry_run=bool(settings.get("dry_run")))
+    cov = [modules.coverage(c, report["results"]) for c in colls]
+    report["coverage"] = cov
+    report["cancelled"] = sc.cancelled.is_set()
+    report["elapsed"] = round(time.time() - t0, 1)
+    report["stats"] = {k: v for k, v in sc.stats.items() if k != "start"}
+    c = report["counts"]
+    log("Done in %.1fs: %d verified, %d BIOS, %d unverified%s"
+        % (report["elapsed"], c["verified"], c["bios"], c["unverified"],
+           " (preview only, nothing written)" if report["dry_run"] else " → " + settings["output"]))
+    return report

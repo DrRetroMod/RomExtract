@@ -1,0 +1,26 @@
+{
+  "title": "Kirby's Dream Collection: Special Edition",
+  "group": "Nintendo",
+  "platform": "Wii disc",
+  "source": "Wii disc image (.iso) or Dolphin-extracted folder",
+  "how": "The disc is decrypted and the Game Boy, NES, SNES and N64 games are found inside it. The Game Boy Color boot ROM is collected as BIOS.",
+  "needs": [
+    "The Wii common key (keys file or Wii/Wii U otp.bin) unless you point at an extracted folder.",
+    "SNES games use the Virtual Console split-audio format and may come out unverified (see Brawl)."
+  ],
+  "status": "partial",
+  "match": [
+    "suke01",
+    "sukp01",
+    "dream collection"
+  ],
+  "expected": [
+    "Kirby's Dream Land (USA, Europe)",
+    "Kirby's Dream Land 2 (USA, Europe)",
+    "Kirby's Adventure (USA)",
+    "Kirby Super Star (USA) (Kirby's Dream Collection - Special Edition)",
+    "Kirby's Dream Land 3 (USA)",
+    "Kirby 64 - The Crystal Shards (USA)"
+  ],
+  "id": "kirby-dream-collection"
+}
