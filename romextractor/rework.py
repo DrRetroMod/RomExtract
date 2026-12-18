@@ -7,10 +7,8 @@ those as extra files. The files already there are never changed or removed.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
-import zlib
 from typing import Callable, List, Optional
 
 from . import modules
@@ -128,8 +126,8 @@ def apply(out: str, sc: Scanner, paths: List[str], log: Callable[[str], None] = 
             errors.append("Couldn't save the match for %s: %s" % (os.path.basename(p), e.strerror or e))
             continue
         f.path = target
-        f.as_found = {"size": len(data), "crc32": "%08x" % (zlib.crc32(data) & 0xFFFFFFFF),
-                      "sha1": hashlib.sha1(data).hexdigest(), "path": p}
+        f.keep_original(data, p, f.changes)
+        f.originals[0]["path"] = p      # it stays where it is
         f.notes = ["made to match after the scan"]
         row = f.to_dict()
         made.append(row)
@@ -144,6 +142,10 @@ def update_report(report: dict, made: List[dict], colls) -> dict:
     rows = report.setdefault("results", [])
     for m in made:
         src = next((r for r in rows if r.get("path") == m["as_found"]["path"]), None)
+        if src is None:                 # saved by an earlier scan
+            p = os.path.relpath(m["as_found"]["path"], report.get("output") or "/")
+            old = next((r for r in (report.get("earlier") or {}).get("results") or [] if r["path"] == p), None)
+            m["sources"] = list(old["sources"]) if old else m["sources"]
         if src:
             m["sources"], src["fixable"], src["matched_as"] = list(src["sources"]), None, m["name"]
         if not any(r["sha1"] == m["sha1"] for r in rows):
@@ -152,11 +154,8 @@ def update_report(report: dict, made: List[dict], colls) -> dict:
     done = {m["as_found"]["path"] for m in made}
     for g in report.get("library") or []:
         g["fixable"] = [p for p in g.get("fixable") or [] if p not in done]
-    old = {c["id"]: c for c in report.get("coverage") or []}
-    if old:
-        report["coverage"] = [dict(modules.coverage(c, rows, report.get("releases")),
-                                   active=old[c.id].get("active")) if c.id in old else None for c in colls]
-        report["coverage"] = [c for c in report["coverage"] if c]
+    if report.get("coverage"):
+        report["coverage"] = modules.checklists(colls, rows, report.get("releases"))
     return report
 
 

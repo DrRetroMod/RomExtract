@@ -687,6 +687,40 @@ class Saving(unittest.TestCase):
         self.assertEqual(len(got), 2)
         self.assertEqual({open(os.path.join(self.out, f), "rb").read() for f in got}, {d1, d2})
 
+    def test_every_different_original_is_kept(self):
+        rom = self.rom(1)[1][:0x18000] + b"\xff" * 0x8000
+        db = HashDB()
+        db.add([Entry(zlib.crc32(rom), len(rom), None, None, "Pad Test", "Pad Test.md", "md", False, "No-Intro")])
+        cuts = {"clean": rom, "a": rom[:0x18000], "b": rom[:0x1C000], "b2": rom[:0x1C000]}
+        paths = {}
+        for n, d in cuts.items():
+            paths[n] = os.path.join(self.dir, n + ".md0")
+            with open(paths[n], "wb") as f:
+                f.write(d)
+        for order in (("clean", "a", "b", "b2"), ("a", "b", "b2", "clean")):
+            for live in (True, False):      # saved after each game, or all at the end
+                for dry in (False, True):
+                    with self.subTest(order=order, live=live, dry=dry), tempfile.TemporaryDirectory() as out:
+                        opts = {"dry_run": dry, **({"out_dir": out} if live else {})}
+                        sc = Scanner(db, crypto.Keyring(), opts, log=lambda m: None)
+                        sc.scan_paths([paths[n] for n in order])
+                        rep = sc.write(out, dry_run=dry)
+                        r, = rep["results"]
+                        self.assertEqual((r["status"], len(r["sources"])), ("verified", 4))
+                        kept = [r["as_found"]] + r["also_as_found"]
+                        self.assertEqual([len(a["sources"]) for a in kept], [1, 2])
+                        self.assertTrue(all(a["changes"] and a["path"] for a in kept))
+                        self.assertEqual(len({a["path"] for a in kept}), 2)
+                        if dry:
+                            self.assertEqual(os.listdir(out), [])
+                            continue
+                        self.assertEqual(rep["saved"], 1)
+                        for a, want in zip(kept, (cuts["a"], cuts["b"])):
+                            with open(a["path"], "rb") as f:
+                                self.assertEqual(f.read(), want)
+                        with open(r["path"], "rb") as f:
+                            self.assertEqual(f.read(), rom)
+
     def test_full_disk(self):
         from unittest import mock
         from romextractor import scanner as scmod
@@ -912,6 +946,151 @@ class Logs(unittest.TestCase):
             self.assertEqual(open(log.path, encoding="utf-8").read().splitlines(), lines[:2])
             self.assertEqual(len(os.listdir(d)), 3)
             self.assertIn(os.path.basename(log.path), os.listdir(d))
+
+
+class Checklists(unittest.TestCase):
+    """They follow the output folder, not only the last scan."""
+
+    def test_kept_over_scans(self):
+        from romextractor import saved
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        out, db, colls = os.path.join(t.name, "out"), HashDB(), []
+        for g in ("Alpha", "Beta"):
+            d = bytearray(os.urandom(0x20000))
+            d[0x100:0x110], d[0x1A0:0x1A8] = b"SEGA MEGA DRIVE ", bytes(4) + (0x1FFFF).to_bytes(4, "big")
+            db.add([Entry(zlib.crc32(d), len(d), None, None, g + " (USA)", g + " (USA).md", "md", False, "No-Intro")])
+            with open(os.path.join(t.name, g + " Collection.md0"), "wb") as f:
+                f.write(d)
+            colls.append(modules.Collection({"id": g, "match": [g.lower() + " collection"],
+                                             "expected": [g + " (USA)"] + ["%s %d" % (g, i) for i in range(4)]}, ""))
+
+        def scan_one(g):
+            sc = Scanner(db, crypto.Keyring(), {"out_dir": out, "earlier": saved.earlier(out)}, log=lambda m: None)
+            sc.scan_paths([os.path.join(t.name, g + " Collection.md0")])
+            return sc.write(out)
+
+        def state(where=out):
+            return [(c["found"], c["active"]) for c in saved.checklists(where, colls)]
+        self.assertEqual(state(), [(0, False), (0, False)])
+        first, = scan_one("Alpha")["results"]
+        self.assertEqual(state(), [(1, True), (0, False)])
+        for _ in range(2):              # and after scanning the same game again
+            scan_one("Beta")
+            self.assertEqual(state(), [(1, True), (1, True)])
+        moved = out + " moved"
+        os.rename(out, moved)
+        self.assertEqual(state(moved), [(1, True), (1, True)])
+        os.remove(os.path.join(moved, os.path.relpath(first["path"], out)))
+        self.assertEqual(state(moved), [(0, False), (1, True)])
+        os.remove(os.path.join(moved, "extraction-report.json"))
+        # Recognised by name and folder, but not known to be from Beta.
+        self.assertEqual(state(moved)[1], (0, False))
+        self.assertEqual(saved.checklists(moved, colls)[1]["items"][0]["elsewhere"], "")
+
+    def coll(self, cid, titles, *match):
+        return modules.Collection({"id": cid, "match": list(match), "expected": titles}, "")
+
+    def row(self, name, *sources):
+        return {"name": name, "status": "verified", "sources": list(sources)}
+
+    def test_same_game_in_another_collection(self):
+        games = ["Sonic", "Flicky", "Ristar"]
+        colls = [self.coll("mega", games, "mega collection"), self.coll("plus", games + ["Vectorman"], "mega collection plus"),
+                 self.coll("other", games[:2] + ["Columns"], "smash pack")]
+        rows = [self.row(g, "PS2/Sonic Mega Collection Plus (Europe).iso › a/%s.bin" % g) for g in games]
+        mega, plus, other = modules.checklists(colls, rows)
+        self.assertEqual([(c["found"], c["active"]) for c in (mega, plus, other)], [(0, False), (3, True), (0, False)])
+        self.assertEqual(plus["scanned"], ["PS2/Sonic Mega Collection Plus (Europe).iso"])
+        self.assertIn("Plus", mega["items"][0]["elsewhere"])
+        self.assertNotIn("elsewhere", other["items"][2])
+        rows[0]["sources"].append("GC/Sonic Mega Collection (USA).iso › x")      # the parent itself had it too
+        mega, plus, _ = modules.checklists(colls, rows)
+        self.assertEqual((mega["found"], mega["active"], plus["found"]), (1, True, 3))
+
+    def test_parent_without_a_telling_name(self):
+        colls = [self.coll("a", ["One", "Two", "Three", "Four"], "aaa"), self.coll("b", ["One", "Two", "Three"], "bbb")]
+        rows = [self.row(n, "disc1.iso › %s" % n) for n in ("One", "Two", "Three", "Four")]
+        self.assertEqual([c["active"] for c in modules.checklists(colls, rows)], [True, False])
+        # A big folder of single ROMs isn't a collection.
+        rows = [self.row(n, "roms/%s.md" % n) for n in ["One", "Two", "Three"] + ["Game %d" % i for i in range(40)]]
+        self.assertEqual([c["active"] for c in modules.checklists(colls, rows)], [False, False])
+
+    def test_sources_from_old_logs(self):
+        from romextractor import saved
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        out, logs = os.path.join(t.name, "out"), os.path.join(t.name, "logs")
+        md = "Sega - Mega Drive - Genesis"
+        os.makedirs(os.path.join(out, md))
+        os.makedirs(logs)
+        rom = os.path.join(out, md, "One (USA).md")
+        with open(rom, "wb") as f:
+            f.write(b"x")
+        os.utime(rom, (2000, 2000))
+        for n, where, when in (("before", out, 1000), ("after", out, 3000), ("preview", out + " (preview only)", 3000)):
+            p = os.path.join(logs, "scan-%s.log" % n)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("Output: %s\nScanning Wii/%s.iso (1.0 GB)\n  ✓ One (USA) [%s] verified\n" % (where, n, md))
+            os.utime(p, (when, when))
+        r, = saved.earlier(out, logs)["results"]
+        self.assertEqual(r["sources"], ["Wii/after.iso"])
+
+    def test_names_without_a_report(self):
+        from romextractor import saved
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        md = "Sega - Mega Drive - Genesis"
+        for p in (md + "/One (USA).md", md + "/Two (USA) (1A2B3C4D).md", "_Unverified/%s/Three [a-b] (unverified 1A2B3C4D).md" % md,
+                  md + "/._Four (USA).md", "Elsewhere/Five (USA).md", "_As Found/%s/Six (USA).md" % md):
+            os.makedirs(os.path.dirname(os.path.join(t.name, p)), exist_ok=True)
+            with open(os.path.join(t.name, p), "wb") as f:
+                f.write(b"x")
+        c = modules.Collection({"id": "c", "expected": ["One (USA)", "Two (USA)", "Three", "Four (USA)", "Five (USA)",
+                                                        "Six (USA)"]}, "")
+        self.assertEqual(["elsewhere" in i for i in saved.checklists(t.name, [c])[0]["items"]], [True] * 3 + [False] * 3)
+
+
+class PlainLog(unittest.TestCase):
+    """The plain-English log in the output folder."""
+
+    def test_after_a_scan(self):
+        from unittest import mock
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        out, rom = os.path.join(t.name, "out"), bytearray(os.urandom(0x18000)) + b"\xff" * 0x8000
+        rom[0x100:0x110], rom[0x150:0x180] = b"SEGA MEGA DRIVE ", b"PAD TEST".ljust(0x30)
+        rom[0x1A0:0x1A8] = bytes(4) + (0x1FFFF).to_bytes(4, "big")
+        db = HashDB()
+        db.add([Entry(zlib.crc32(rom), len(rom), None, None, "Pad Test", "Pad Test.md", "md", False, "No-Intro")])
+        hack = bytearray(rom)
+        hack[0x9000:0x9010] = bytes(16)
+        inputs = []
+        for n, d in (("one", rom), ("two", rom[:0x18000]), ("three", rom[:0x1C000]), ("hack", hack)):
+            inputs.append(os.path.join(t.name, n + ".md0"))
+            with open(inputs[-1], "wb") as f:
+                f.write(d)
+        s = dict(app.DEFAULTS, inputs=inputs + [os.path.join(t.name, "gone.iso")], output=out,
+                 use_retroarch=False, auto_keys=False, dat_auto=False)
+        with mock.patch.object(app, "support_dir", lambda: os.path.join(t.name, "support")), \
+                mock.patch.object(app, "build_database", lambda *a: db), \
+                mock.patch.dict(os.environ, {"HOME": t.name}):
+            os.makedirs(app.support_dir())
+            app.run_scan(dict(s, dry_run=True), log=lambda m: None)
+            self.assertFalse(os.path.exists(out))
+            for n in (1, 2):
+                rep = app.run_scan(s, log=lambda m: None)
+                self.assertEqual(len(os.listdir(os.path.join(out, "Logs"))), n)
+        with open(os.path.join(out, "RomExtract Log.txt"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(rep["summary_file"], os.path.join(out, "RomExtract Log.txt"))
+        for want in ("2 files found:", "1 verified", "1 not verified", "from %s" % ", ".join("%s/%s.md0" % (os.path.basename(t.name), n) for n in ("one", "two", "three")),
+                     "Not found: ~/gone.iso", "BIOS files edited by a collection were not restored"):
+            self.assertIn(want, text)
+        self.assertEqual(text.count("Original kept: _As Found/"), 2)
+        self.assertNotIn(t.name, text)
+        if os.environ.get("SHOW_LOG"):
+            print(text)
 
 
 class Libraries(unittest.TestCase):

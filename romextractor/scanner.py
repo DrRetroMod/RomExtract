@@ -63,7 +63,6 @@ class Found:
         self.title = title
         self.notes = [note] if note else []
         self.changes: List[str] = []    # what RomExtract changed, in plain words
-        self.original = None            # the bytes as found, when they were changed
         self.crc = zlib.crc32(data) & 0xFFFFFFFF
         self.sha1 = hashlib.sha1(data).hexdigest()
         self.md5 = hashlib.md5(data).hexdigest()
@@ -73,18 +72,32 @@ class Found:
         self.replaces = None            # an earlier, less certain copy this scan saved
         self.sound = None               # (pcm, loop table) of a SNES ROM whose sound is kept apart
         self.fixable = None             # what "Make it match" could turn this into
-        self.as_found = None            # size, hashes and path of the original bytes
+        # Every different copy that was changed into these bytes: size, hashes,
+        # path, where it came from and what was changed.
+        self.originals: List[dict] = []
+        self.unsaved = []               # (its dict, bytes, sound) of originals not saved yet
         self.module = None
         self.aka: List[str] = []        # other databases' names for the same bytes
 
-    def keep_original(self, data: bytes):
-        self.original = bytes(data)
-        self.as_found = {"size": len(data), "crc32": "%08x" % (zlib.crc32(data) & 0xFFFFFFFF),
-                         "sha1": hashlib.sha1(data).hexdigest(), "path": None}
+    def keep_original(self, data: bytes, source: str, changes: List[str], sound=None) -> bool:
+        """Keep the bytes as found next to the changed ones. False when the same
+        bytes are kept already (the source is added to them)."""
+        sha1 = hashlib.sha1(data).hexdigest()
+        for a in self.originals:
+            if a["sha1"] == sha1:
+                if source not in a["sources"]:
+                    a["sources"].append(source)
+                return False
+        a = {"size": len(data), "crc32": "%08x" % (zlib.crc32(data) & 0xFFFFFFFF), "sha1": sha1,
+             "path": None, "sources": [source], "changes": list(changes)}
+        self.originals.append(a)
+        self.unsaved.append((a, bytes(data), sound))
+        return True
 
     def free(self):
         """Forget the bytes once saved; everything the report needs stays."""
-        self.data = self.original = None
+        self.data = None
+        self.unsaved = []
 
     def filename(self) -> str:
         if self.entry is not None:
@@ -132,7 +145,8 @@ class Found:
                 "sources": self.sources, "notes": self.notes, "path": self.path,
                 "db": self.entry.source if self.entry else None, "module": self.module,
                 "changes": self.changes, "fixable": self.fixable,
-                "as_found": self.as_found}
+                "as_found": self.originals[0] if self.originals else None,
+                "also_as_found": self.originals[1:]}
 
 
 def _safe(name: str) -> str:
@@ -160,6 +174,7 @@ class Scanner:
         self.pending: List[Found] = []  # found, not saved yet
         self.saved = 0                  # files saved or already there
         self.save_error = None
+        self.problems: List[str] = []   # for the log in the output folder
         self._used: Dict[str, str] = {}
         self.inputs_done = self.inputs_total = 0
         self.ctx = containers.Context(keyring, self.out_dir, log, self.options)
@@ -226,6 +241,7 @@ class Scanner:
             self._scan_file(p, os.path.dirname(p))
         else:
             self.log("Not found: %s" % p)
+            self.problems.append("Not found: %s" % p)
 
     def _scan_file(self, path: str, root: str):
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
@@ -251,6 +267,7 @@ class Scanner:
             self._lock_on(fb, [self.found[k] for k in self.found if k not in before])
         except Exception as e:  # keep going on corrupt input
             self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
+            self.problems.append("%s couldn't be read completely, so something in it may have been missed" % name)
         finally:
             fb.close()
             for extra in self.ctx.open_files:
@@ -815,7 +832,8 @@ class Scanner:
         elif status == "unverified" and f.sha1 in self._originals:
             return      # the as-found bytes of something already fixed: kept with it, not twice
         if original is not None and self.fix["keep_as_found"]:
-            f.keep_original(original)
+            f.keep_original(original, blob.display_path(), f.changes, sound)
+            f.sound = None      # saved with the original
         if entry is not None:
             f.aka = self.db.other_names(entry, f.data)
             known = bios_mod.identify(f.data) if status == "bios" else None
@@ -834,10 +852,24 @@ class Scanner:
                     (old.status == "bios" and status == "verified" and entry is not None and not entry.bios):
                 self.found[f.sha1] = f
                 f.sources = old.sources
-                if f.as_found is None and old.as_found:
-                    f.original, f.as_found, f.changes = old.original, old.as_found, old.changes
+                if old.originals:
+                    if not f.originals:
+                        f.changes = old.changes
+                    new, f.originals, f.unsaved = f.unsaved, old.originals, old.unsaved
+                    for a, d, snd in new:
+                        f.keep_original(d, a["sources"][0], a["changes"], snd)
                 f.replaces = old.path if old.written else old.replaces
                 self.pending = [x for x in self.pending if x is not old] + [f]
+                return
+            # The same ROM again, from a copy that was changed in another way:
+            # its own original bytes are kept too.
+            for a, d, snd in f.unsaved:
+                if old.keep_original(d, src, a["changes"], snd):
+                    if old not in self.pending:
+                        self.pending.append(old)
+                    self.log("  ✓ %s: a different as-found copy, kept too" % old.display_name())
+                    for c in a["changes"]:
+                        self.log("      changed: %s" % c)
             return
         self._set_fixable(f)
         self.found[f.sha1] = f
@@ -876,38 +908,42 @@ class Scanner:
                 continue
             if not dry_run and os.path.lexists(t) and not _same_file(t, sha1):
                 self.log("  Kept the different file already at %s" % t)
+                self.problems.append("A different file was already at %s. It was left alone, and the new one "
+                                     "was saved under another name" % t)
                 continue
             self._used[t.lower()] = sha1
             return t
 
     def _save(self, f: Found, out_dir: str, dry_run: bool):
-        f.path = None
-        target = self._target(os.path.join(out_dir, f.folder()), f.filename(), f.crc, f.sha1, dry_run)
-        if f.original is not None:
-            a = f.as_found
-            a["path"] = None
+        again = f.data is None          # the ROM is saved; only new originals are left
+        target = f.path if again else \
+            self._target(os.path.join(out_dir, f.folder()), f.filename(), f.crc, f.sha1, dry_run)
+        if not again:
+            f.path = None
+        for a, data, sound in f.unsaved:
             orig = self._target(os.path.join(out_dir, "_As Found", f.folder()), os.path.basename(target),
                                 int(a["crc32"], 16), a["sha1"], dry_run)
             if not dry_run:
-                _write_file(orig, f.original, a["sha1"])
-                self._save_sound(f, orig)
+                _write_file(orig, data, a["sha1"])
+                self._save_sound(sound, orig)
             a["path"] = orig
+        if again:
+            return
         if not dry_run:
             _write_file(target, f.data, f.sha1)
-            if f.original is None and f.as_found is None:
-                self._save_sound(f, target)
+            self._save_sound(f.sound, target)
             f.written = True
             self.saved += 1
             if f.replaces and f.replaces != target and _same_file(f.replaces, f.sha1):
                 os.remove(f.replaces)       # our own copy under its earlier, less certain name
         f.path = target
 
-    def _save_sound(self, f: Found, rom_path: str):
+    def _save_sound(self, sound, rom_path: str):
         """The separate sound data belongs with the as-found ROM: without it the
         samples couldn't be put back later."""
-        if f.sound:
+        if sound:
             stem = os.path.splitext(rom_path)[0]
-            for ext, d in zip((".pcm", ".var"), f.sound):
+            for ext, d in zip((".pcm", ".var"), sound):
                 if d:
                     _write_file(stem + ext, d, hashlib.sha1(d).hexdigest())
 
@@ -918,7 +954,7 @@ class Scanner:
             return
         order = {id(f): i for i, f in enumerate(self.results())}
         todo = sorted(self.pending, key=lambda f: order[id(f)])
-        n = 0
+        n, before = 0, self.saved
         try:
             for f in todo:
                 self._save(f, out_dir, dry_run)
@@ -929,8 +965,8 @@ class Scanner:
             self.log("⚠ %s. Stopping; %d ROM(s) saved so far." % (self.save_error, self.saved))
             self.cancelled.set()
         self.pending = todo[n:]
-        if n and not dry_run:
-            self.log("  Saved %d ROM(s) to %s" % (n, out_dir))
+        if self.saved > before:
+            self.log("  Saved %d ROM(s) to %s" % (self.saved - before, out_dir))
             self.progress({"saved": self.saved})
 
     def write(self, out_dir: str, dry_run: bool = False) -> dict:
@@ -944,15 +980,18 @@ class Scanner:
                   "inputs_done": self.inputs_done, "inputs_total": self.inputs_total,
                   "counts": {k: sum(1 for r in rows if r["status"] == k)
                              for k in ("verified", "bios", "unverified")},
-                  "warnings": self.ctx.warnings, "results": rows,
+                  "problems": self.problems, "warnings": self.ctx.warnings, "results": rows,
                   "discs": self.discs,
                   "releases": list(self.releases.values()),
                   "databases": self.db.sources[:200]}
+        on_disk = report
+        if self.options.get("earlier"):     # what earlier scans saved here, for the checklists
+            on_disk = dict(report, earlier=self.options["earlier"])
         if not dry_run:
             try:
                 os.makedirs(out_dir, exist_ok=True)
                 _write_file(os.path.join(out_dir, "extraction-report.json"),
-                            json.dumps(report, indent=2, ensure_ascii=False).encode("utf-8"))
+                            json.dumps(on_disk, indent=2, ensure_ascii=False).encode("utf-8"))
             except OSError as e:
                 report["error"] = report["error"] or "Couldn't save the report: %s" % (e.strerror or e)
                 self.log("⚠ Couldn't save extraction-report.json: %s" % (e.strerror or e))
