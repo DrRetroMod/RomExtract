@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.13).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.14).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -69,7 +69,7 @@ python3 -m romextractor collections
 4. **Write.** Files are sorted into these folders:
    - `<System>/<No-Intro name>` for ROMs that match a hash.
    - `BIOS/<System>/` for BIOS files.
-   - `_Unverified/<System>/` for ROMs with no hash match. These are optional and named with their CRC.
+   - `_Unverified/<System>/` for ROMs with no hash match, and `_Unverified/BIOS/<System>/` for BIOS files with none. These are optional and named with their CRC.
 
    Files are saved as soon as each game you added has been scanned, and their memory is freed, so stopping a long scan keeps everything from the games already finished. Nothing is written outside the output folder: only 7-Zip archives need temporary space, in a folder there that's removed after each one.
 
@@ -110,7 +110,7 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version: all 23 verified, SNES sound put back) |
 | Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs, 3 of them in No-Intro, plus the Pokémon mini BIOS; versions 0.0.7 to 0.0.10 miss the other 9) |
-| Pokémon Stadium 1 & 2 (Game Boy boot ROM) | N64 | Supported (tested on both European carts) |
+| Pokémon Stadium 1 & 2 (Game Boy Pocket boot ROM, and Stadium 2's own Game Boy Color one) | N64 | Supported (tested on both European carts) |
 | TMNT: The Cowabunga Collection | Steam | Not tested yet |
 | Wonder Boy: The Dragon's Trap | PC | Not tested yet |
 | DOOM 64 | Epic | No ROM inside (native remaster) |
@@ -131,7 +131,7 @@ The Sega Mega Drive Mini is deliberately left out because it's hardware.
 
 **Regions and revisions.** RomExtract reads the release from the disc or cartridge header: the game ID, region and revision (for example `Europe GAFP01` or `Europe NPOP (Rev 1)`). A collection can list its versions separately, each with its own expected ROMs and BIOS, because different regions often hold different games. A version marked as not checked yet shows the default list with a note.
 
-**Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (such as Animal Crossing's GBA island programs), so it's saved rather than thrown away.
+**Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (such as Animal Crossing's GBA island programs), so it's saved rather than thrown away. BIOS files and boot ROMs follow the same rule: one a collection edited goes to `_Unverified/BIOS/`, so it can't be mistaken for the console's own, and when it's restored the edited copy is kept in `_As Found/BIOS/`.
 
 **Sonic & Knuckles lock-on.** Some collections store the joined games (Sonic Mega Collection Plus does), and those are used exactly as they are. Where a disc only has S&K and the other games separately, RomExtract rebuilds the combinations from those parts and keeps the ones that match a known dump. The parts are always saved too.
 
@@ -185,6 +185,7 @@ These are the changes it can make:
 | Pad trimmed ROMs | on |
 | Undo known collection edits | on |
 | Put SNES sound back | on |
+| Put ROMs in normal byte order | on |
 | Build reconstructions (extra files) | on |
 | Keep as-found copies | on |
 | Restore patched BIOS files | off |
@@ -198,7 +199,7 @@ These are the changes it can make:
 
 ## BIOS and boot ROMs
 
-Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, or the Sonic & Knuckles patch ROM (`sk2chip.bin`) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
+Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, Stadium 2's own Game Boy Color boot ROM (1,008 bytes, not the console's), or the Sonic & Knuckles patch ROM (`sk2chip.bin`) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
 
 - A few well-known ones are recognised on their own.
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.

@@ -56,6 +56,7 @@ DEFAULTS = {
     "fix_bios": False,          # put back BIOS bytes a collection changed (opt-in)
     "derive_bios": False,       # make another BIOS by a known edit, e.g. DMG from Pocket (opt-in)
     "fix_edits": True,          # put back game bytes a collection is known to have changed
+    "fix_order": True,          # put byte-swapped and interleaved ROMs in normal order
     "fix_sound": True,          # put back SNES sound samples the Virtual Console stores apart
     "save_bios": True,          # also save the BIOS files and boot ROMs that are found
     "reconstruct": True,        # extra files: lock-on combinations, disk conversions
@@ -242,7 +243,7 @@ def _log_header(settings, log):
         log("Input: %s" % p)
     log("Output: %s%s" % (settings.get("output"), " (preview only)" if settings.get("dry_run") else ""))
     names = ("deep", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
-             "keep_as_found", "fix_sound", "fix_bios", "derive_bios", "save_bios")
+             "keep_as_found", "fix_sound", "fix_order", "fix_bios", "derive_bios", "save_bios")
     show = lambda v: "on" if v is True else "off" if v in (False, None) else v
     log("Options: " + ", ".join("%s %s" % (k, show(settings.get(k, DEFAULTS.get(k)))) for k in names))
 
@@ -301,7 +302,7 @@ def _run_scan(settings: dict, log: Callable[[str], None],
             "check_discs": settings.get("check_discs", True),
             **{k: settings.get(k, k not in ("fix_bios", "derive_bios"))
                for k in ("fix_headers", "fix_padding", "fix_bios", "derive_bios", "fix_edits",
-                         "reconstruct", "keep_as_found", "fix_sound", "save_bios")},
+                         "reconstruct", "keep_as_found", "fix_sound", "fix_order", "save_bios")},
             "pie_key": settings.get("pie_key") or None, "bios_lib": lib,
             "out_dir": out, "dry_run": bool(settings.get("dry_run")), "earlier": saved.earlier(out, logs_dir())}
     inputs, libs = [], []

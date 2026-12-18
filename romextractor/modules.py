@@ -149,14 +149,18 @@ def _title(s: str) -> str:
 
 def version_for(coll: Collection, rels: List[dict]):
     """The collection version matching one of the scanned releases, if any."""
+    return next(_versions(coll, rels), (None, None))
+
+
+def _versions(coll: Collection, rels: List[dict]):
     import fnmatch
     for r in rels or []:
         for v in coll.versions:
             ids = v.get("ids", [])
             if r.get("id") and any(fnmatch.fnmatchcase(r["id"], pat) for pat in ids):
                 if v.get("rev") is None or v.get("rev") == r.get("rev"):
-                    return v, r
-    return None, None
+                    yield v, r
+                    break
 
 
 def outer(source: str) -> str:
@@ -208,6 +212,15 @@ def parents(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]
     return out
 
 
+def _scanned_game(row: dict) -> bool:
+    """Is this a copy of the cartridge that was scanned, not something in it?
+    0.0.8 and earlier saved one for games such as Pokemon Stadium."""
+    if row.get("system") not in ("n64", "nds"):
+        return False
+    return any(s.count(" › ") <= 1 and norm(os.path.splitext(re.split(r" › |/", s)[-1])[0]) == norm(row["name"])
+               for s in row.get("sources") or [])
+
+
 def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None) -> List[dict]:
     """Every collection's checklist. Only ROMs that came out of the collection
     itself are ticked; the same game from another one is marked "elsewhere".
@@ -226,7 +239,7 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
         cv.update(active=bool(mine), scanned=sorted(mine))
         cv["extra"] = sorted(({"name": r["name"], "status": r["status"], "matched": is_match(r), "system": r.get("system"),
                                "file": os.path.basename(r.get("path") or r.get("file") or "")}
-                              for r in own if id(r) not in used),
+                              for r in own if id(r) not in used and not _scanned_game(r)),
                              key=lambda x: (not x["matched"], x["name"].lower(), x["file"]))
         rest = {i["name"]: i for i in coverage(c, [r for r in rows if not any(r is o for o in own)])["items"] if i["found"]}
         for i in cv["items"]:
@@ -247,6 +260,15 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
             version, rel = None, None
     expected = version.get("expected", coll.expected) if version else coll.expected
     bios = version.get("bios", coll.bios) if version else coll.bios
+    labels = []
+    if version is not None and not any(ch in p for p in version.get("ids", []) for ch in "*?["):
+        # Several releases scanned, such as Pokemon Stadium 1 and 2: the list covers them all.
+        for v, r in _versions(coll, rels):
+            if not any(ch in p for p in v.get("ids", []) for ch in "*?["):
+                expected = expected + [n for n in v.get("expected", coll.expected) if n not in expected]
+                bios = bios + [n for n in v.get("bios", coll.bios) if n not in bios]
+                if v.get("label") not in labels:
+                    labels.append(v.get("label"))
     names = [(norm(r["name"]), r) for r in found_rows]
     names += [(norm(n), r) for r in found_rows for n in r.get("aka") or []]
     # "CV40-121514.exe [Ms. Space Fury]": a piece named by the module that cut it out
@@ -256,7 +278,7 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
     for kind, lst in (("rom", expected), ("bios", bios)):
         for exp in lst:
             e = norm(exp)
-            pool = [(n, r) for n, r in names if (r["status"] == "bios") == (kind == "bios")] or names
+            pool = [(n, r) for n, r in names if (r["status"] == "bios" or r.get("kind") == "bios") == (kind == "bios")] or names
             hit = next((r for n, r in pool if n == e), None)
             exact = hit is not None
             if hit is None:
@@ -287,7 +309,7 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
     if rel:
         from .releases import label
         out["release"] = label(rel)
-        out["version"] = version.get("label") if version else None
+        out["version"] = ", ".join(x for x in labels if x) or version.get("label") if version else None
         out["tested"] = bool(version and version.get("tested"))
         if coll.versions and not version:
             out["note"] = "This release (%s) isn't described in the collection yet; the list shown is the default." % label(rel)

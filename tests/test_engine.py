@@ -525,7 +525,10 @@ class Detection(unittest.TestCase):
                 sc = Scanner(HashDB(), crypto.Keyring(), {"fix_bios": on}, log=lambda m: None)
                 sc.process(BytesBlob(dol, "main.dol"), 1)
                 f, = sc.found.values()
-                self.assertEqual((f.status, f.system, f.filename(), f.data == want), ("bios", "gba", "gba_bios.bin", True))
+                self.assertEqual((f.status, f.system, f.data == want), ("bios" if on else "unverified", "gba", True))
+                self.assertEqual(f.folder(), os.path.join(*(["BIOS"] if on else ["_Unverified", "BIOS"]), "Nintendo - Game Boy Advance"))
+                self.assertEqual(f.filename() == "gba_bios.bin", on)
+                self.assertEqual(f.to_dict()["kind"], "bios")
                 self.assertEqual((bool(f.originals), bool(f.fixable)), (on, not on))
                 self.assertIn("Game Boy Advance BIOS", f.to_dict()["aka"] + [f.display_name()])
                 coll = modules.Collection({"id": "box", "bios": ["Game Boy Advance BIOS"]}, "")
@@ -832,8 +835,14 @@ class Saving(unittest.TestCase):
             sc.scan_paths([path])
             rep = sc.write(self.out)
         self.assertEqual(rep["problems"], [])
-        self.assertEqual([r["status"] for r in rep["results"]], ["bios"])
-        self.assertTrue(rep["results"][0]["fixable"])
+        r, = rep["results"]
+        self.assertEqual((r["status"], r["kind"], r["matched"]), ("unverified", "bios", False))
+        self.assertTrue(r["fixable"])
+        self.assertIn(os.path.join("_Unverified", "BIOS"), r["path"])
+        self.assertFalse(os.path.exists(os.path.join(self.out, "BIOS")))
+        from romextractor import saved
+        rows = saved._by_name(self.out, set())      # recognised without the report, too
+        self.assertEqual([(x["kind"], x["status"]) for x in rows], [("bios", "unverified")])
 
     def test_names_say_which_game_it_came_from(self):
         from romextractor.scanner import _parent_name, _with_tag
@@ -1348,6 +1357,74 @@ class Checklists(unittest.TestCase):
             with open(os.path.join(d, "scan-1.log"), "w", encoding="utf-8") as f:
                 f.write("Output: /o\nScanning g.iso (1 GB)\n  ✓ A [S] unverified\n  ≈ B [S] unverified\n")
             self.assertEqual(sorted(n for _, n in saved._logged("/o", d)), ["a", "b"])
+
+    def test_a_copy_of_the_scanned_cartridge_is_not_an_extra(self):
+        c = self.coll("stadium", ["Boot ROM"], "some stadium")
+        rows = [dict(self.row("Boot ROM", "N64/Some Stadium (Europe).z64"), system="gb"),
+                dict(self.row("Some Stadium (Europe)", "N64/Some Stadium (Europe).z64"), system="n64"),
+                dict(self.row("Other Game (Europe)", "N64/Some Stadium (Europe).z64 › 100 › Other Game (Europe).z64"), system="n64")]
+        cv, = modules.checklists([c], rows)
+        self.assertEqual((cv["found"], [x["name"] for x in cv["extra"]]), (1, ["Other Game (Europe)"]))
+
+    def test_reordered_roms_keep_their_original(self):
+        n64 = bytearray(os.urandom(0x8000))
+        n64[:4], n64[0x20:0x34], n64[0x3B:0x3F] = b"\x80\x37\x12\x40", b"ORDER TEST".ljust(20), b"NXXE"
+        n64 = bytes(n64)
+        md = bytearray(os.urandom(0x8000))
+        md[:8], md[0x100:0x110] = bytes.fromhex("00FF000000000200"), b"SEGA MEGA DRIVE "
+        md[0x150:0x180], md[0x1A0:0x1A8] = b"ORDER TEST".ljust(48), struct.pack(">II", 0, 0x7FFF)
+        md = bytes(md)
+        smd = bytearray(512)
+        smd[8:10] = b"\xAA\xBB"
+        for i in range(0, len(md), 16384):
+            smd += md[i + 1:i + 16384:2] + md[i:i + 16384:2]
+        db = HashDB()
+        db.add([Entry(zlib.crc32(d), len(d), None, None, n, n + "." + s, s2, False, "No-Intro: test")
+                for d, n, s, s2 in ((n64, "N64 Test (USA)", "z64", "n64"), (md, "MD Test (USA)", "md", "md"))])
+        import tempfile
+        for clean, found, fn, ext in ((n64, codecs.byteswap16(n64), "a.v64", ".v64"), (n64, codecs.wordswap32(n64), "a.n64", ".n64"),
+                                      (md, codecs.byteswap16(md), "a.bin", ".md"), (md, bytes(smd), "a.smd", ".smd")):
+            for on in (True, False):
+                with self.subTest(fn=fn, on=on), tempfile.TemporaryDirectory() as out:
+                    sc = Scanner(db, crypto.Keyring(), {"fix_order": on}, log=lambda m: None)
+                    sc.process(BytesBlob(found, fn), 1)
+                    r, = sc.write(out)["results"]
+                    with open(r["path"], "rb") as f:
+                        data = f.read()
+                    if on:
+                        self.assertEqual((r["status"], data == clean), ("verified", True))
+                        self.assertTrue(any("byte order" in c for c in r["changes"]))
+                        p = r["as_found"]["path"]
+                        with open(p, "rb") as f:
+                            self.assertEqual(f.read(), found)
+                        self.assertIn("_As Found", p)
+                    else:
+                        p = r["path"]
+                        self.assertEqual((r["status"], data == found), ("unverified", True))
+                        self.assertEqual(r["fixable"]["name"], "N64 Test (USA)" if clean is n64 else "MD Test (USA)")
+                    self.assertEqual(os.path.splitext(p)[1], ext)
+        # A collection that stores its games swapped follows the same rule.
+        b = BytesBlob(md, "game.bin", BytesBlob(b"", "c.pak"))
+        b.stored = (codecs.byteswap16(md), "Put in normal byte order", None)
+        sc = Scanner(db, crypto.Keyring(), {}, log=lambda m: None)
+        sc.process(b, 1)
+        f, = sc.found.values()
+        self.assertEqual((f.status, f.originals[0]["sha1"]), ("verified", hashlib.sha1(codecs.byteswap16(md)).hexdigest()))
+
+    def test_stadium_2_has_its_own_gbc_boot_rom(self):
+        sig = next(s for s, n in detect._GB_BOOT if n == 0x3F0)
+        boot = sig + os.urandom(0x3F0 - len(sig))
+        e = Entry(zlib.crc32(boot), len(boot), None, None, "GBC Boot (Stadium 2)", "x.bin", "gbc", True, "No-Intro: test")
+        db = HashDB()
+        db.add([e])
+        for blob, want in ((os.urandom(0x1000) + boot + os.urandom(0x1000), 1), (sig + os.urandom(0x1000), 0)):
+            sc = Scanner(db, crypto.Keyring(), {}, log=lambda m: None)
+            sc.process(BytesBlob(blob, "gbtower.bin"), 1)
+            self.assertEqual([(f.status, f.system, f.size) for f in sc.found.values()], [("bios", "gbc", 0x3F0)] * want)
+        coll, = [c for c in modules.load_collections() if c.id == "pokemon-stadium"]
+        one, two = ({"id": i, "rev": r, "input": i, "region": "Europe", "title": ""} for i, r in (("NPOP", 1), ("NP3P", 0)))
+        for rels, n in (([one], 1), ([two], 2), ([one, two], 2), ([two, one], 2)):
+            self.assertEqual(modules.coverage(coll, [], rels)["total"], n)
 
     def test_piece_named_by_its_module(self):
         c = self.coll("cv", ["Ms. Space Fury"], "colecovision")

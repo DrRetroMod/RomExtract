@@ -18,7 +18,7 @@ from .summary import hide_home
 from .systems import SYSTEMS, system_name
 
 REPORT = "extraction-report.json"
-KEEP = ("name", "aka", "status", "system", "size", "sha1", "sources")
+KEEP = ("name", "aka", "status", "system", "kind", "size", "sha1", "sources")
 NOT_ROMS = {"pcm", "var", "part", "txt", "json"}
 
 
@@ -113,6 +113,7 @@ def _by_name(out: str, known: set) -> List[dict]:
     places = [(n, s, "verified") for n, s in systems.items()]
     places += [(os.path.join("_Unverified", n), s, "unverified") for n, s in systems.items()]
     places += [(os.path.join("BIOS", n), s, "bios") for n, s in list(systems.items()) + [("Other", None)]]
+    places += [(os.path.join("_Unverified", f), s, "unverified") for f, s, k in places if k == "bios"]
     rows = []
     for folder, system, status in places:
         try:
@@ -144,7 +145,8 @@ def _by_name(out: str, known: set) -> List[dict]:
                                 name = orig["name"] + bios_mod.EDITED
                 except OSError:
                     pass
-            rows.append({"name": name, "aka": aka, "status": status, "system": system, "path": p, "sources": []})
+            rows.append({"name": name, "aka": aka, "status": status, "system": system, "path": p, "sources": [],
+                         "kind": "bios" if "BIOS" in folder.split(os.sep)[:2] else "rom"})
     return rows
 
 

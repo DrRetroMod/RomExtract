@@ -30,6 +30,7 @@ FIX_OPTIONS = {
     "fix_sound": "SNES sound rebuilds",
     "fix_bios": "BIOS restores",
     "fix_edits": "undoing known collection edits",
+    "fix_order": "reordering",
     "derive_bios": "derived BIOS files",
     "reconstruct": "reconstructions",
     "keep_as_found": "as-found copies",
@@ -38,7 +39,7 @@ FIX_OPTIONS = {
 # Smash Bros. for Wii U writes the header with a zero in place of the 1A.
 NES_MAGIC = (b"NES\x1a", b"NES\0")
 # The changes that can also be made later, to files already saved ("Make it match").
-MATCH_FIXES = ("fix_headers", "fix_padding", "fix_bios", "fix_edits", "fix_sound")
+MATCH_FIXES = ("fix_headers", "fix_padding", "fix_bios", "fix_edits", "fix_sound", "fix_order")
 FIX_DEFAULTS = {"fix_bios": False, "derive_bios": False}
 BIG_UNPACKED = 64 << 20      # unpacked archives above this skip the raw byte search
 LOAD_LIMIT = 256 << 20         # encrypted files up to this size are held in memory while searched
@@ -79,9 +80,11 @@ class Found:
         self.originals: List[dict] = []
         self.unsaved = []               # (its dict, bytes, sound) of originals not saved yet
         self.module = None
+        self.ext = None                 # its own extension, for a ROM kept in another byte order
+        self.bios = None                # a BIOS that matches nothing: the file name it would have had
         self.aka: List[str] = []        # other databases' names for the same bytes
 
-    def keep_original(self, data: bytes, source: str, changes: List[str], sound=None) -> bool:
+    def keep_original(self, data: bytes, source: str, changes: List[str], sound=None, ext=None) -> bool:
         """Keep the bytes as found next to the changed ones. False when the same
         bytes are kept already (the source is added to them)."""
         sha1 = hashlib.sha1(data).hexdigest()
@@ -92,6 +95,8 @@ class Found:
                 return False
         a = {"size": len(data), "crc32": "%08x" % (zlib.crc32(data) & 0xFFFFFFFF), "sha1": sha1,
              "path": None, "sources": [source], "changes": list(changes)}
+        if ext:
+            a["ext"] = ext
         self.originals.append(a)
         self.unsaved.append((a, bytes(data), sound))
         return True
@@ -109,7 +114,7 @@ class Found:
                 # use the system's usual one.
                 fn = os.path.splitext(fn)[0] + "." + system_ext(self.system)
         else:
-            ext = system_ext(self.system or "bios")
+            ext = (os.path.splitext(self.bios)[1][1:] or "bin") if self.bios is not None else system_ext(self.system or "bios")
             game, region = _parent_name(self.sources[0] if self.sources else "")
             if self.title:              # "Ice Climber (Super Smash Bros. Brawl, Europe)"
                 t = _with_tag(self.title, ", ".join(x for x in (game, region) if x))
@@ -118,7 +123,7 @@ class Found:
                 t = "%s - Unidentified ROM" % (game + (" (%s)" % region if region else "")) if game else "Unidentified ROM"
                 if where and where.lower() != game.lower():
                     t += " [%s]" % where
-            fn = "%s (unverified %08X).%s" % (t, self.crc, ext)
+            fn = "%s (unverified %08X).%s" % (t, self.crc, self.ext or ext)
         return _safe(fn)
 
     def source_label(self) -> str:
@@ -131,9 +136,10 @@ class Found:
         return "-".join(parts)[:60]
 
     def folder(self) -> str:
-        if self.status == "bios":
-            return os.path.join("BIOS", _safe(system_name(self.system) if self.system and
-                                              self.system != "bios" else "Other"))
+        if self.status == "bios" or self.bios is not None:
+            f = os.path.join("BIOS", _safe(system_name(self.system) if self.system and
+                                           self.system != "bios" else "Other"))
+            return f if self.status == "bios" else os.path.join("_Unverified", f)
         sysn = _safe(system_name(self.system or "unknown"))
         if self.status == "unverified":
             return os.path.join("_Unverified", sysn)
@@ -147,6 +153,7 @@ class Found:
     def to_dict(self):
         return {"name": self.display_name(), "file": self.filename(), "system": self.system,
                 "system_name": system_name(self.system or "bios"), "status": self.status, "aka": self.aka,
+                "kind": "bios" if self.status == "bios" or self.bios is not None else "rom",
                 "matched": bios_mod.is_match({"status": self.status, "name": self.display_name()}),
                 "size": self.size, "crc32": "%08x" % self.crc, "md5": self.md5, "sha1": self.sha1,
                 "sources": self.sources, "notes": self.notes, "path": self.path,
@@ -534,8 +541,7 @@ class Scanner:
     def _set_fixable(self, f: Found):
         """Note on a result what the switched-off changes would turn it into."""
         if all(self.fix[k] for k in MATCH_FIXES) or f.size > 64 << 20 or \
-                (f.status != "unverified" and not (f.status == "bios" and f.entry and f.entry.crc is None
-                                                   and "as found" in f.entry.name)):
+                f.status != "unverified":
             return
         keep, self.fix = self.fix, dict(self.fix, **{k: True for k in MATCH_FIXES})
         try:
@@ -560,6 +566,12 @@ class Scanner:
                                 "built-in BIOS list"), [
                 "Restored from the collection's edited BIOS: %d byte(s) put back to the original BIOS values"
                 % _diff_count(data[:len(fixed)], fixed)]
+        if self.fix["fix_order"] and self.db.lookup(data) is None:
+            for d, what in detect.reorders(data):
+                if self.db.lookup(d) is not None:
+                    data = d
+                    done.append(what)
+                    break
         data, e, changes, _, _ = self._normalise(data, self.db.lookup(data))
         return data, (e if e is not None and (is_reference(e) or e.bios) else None), done + changes
 
@@ -779,12 +791,13 @@ class Scanner:
     def _verify(self, blob: Blob, cand: detect.Candidate):
         systems = cand.systems
         if cand.base == -1 and cand.convert:
+            stored = (blob.data(), detect.order_note(cand.note), "smd")
             for note, data, _ext in cand.convert(None):
                 e = self.db.lookup(data)
                 if e:
-                    self._emit(data, e.system or systems[0], "verified", e, blob, note=note)
+                    self._emit(data, e.system or systems[0], "verified", e, blob, note=note, stored=stored)
                 elif cand.strong and self.include_unverified:
-                    self._emit(data, systems[0], "unverified", None, blob, cand.title, note)
+                    self._emit(data, systems[0], "unverified", None, blob, cand.title, note, stored=stored)
             return
         remaining = blob.size - cand.base
         if remaining <= 0:
@@ -802,8 +815,11 @@ class Scanner:
             return
         top = min(sizes[-1], 128 << 20)
         window = blob.read(cand.base, top)
+        raw, stored = window, lambda n: None
         if cand.transform:
             window = cand.transform(window)
+            ext = re.search(r"\.(\w+)", cand.note)
+            stored = lambda n: (raw[:n + 3 & ~3], detect.order_note(cand.note), ext and ext.group(1))
 
         hit, inside = None, []
         crc, prev = 0, 0
@@ -832,7 +848,8 @@ class Scanner:
             inside.append(hit)
             hit = None
         for e, d in inside:             # a known dump too, so it's kept as well
-            self._emit(d, e.system or systems[0], "bios" if e.bios else "verified", e, blob, note=cand.note)
+            self._emit(d, e.system or systems[0], "bios" if e.bios else "verified", e, blob, note=cand.note,
+                       stored=stored(len(d)))
         if hit is None and cand.size_hint and cand.size_hint <= len(window):
             d = window[:cand.size_hint]
             e = self.db.lookup(d)
@@ -856,7 +873,8 @@ class Scanner:
             data, e, changes, original, title = self._normalise(hit[1], hit[0])
             if e is None:
                 if self.include_unverified:
-                    self._emit(data, systems[0], "unverified", None, blob, title, cand.note, changes=changes)
+                    self._emit(data, systems[0], "unverified", None, blob, title, cand.note, changes=changes,
+                               stored=stored(len(hit[1])))
                 return
             extra = blob.size - cand.base - len(hit[1])
             if cand.base == 0 and not cand.transform and 0 < extra <= len(hit[1]) and blob.size <= WHOLE_LIMIT:
@@ -866,7 +884,7 @@ class Scanner:
             sysid = e.system if e.system and e.system != "bios" else systems[0]
             is_bios = e.bios or (cand.exact and bios_mod.identify(data))
             self._emit(data, sysid, "bios" if is_bios else "verified", e, blob, note=cand.note,
-                       changes=changes, original=original)
+                       changes=changes, original=original, stored=stored(len(hit[1])))
             self._converted(cand, data, blob)
             return
         if not cand.strong or not self.include_unverified or systems[0] in HEADERLESS:
@@ -876,7 +894,7 @@ class Scanner:
         data = window[:size]
         if len(data) < 1024:
             return
-        self._emit(data, systems[0], "unverified", None, blob, cand.title, cand.note)
+        self._emit(data, systems[0], "unverified", None, blob, cand.title, cand.note, stored=stored(size))
         self._converted(cand, data, blob)
 
     def _converted(self, cand, data, blob):
@@ -892,19 +910,45 @@ class Scanner:
 
     # ------------------------------------------------------------ output ---
     def _emit(self, data: bytes, system, status, entry, blob: Blob, title="", note="",
-              changes=None, original=None, sound=None):
+              changes=None, original=None, sound=None, stored=None):
+        """`stored` is (bytes, what was done, extension) for a ROM that was found
+        in another byte order: those bytes are the ones "as found"."""
         if status == "bios" and not self.options.get("save_bios", True):
             if not self._bios_skipped:
                 self.log("  BIOS files and boot ROMs are not being saved (the switch is off)")
                 self._bios_skipped = True
             return
+        if stored is None and len(data if original is None else original) == blob.size:
+            stored = getattr(blob, "stored", None)      # a collection's own format
+        ext = None
+        if stored:
+            raw, what, ext = stored
+            if self.fix["fix_order"]:
+                original, changes = raw, [what] + list(changes or [])
+            else:
+                if not self.include_unverified:
+                    return
+                target = entry.name if entry else ""
+                data, original, title, entry = raw, None, target or title, None
+                status = status if status == "bios" else "unverified"
+                changes = ["Kept as found: it's stored in another byte order (reordering is off)" +
+                           ("; in normal order it matches %s" % target if target else "")]
         if self._is_parent(data, blob, changes):
             name = entry.name if entry else blob.basename
             if self._current not in self.parents:
                 self.parents[self._current] = name
                 self.log("  %s is the game you scanned, so it isn't copied. Only what's inside it is saved" % name)
             return
+        bios = None
+        if status == "bios" and (entry is None or bios_mod.EDITED in entry.name):
+            # Like any ROM, a BIOS that matches nothing is unverified, so an
+            # edited copy can't be taken for the console's own.
+            if not self.include_unverified:
+                return
+            status, bios = "unverified", entry.rom_name if entry else blob.basename
+            title, entry = entry.name.replace(bios_mod.EDITED, "") if entry else title, None
         f = Found(bytes(data), system, status, entry, blob.display_path(), title, note)
+        f.bios, f.ext = bios, None if original is not None else ext
         f.sound = sound
         f.changes = [c for c in (changes or []) if c]
         if original is not None:
@@ -912,7 +956,7 @@ class Scanner:
         elif status == "unverified" and f.sha1 in self._originals:
             return      # the as-found bytes of something already fixed: kept with it, not twice
         if original is not None and self.fix["keep_as_found"]:
-            f.keep_original(original, blob.display_path(), f.changes, sound)
+            f.keep_original(original, blob.display_path(), f.changes, sound, ext)
             f.sound = None      # saved with the original
         if entry is not None:
             f.aka = self.db.other_names(entry, f.data)
@@ -943,14 +987,14 @@ class Scanner:
                         f.changes = old.changes
                     new, f.originals, f.unsaved = f.unsaved, old.originals, old.unsaved
                     for a, d, snd in new:
-                        f.keep_original(d, a["sources"][0], a["changes"], snd)
+                        f.keep_original(d, a["sources"][0], a["changes"], snd, a.get("ext"))
                 f.replaces = old.path if old.written else old.replaces
                 self.pending = [x for x in self.pending if x is not old] + [f]
                 return
             # The same ROM again, from a copy that was changed in another way:
             # its own original bytes are kept too.
             for a, d, snd in f.unsaved:
-                if old.keep_original(d, src, a["changes"], snd):
+                if old.keep_original(d, src, a["changes"], snd, a.get("ext")):
                     if old not in self.pending:
                         self.pending.append(old)
                     self.log("  + %s: a different as-found copy, kept too" % old.display_name())
@@ -1021,7 +1065,7 @@ class Scanner:
         for a, data, sound in f.unsaved:
             # Named like the ROM, with the game this version of it came from.
             stem, ext = os.path.splitext(os.path.basename(target))
-            name = _safe(_with_tag(stem, _parent_name(a["sources"][0])[0]) + ext)
+            name = _safe(_with_tag(stem, _parent_name(a["sources"][0])[0]) + ("." + a["ext"] if a.get("ext") else ext))
             orig = self._target(os.path.join(out_dir, "_As Found", f.folder()), name,
                                 int(a["crc32"], 16), a["sha1"], dry_run)
             if not dry_run:

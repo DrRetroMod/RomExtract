@@ -3,7 +3,7 @@
   "title": "Pokémon Stadium 1 & 2",
   "platform": "Nintendo 64 cartridge",
   "group": "Nintendo",
-  "how": "Scan the N64 ROM (.z64/.n64/.zip). The Game Boy Tower emulator carries a Game Boy boot ROM.",
+  "how": "Scan the N64 ROM (.z64/.n64/.zip). The Game Boy Tower emulator carries the Game Boy Pocket boot ROM. Stadium 2 also has its own Game Boy Color boot ROM.",
   "match": [
     "pokemon stadium",
     "pocket monsters stadium",
@@ -14,9 +14,10 @@
   ],
   "expected": [],
   "bios": [
-    "Game Boy Pocket boot ROM (MGB)"
+    "Game Boy Pocket boot ROM (MGB)",
+    "Pokemon Stadium 2 GBC boot ROM"
   ],
-  "notes": "The GB Tower doesn't contain the Game Boy games themselves (they come from the Transfer Pak). Stadium 2 also holds fragments of the Game Boy Color boot ROM (its palette tables), but not a complete copy.",
+  "notes": "The GB Tower doesn't contain the Game Boy games themselves (they come from the Transfer Pak). Stadium 2's Game Boy Color boot ROM is in No-Intro, but it isn't the console's: it's 1,008 bytes, has no startup animation, and may not work in other emulators.",
   "versions": [
     {
       "label": "Pokémon Stadium – Europe (Rev 1)",
@@ -26,7 +27,10 @@
       "tested": true,
       "found": "Boot ROM",
       "rev": 1,
-      "expected": []
+      "expected": [],
+      "bios": [
+        "Game Boy Pocket boot ROM (MGB)"
+      ]
     },
     {
       "label": "Pokémon Stadium – Europe",
@@ -36,7 +40,10 @@
       "tested": false,
       "rev": 0,
       "notes": "Not checked yet.",
-      "expected": []
+      "expected": [],
+      "bios": [
+        "Game Boy Pocket boot ROM (MGB)"
+      ]
     },
     {
       "label": "Pokémon Stadium – USA",
@@ -45,7 +52,10 @@
       ],
       "tested": false,
       "notes": "Not checked yet.",
-      "expected": []
+      "expected": [],
+      "bios": [
+        "Game Boy Pocket boot ROM (MGB)"
+      ]
     },
     {
       "label": "Pokémon Stadium 2 – Europe",
@@ -53,7 +63,7 @@
         "NP3P"
       ],
       "tested": true,
-      "found": "Boot ROM",
+      "found": "Both boot ROMs",
       "expected": []
     },
     {
