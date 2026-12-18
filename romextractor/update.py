@@ -27,7 +27,7 @@ ZIP = "https://github.com/%s/archive/refs/tags/%s.zip"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Top-level things a release replaces. Anything else in the folder (dats/,
 # your own files) is left alone.
-REPLACED = ("romextractor", "docs", "tests", "README.md", "LICENSE", "RomExtract.command", ".gitignore")
+REPLACED = ("romextractor", "docs", "tests", "macos", "README.md", "LICENSE", "RomExtract.command", ".gitignore")
 
 
 class UpdateError(Exception):

@@ -12,3 +12,5 @@ __pycache__/
 RomExtract Output/
 # Local tool settings
 .claude/
+# Build output
+dist/
