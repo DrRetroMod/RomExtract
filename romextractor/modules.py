@@ -20,6 +20,8 @@ import re
 import unicodedata
 from typing import Dict, List, Optional
 
+from .bios import is_match
+
 BUILTIN_DIR = os.path.join(os.path.dirname(__file__), "collections")
 
 
@@ -214,7 +216,7 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
     par, out = parents(colls, rows, rels), []
     for c in colls:
         if not (c.expected or c.versions):      # the BIOS list: from any game
-            out.append(dict(coverage(c, rows), scanned=[]))
+            out.append(dict(coverage(c, rows), scanned=[], extra=[]))
             continue
         mine = par[c.id]
         own = [r for r in rows if any(outer(s) in mine for s in r.get("sources") or [])]
@@ -222,10 +224,10 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
         used = set()
         cv = coverage(c, own, rel, used)
         cv.update(active=bool(mine), scanned=sorted(mine))
-        cv["extra"] = sorted(({"name": r["name"], "status": r["status"], "system": r.get("system"),
+        cv["extra"] = sorted(({"name": r["name"], "status": r["status"], "matched": is_match(r), "system": r.get("system"),
                                "file": os.path.basename(r.get("path") or r.get("file") or "")}
                               for r in own if id(r) not in used),
-                             key=lambda x: (x["status"] == "unverified", x["name"].lower(), x["file"]))
+                             key=lambda x: (not x["matched"], x["name"].lower(), x["file"]))
         rest = {i["name"]: i for i in coverage(c, [r for r in rows if not any(r is o for o in own)])["items"] if i["found"]}
         for i in cv["items"]:
             if not i["found"] and i["name"] in rest:
@@ -268,6 +270,7 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
             items.append({"name": exp, "kind": kind, "found": hit is not None, "exact": exact,
                           "match": hit["name"] if hit else None,
                           "status": hit["status"] if hit else None,
+                          "matched": bool(hit and is_match(hit)),
                           "from": outer((hit.get("sources") or [""])[0]) if hit else None})
     sources = " ".join(" ".join(r.get("sources", [])) for r in found_rows).lower()
     # Listed only when this module is about the input: its name is in the path,

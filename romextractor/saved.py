@@ -51,8 +51,8 @@ def _logged(out: str, logs: Optional[str]) -> dict:
                         ours = line[8:] in (out, hide_home(out))        # not a preview
                     elif line.startswith("Scanning "):
                         src = re.sub(r" \([^()]*\)$", "", line[9:])
-                    elif ours and src and line.startswith("  ✓ "):
-                        m = re.match(r"  ✓ (.+) \[([^\]]+)\] (verified|bios|unverified)$", line)
+                    elif ours and src and line.startswith(("  ✓ ", "  ≈ ")):
+                        m = re.match(r"  [✓≈] (.+) \[([^\]]+)\] (verified|bios|unverified)$", line)
                         if m:
                             found.setdefault((_safe(m.group(2)), _safe(m.group(1)).lower()), []).append((src, ended))
         except OSError:
@@ -125,7 +125,7 @@ def _by_name(out: str, known: set) -> List[dict]:
             name, ext = os.path.splitext(fn)
             if fn.startswith(".") or ext[1:].lower() in NOT_ROMS or p in known or not os.path.isfile(full):
                 continue
-            name = re.sub(r" \([0-9A-F]{8}\)( \d+)?$", "", name)
+            name, aka = re.sub(r" \([0-9A-F]{8}\)( \d+)?$", "", name), []
             if status == "unverified":
                 # The game it came from, or (0.0.8 and earlier) where in it.
                 name = re.sub(r"( \[[^\]]*\]| \([^()]*\))? \(unverified [0-9A-F]{8}\)$", "", name)
@@ -133,10 +133,18 @@ def _by_name(out: str, known: set) -> List[dict]:
                 try:                    # saved under the name emulators look for
                     if os.path.getsize(full) <= 1 << 20:
                         with open(full, "rb") as f:
-                            name = (bios_mod.identify(f.read()) or {}).get("name") or name
+                            data = f.read()
+                        known = bios_mod.identify(data)
+                        orig = None if known else bios_mod.identify(bios_mod.restore_patched(data) or b"")
+                        if known:
+                            name = known["name"]
+                        elif orig:
+                            aka = [orig["name"]]
+                            if fn == orig["file"]:      # not a name from No-Intro: an edited copy
+                                name = orig["name"] + bios_mod.EDITED
                 except OSError:
                     pass
-            rows.append({"name": name, "aka": [], "status": status, "system": system, "path": p, "sources": []})
+            rows.append({"name": name, "aka": aka, "status": status, "system": system, "path": p, "sources": []})
     return rows
 
 

@@ -75,6 +75,7 @@ nav{overflow:auto;flex:1;padding:0 8px 12px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line)}
 .dot.supported{background:var(--ok)}.dot.partial,.dot.best-effort{background:var(--warn)}.dot.not-a-rom{background:var(--muted)}.dot.untested{background:var(--accent)}
 .got{width:14px;height:14px;margin:0 -3px;border-radius:50%;flex:none;background:var(--ok);color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
+.tick.a{color:var(--warn);font-weight:700}.exp summary{cursor:pointer}
 .sidefoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -134,7 +135,7 @@ td.mono{font-family:var(--mono);font-size:11.5px}
 .exp li{break-inside:avoid;padding:3px 0;display:flex;gap:7px;align-items:baseline}
 .exp li .m{color:var(--muted);font-size:11px}
 .tick{width:16px;flex:none;text-align:center}
-.tick.y{color:var(--ok)}.tick.n{color:var(--line)}
+.tick.y{color:var(--ok)}.tick.n{color:var(--muted)}
 .needs li{margin:3px 0}
 .meter{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin:6px 0 2px}
 .meter i{display:block;height:100%;background:var(--ok)}
@@ -421,8 +422,8 @@ function renderEnv(){
   const k=ENV.keys||{};
   $("keys").innerHTML=[["Switch keys",k.switch_keys],["Title keys",k.title_keys],["Wii common key",k.wii_common_keys?"found":"—"]]
     .map(([a,b])=>`<div class="stat"><b>${esc(b||0)}</b><span>${a}</span></div>`).join("");
-  $("tools").innerHTML=`<p>${ENV.crypto?"✓":"✗"} Decryption library (cryptography) ${ENV.crypto?"available":"missing — encrypted Switch/Wii images can't be read"}</p>
-    <p>${ENV.sevenzip?"✓":"✗"} 7-Zip ${ENV.sevenzip?"available":"not installed — needed only for .7z archives and self-extracting .exe installers (<code>brew install sevenzip</code>)"}</p>
+  $("tools").innerHTML=`<p>Decryption library (cryptography): ${ENV.crypto?"available":"missing — encrypted Switch/Wii images can't be read"}</p>
+    <p>7-Zip: ${ENV.sevenzip?"available":"not installed — needed only for .7z archives and self-extracting .exe installers (<code>brew install sevenzip</code>)"}</p>
     <p class="hint">Your own collection files: <code>${esc(ENV.user_collections_dir)}</code></p>`;
 }
 
@@ -442,7 +443,7 @@ function renderNav(){
   let h=`<button class="navbtn ${VIEW!="collection"?"active":""}" onclick="show('extract')"><span class="t">⌕  Scan &amp; extract</span></button>`;
   Object.keys(groups).sort().forEach(g=>{h+=`<div class="group">${esc(g)}</div>`;groups[g].forEach(c=>{
     const cv=covFor(c.id);const n=c.expected.length||(cv&&cv.active&&cv.total)?(cv&&cv.active?`${cv.found}/${cv.total}`:c.expected.length):"";
-    h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)} · ${esc(supportText(c))}${isGot(cv)?" · "+esc(gotText(cv)):""}">${isGot(cv)?`<span class="got" role="img" aria-label="Extracted">✓</span>`:`<span class="dot ${c.status}"></span>`}<span class="t">${esc(c.title)}</span><span class="n">${n}${cv&&cv.active&&(cv.extra||[]).length?` +${cv.extra.length}`:""}</span></button>`;});});
+    h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)} · ${esc(supportText(c))}${isGot(cv)?" · "+esc(gotText(cv)):""}">${isGot(cv)?`<span class="got" role="img" aria-label="Extracted">↓</span>`:`<span class="dot ${supportClass(c)}"></span>`}<span class="t">${esc(c.title)}</span><span class="n">${n}</span></button>`;});});
   $("nav").innerHTML=h;
 }
 function show(v){VIEW=v;["extract","results","match","settings","collection"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!=v));
@@ -453,33 +454,55 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>b.dataset.v==
 
 const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside","untested":"Not tested yet"};
 // Two separate things: how well RomExtract handles a game, and what you have of it.
+function norm(s){return String(s||"").toLowerCase();}
 function supportText(c){const n=Object.keys(c.inexact||{}).length;
-  return c.status=="partial"&&n?`Works · ${n} not exact`:STATUS[c.status]||c.status;}
+  return c.status=="partial"&&n?`Supported · ${n} near-exact`:STATUS[c.status]||c.status;}
+function supportClass(c){return c.status=="partial"&&Object.keys(c.inexact||{}).length?"supported":c.status;}
 function isGot(cv){return !!(cv&&cv.active&&!cv.preview&&(cv.found||(cv.extra||[]).length));}
-function gotText(cv){const x=(cv.extra||[]).length;return "Extracted"+(cv.total?` · ${cv.found} of ${cv.total}`:"")+(x?` + ${x} more`:"");}
+function gotText(cv){return "Extracted"+(cv.total?` · ${cv.found} of ${cv.total}`:"");}
+// One rule for every mark in the app and the log (the engine's "matched"):
+// ✓ exact match, ≈ extracted but not an exact match, ○ not extracted.
+// "matched" is missing from reports saved by 0.0.12 and earlier.
+const isMatch=r=>r.matched!=null?r.matched:r.status=="verified"||(r.status=="bios"&&!/\(as found, edited/.test(r.name));
+const MARKS={y:["✓","Exact match"],a:["≈","Extracted, not an exact match"],n:["○","Not extracted"]};
+function mark(k){return `<span class="tick ${k}" role="img" aria-label="${MARKS[k][1]}" title="${MARKS[k][1]}">${MARKS[k][0]}</span>`;}
+const markOf=r=>mark(isMatch(r)?"y":"a");
+const crcOf=x=>(/\(unverified ([0-9A-F]{8})\)/.exec(x.file||"")||[])[1];
+// Files with the same name (Animal Crossing's 20 "AGBJ") share one line.
+function noMatchList(l){const g=new Map();
+  l.forEach(x=>{const k=x.name+"|"+x.system;g.set(k,(g.get(k)||[]).concat(x));});
+  const crc=x=>crcOf(x)?`<span class="m">CRC32 ${crcOf(x)}</span>`:"";
+  return [...g.values()].map(v=>`<li>${mark("a")}${v.length>1?`<details><summary>${esc(v[0].name)} <span class="m">× ${v.length}</span></summary>${v.map(x=>`<div title="${esc(x.file||"")}">${crc(x)||esc(x.file||x.name)}</div>`).join("")}</details>`:`<span title="${esc(v[0].file||"")}">${esc(v[0].name)} ${crc(v[0])}</span>`}</li>`).join("");}
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
   const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
   const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?` <span class="badge ${v.result=="partial"?"partial":"supported"}">tested${v.found?" · "+esc(v.found):""}</span>`:' <span class="muted">not tested yet</span>'}</li>`).join("");
+  const more=cv&&cv.active?cv.extra||[]:[],also=more.filter(isMatch),none=more.filter(x=>!isMatch(x));
   const pct=cv&&cv.total?Math.round(100*cv.found/cv.total):0;
   $("v-collection").innerHTML=`
    <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px;margin:0">${esc(c.title)}</h2>
-     <div class="muted">${esc(c.platform)}</div></div><div class="row" style="gap:6px;justify-content:flex-end">${isGot(cv)?`<span class="badge verified">✓ ${esc(gotText(cv))}</span>`:""}<span class="badge ${c.status}">${esc(supportText(c))}</span></div></div>
+     <div class="muted">${esc(c.platform)}</div></div><div class="row" style="gap:6px;justify-content:flex-end">${isGot(cv)?`<span class="badge verified">${esc(gotText(cv))}</span>`:""}<span class="badge ${supportClass(c)}">${esc(supportText(c))}</span></div></div>
      <p>${esc(c.how)}</p>
      ${c.source?`<p><b>Give it:</b> ${esc(c.source)}</p>`:""}
      ${c.needs.length?`<p style="margin-bottom:2px"><b>You'll need</b></p><ul class="needs">${c.needs.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
      ${c.notes?`<p class="hint">${esc(c.notes)}</p>`:""}
-     ${cv&&(cv.scanned||[]).length?`<p><b>${cv.preview?"Found in a preview of":"✓ Extracted from"}:</b> ${esc(gameNames(cv.scanned).join(", "))}</p>`:""}
+     ${cv&&(cv.scanned||[]).length?`<p><b>${cv.preview?"Found in a preview of":"Extracted from"}:</b> ${esc(gameNames(cv.scanned).join(", "))}</p>`:""}
      ${cv&&cv.release?`<p><b>Scanned release:</b> ${esc(cv.release)}${cv.version?` · ${esc(cv.version)}`:""}</p>`:""}
      ${cv&&cv.note?`<p class="hint">${esc(cv.note)}</p>`:""}
      ${vers?`<details><summary>Versions (${(c.versions||[]).length})</summary><ul class="needs">${vers}</ul></details>`:""}
      <div class="row"><button class="btn primary" onclick="show('extract')">Scan this game…</button><span class="hint">Defined in <code>${esc(c.file)}</code>${c.builtin?"":" (your collection)"}</span></div></div>
-   ${items.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} ${cv.preview?"found in the preview":"in the output folder"}</span>`:""}</h2>
+   ${items.length||also.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} ${cv.preview?"found in the preview":"in the output folder"}</span>`:""}</h2>
      ${cv&&cv.active?`<div class="meter"><i style="width:${pct}%"></i></div>`:`<p class="hint">This game hasn't been extracted to the output folder yet.</p>`}
-     <ul class="exp">${items.map(i=>`<li><span class="tick ${i.found?"y":"n"}">${i.found?"✓":"○"}</span><span>${esc(i.name)}${i.found&&!i.exact?` <span class="m">as ${esc(i.match)}</span>`:""}${!i.found&&i.elsewhere!=null?` <span class="m">${i.elsewhere?`you have this from ${esc(gameNames([i.elsewhere])[0])}`:"in the output folder, but not known from which game"}</span>`:""}${(c.inexact||{})[i.name]?` <span class="m">can't be made exact: ${esc(c.inexact[i.name])}</span>`:i.found&&i.status=="unverified"?` <span class="m">not an exact match</span>`:""}</span></li>`).join("")}</ul></div>`:""}
-   ${cv&&cv.active&&(cv.extra||[]).length?`<div class="card"><h2>${cv.preview?"Also found":"Also extracted"} <span class="muted" style="font-weight:400">· ${cv.extra.length} not on the list above</span></h2>
-     <p class="hint">These came out of this game too.${cv.extra.some(x=>x.status=="unverified")?` The ones marked "no match" aren't in No-Intro or your other databases${cv.preview?"":", so they're in the _Unverified folder"}. They may be versions nobody has catalogued yet.`:""}</p>
-     <ul class="exp">${cv.extra.map(x=>{const k=/\(unverified ([0-9A-F]{8})\)/.exec(x.file||"");return `<li title="${esc(x.file||"")}"><span class="tick y">✓</span><span>${esc(x.name)}${x.status=="unverified"?` <span class="m">no match${k?" · CRC32 "+k[1]:""}</span>`:""}</span></li>`;}).join("")}</ul></div>`:""}`;
+     <p class="hint">${["y","a","n"].map(k=>`${MARKS[k][0]} ${MARKS[k][1].toLowerCase()}`).join(" &nbsp; ")}</p>
+     <ul class="exp">${items.map(i=>{const why=(c.inexact||{})[i.name],m=[];
+       if(i.found&&!i.exact&&norm(i.match)!=norm(i.name.split(" (")[0]))m.push("as "+i.match);
+       if(!i.found&&i.elsewhere!=null)m.push(i.elsewhere?"you have this from "+gameNames([i.elsewhere])[0]:"in the output folder, but not known from which game");
+       if(why&&!(i.found&&isMatch(i)))m.push((i.found?"near-exact: ":cv&&cv.active&&i.elsewhere==null?"scan again to add it, as a near-exact copy: ":"comes out near-exact: ")+why);
+       else if(i.found&&!isMatch(i))m.push("no exact match");
+       return `<li>${i.found?markOf(i):mark("n")}<span>${esc(i.name)}${m.length?` <span class="m">${esc(m.join(" · "))}</span>`:""}</span></li>`;}).join("")}${also.map(x=>`<li title="${esc(x.file||"")}">${mark("y")}<span>${esc(x.name)} <span class="m">also in this game</span></span></li>`).join("")}</ul></div>`:""}
+   ${none.length?`<div class="card"><h2>No exact match <span class="muted" style="font-weight:400">· ${none.length}</span></h2>
+     <p class="hint">Also in this game, but not in No-Intro or your other databases. They may be small programs or versions nobody has catalogued yet.${cv.preview||!none.some(x=>x.status=="unverified")?"":" They're saved in the _Unverified folder."}</p>
+     <ul class="exp">${noMatchList(none)}</ul></div>`:""}`;
   show("collection");
 }
 
@@ -552,7 +575,7 @@ function renderReport(){
    `<div class="stat"><b>${REPORT.elapsed}s</b><span>${REPORT.cancelled?"Stopped":"Time"}</span></div>`+
    `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing saved</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
   $("status").textContent=REPORT.error?REPORT.error:REPORT.cancelled?`Stopped early${REPORT.inputs_total>1?` · ${REPORT.inputs_done} of ${REPORT.inputs_total} games finished`:""}`:"Finished";
-  const discs=(REPORT.discs||[]).map(d=>d.name?`<p class="hint">✓ Disc is an exact Redump copy: ${esc(d.name)}</p>`:`<p class="hint">Disc isn't an exact Redump copy: ${esc(d.input)}</p>`).join("");
+  const discs=(REPORT.discs||[]).map(d=>d.name?`<p class="hint">✓ Disc is an exact Redump copy: ${esc(d.name)}</p>`:`<p class="hint">≈ Disc isn't an exact Redump copy: ${esc(d.input)}</p>`).join("");
   $("notices").innerHTML=discs+(REPORT.warnings||[]).map(w=>`<p class="notice">⚠ ${esc(w)}${/needs .*key/.test(w)?` <button class="btn" onclick="show('settings');$('keycard').scrollIntoView()">Add a key file…</button>`:""}</p>`).join("");
   renderResults();renderNav();
 }
@@ -573,7 +596,7 @@ function renderResults(){renderLibrary();
   const nf=REPORT.results.filter(canFix).length;$("r-match").textContent=nf?`Make it match (${nf})…`:"Make it match…";
   const rows=REPORT.results.filter(r=>(!s||r.status==s||(s=="changed"&&((r.changes||[]).length||originals(r).length))||(s=="fixable"&&r.fixable))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
   $("results").innerHTML=rows.length?`<table><thead><tr><th>Status</th><th>Name</th><th>System</th><th>Size</th><th>CRC32</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td><span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${canFix(r)?`<div style="margin-top:5px"><button class="btn" onclick="openMatch([REPORT.results[${REPORT.results.indexOf(r)}].path])">Make it match…</button></div>`:r.fixable?`<div class="hint">Can be made to match ${esc(r.fixable.name)} once it's saved.</div>`:""}${r.matched_as?`<div class="hint">A matching version is saved too: ${esc(r.matched_as)}</div>`:""}${originals(r).map(a=>asFound(r,a)).join("")}</td>
+    `<tr><td style="white-space:nowrap">${markOf(r)} <span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${canFix(r)?`<div style="margin-top:5px"><button class="btn" onclick="openMatch([REPORT.results[${REPORT.results.indexOf(r)}].path])">Make it match…</button></div>`:r.fixable?`<div class="hint">Can be made to match ${esc(r.fixable.name)} once it's saved.</div>`:""}${r.matched_as?`<div class="hint">A matching version is saved too: ${esc(r.matched_as)}</div>`:""}${originals(r).map(a=>asFound(r,a)).join("")}</td>
      <td>${esc(r.system_name)}</td><td class="mono nw">${human(r.size)}</td><td class="mono nw">${esc(r.crc32)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nothing matches.</p>`;
 }
 

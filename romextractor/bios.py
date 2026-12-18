@@ -91,6 +91,15 @@ def derive(data: bytes):
     return out
 
 
+EDITED = " (as found, edited by the collection)"      # in the name of a BIOS that matches nothing as it is
+
+
+def is_match(row: dict) -> bool:
+    """The one rule for a tick, everywhere: is this ROM an exact match for a
+    known dump? `row` is a result, or anything with its status and name."""
+    return row.get("status") == "verified" or (row.get("status") == "bios" and EDITED not in (row.get("name") or ""))
+
+
 def restore_patched(chunk: bytes):
     """The original BIOS if chunk is a known emulator-patched copy, else None."""
     ent = PATCHED.get(hashlib.md5(chunk).hexdigest())
@@ -118,6 +127,23 @@ def unpatch_at_start(read):
         if hashlib.md5(fixed).hexdigest() == ent[2]:
             return bytes(fixed), m
     return None
+
+
+# How a BIOS starts, for ones that sit in the middle of an emulator's program
+# file. Found without a BIOS folder; the whole file is still checked by MD5.
+SIGNATURES = [
+    (bytes.fromhex("180000ea040000ea4c0000ea020000ea"), 16384, "gba_bios.bin", "gba", "Game Boy Advance BIOS"),
+]
+
+
+def embedded(blob):
+    """Yield (offset, ref) for each BIOS in SIGNATURES, as it should be or as
+    a known patched copy."""
+    for sig, size, name, system, title in SIGNATURES:
+        for pos in blob.iter_find(sig):
+            chunk = blob.read(pos, size)
+            if len(chunk) == size and (identify(chunk) or restore_patched(chunk)):
+                yield pos, {"size": size, "name": name, "system": system, "title": title}
 
 
 def identify(data: bytes):
