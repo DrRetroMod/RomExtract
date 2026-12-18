@@ -240,6 +240,21 @@ class SliceBlob(Blob):
         self.size = size
         self.name = name
 
+    def load(self, limit: int):
+        """Keep the bytes in memory while this piece is searched, if reading it
+        means decrypting it. Returns a function that lets go of them, or None."""
+        root, off = self._root, self._root_off
+        if self.size > limit or isinstance(root, (FileBlob, BytesBlob)):
+            return None
+        data = root.read(off, self.size)
+        if len(data) != self.size:
+            return None
+        self._root, self._root_off = BytesBlob(data), 0
+
+        def unload():
+            self._root, self._root_off = root, off
+        return unload
+
     def read(self, off=0, n=None):
         if n is None:
             n = self.size - off

@@ -104,16 +104,17 @@ def detect_fds(blob: Blob, limit: int) -> Iterator[Candidate]:
 
 
 # ----------------------------------------------------------------- SNES ---
+# Header bytes after the title, then the title behind them. The few values the
+# map mode can have make this several times quicker than starting at the title.
 _SNES_RE = re.compile(
-    rb"[\x21-\x7e\xa0-\xdf]"               # title: starts with a printable char
-    rb"[\x20-\x7e\x00\xa0-\xdf]{20}"      # rest of title
     rb"[\x20-\x23\x25\x30-\x32\x35\x3a]"  # map mode
     rb"[\x00-\xff]"                       # cart type
     rb"[\x07-\x0d]"                       # rom size
     rb"[\x00-\x08]"                       # sram size
     rb"[\x00-\x14]"                       # region
     rb"[\x00-\xff][\x00-\x0f]"            # dev id, version
-    rb"[\x00-\xff]{4}", re.S)
+    rb"(?<=[\x21-\x7e\xa0-\xdf][\x20-\x7e\x00\xa0-\xdf]{20}[\x00-\xff]{7})"     # 21-byte title
+    rb"(?=[\x00-\xff]{4})", re.S)
 
 
 _PIECE = 256 << 10
@@ -125,49 +126,32 @@ def _looks_random(piece: bytes) -> bool:
     return len(zlib.compress(piece, 1)) > len(piece) * 0.985
 
 
-def _plain_spans(chunk: bytes):
-    """(start, end) spans of chunk worth pattern-matching, skipping random pieces."""
-    if len(chunk) <= _PIECE:
-        yield 0, len(chunk)
-        return
-    start = None
-    for p in range(0, len(chunk), _PIECE):
-        if _looks_random(chunk[p:p + _PIECE]):
-            if start is not None:
-                yield start, p
-                start = None
-        elif start is None:
-            start = p
-    if start is not None:
-        yield start, len(chunk)
-
-
 def detect_snes(blob: Blob, limit: int) -> Iterator[Candidate]:
     found = 0
     seen = set()
     for coff, chunk in blob.chunks(overlap=32):
-        for s0, s1 in _plain_spans(chunk):
-            for m in _SNES_RE.finditer(chunk, s0, min(s1 + 32, len(chunk))):
-                p = m.start()
-                if p >= len(chunk) - 32 + 1 and coff + len(chunk) < blob.size:
-                    continue  # will be seen in next chunk
-                comp, chk = struct.unpack("<HH", chunk[p + 0x1C:p + 0x20])
-                if comp ^ chk != 0xFFFF or comp in (0, 0xFFFF):
+        for m in _SNES_RE.finditer(chunk):
+            p = m.start() - 21
+            comp, chk = struct.unpack("<HH", chunk[p + 0x1C:p + 0x20])
+            if comp ^ chk != 0xFFFF or comp in (0, 0xFFFF):
+                continue
+            # A chance match in compressed data isn't a ROM.
+            if len(chunk) > _PIECE and p % _PIECE and _looks_random(chunk[p - p % _PIECE:][:_PIECE]):
+                continue
+            hpos = coff + p
+            mode = chunk[p + 0x15]
+            rom_size = 1024 << chunk[p + 0x17]
+            title = _ascii(chunk[p:p + 21])
+            offs = (0x7FC0,) if (mode & 0x0F) in (0, 2) else (0xFFC0, 0x40FFC0)
+            for o in offs + (0x7FC0, 0xFFC0):
+                base = hpos - o
+                if base < 0 or base in seen:
                     continue
-                hpos = coff + p
-                mode = chunk[p + 0x15]
-                rom_size = 1024 << chunk[p + 0x17]
-                title = _ascii(chunk[p:p + 21])
-                offs = (0x7FC0,) if (mode & 0x0F) in (0, 2) else (0xFFC0, 0x40FFC0)
-                for o in offs + (0x7FC0, 0xFFC0):
-                    base = hpos - o
-                    if base < 0 or base in seen:
-                        continue
-                    seen.add(base)
-                    yield Candidate("snes", base, rom_size, title=title, strong=(o in offs))
-                    found += 1
-                if found >= limit:
-                    return
+                seen.add(base)
+                yield Candidate("snes", base, rom_size, title=title, strong=(o in offs))
+                found += 1
+            if found >= limit:
+                return
 
 
 # ------------------------------------------------------------ Mega Drive ---
@@ -184,7 +168,12 @@ def _md_candidate(h: bytes, base: int, blob_size: int, swapped=False) -> Optiona
     size = re_ + 1
     size += size & 1
     title = _ascii(h[0x150:0x180]) or _ascii(h[0x120:0x150])
-    return Candidate(sys_id, base, min(size, blob_size - base), title=title,
+    # "SEGA" is also in ordinary text (file names). Without a believable header
+    # it has to match a known dump.
+    start = struct.unpack(">I", h[4:8])[0]
+    strong = all(32 <= ch < 127 for ch in console) and console[4:5] in b" _" and \
+        0x100 <= start < 0x1000000 and not start & 1
+    return Candidate(sys_id, base, min(size, blob_size - base), title=title, strong=strong,
                      transform=codecs.byteswap16 if swapped else None,
                      note="word-swapped" if swapped else "")
 
@@ -412,8 +401,18 @@ def detect_gb_boot(blob: Blob, limit: int) -> Iterator[Candidate]:
                 yield Candidate(["gb"], pos, size, exact=True, strong=False, title="GB boot ROM")
 
 
+_SK2CHIP = bytes.fromhex("4ff8fe0031fc4ef9fff021fc00300106")
+
+
+def detect_sk2chip(blob: Blob, limit: int) -> Iterator[Candidate]:
+    """The 256 KB chip in Sonic & Knuckles that puts Knuckles into Sonic 2."""
+    for pos in blob.iter_find(_SK2CHIP, limit=limit):
+        if pos + 0x40000 <= blob.size:
+            yield Candidate(["md"], pos, 0x40000, exact=True, strong=False)
+
+
 DETECTORS: List[Callable[[Blob, int], Iterator[Candidate]]] = [
-    detect_gb_boot,
+    detect_gb_boot, detect_sk2chip,
     detect_nes, detect_fds, detect_gb, detect_gba, detect_n64, detect_md, detect_sms,
     detect_snes, detect_ngp, detect_pokemini, detect_a7800, detect_lynx,
 ]

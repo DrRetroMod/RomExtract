@@ -102,6 +102,14 @@ def _dat_system(folder: str) -> Optional[str]:
             if cand and cand in _DAT:
                 return _DAT[cand]
     return None
+
+
+def is_system(folder: str) -> bool:
+    """Is this folder named after a system, rather than a game?"""
+    k = _key(folder)
+    return bool(_dat_system(folder)) or k in _LB or k in _ESDE
+
+
 # Folders that hold metadata or media, not games.
 _SKIP = {"media", "images", "videos", "manuals", "music", "downloaded_media", "gamelists", "themes",
          "bios", "system", "metadata", "data"}

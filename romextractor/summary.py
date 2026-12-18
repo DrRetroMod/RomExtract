@@ -84,6 +84,14 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
         add("  Disc check, %s: %s" % (d["input"], "exact match in Redump (%s)" % d["name"] if d["name"] else
                                       "no exact match in Redump, so it may be modified, trimmed or undocumented"))
 
+    for name in (report.get("parents") or {}).values():
+        add("  %s is a ROM itself. It wasn't copied; only what's inside it is saved." % name)
+
+    media = (report.get("media") or {}).values()
+    if media:
+        add("  %d video and music files inside games weren't searched (a deep scan searches them too)."
+            % sum(n for n, _ in media))
+
     section("What was saved")
     folder = None
     for r in sorted(saved, key=lambda r: rel(r["path"]).lower()):

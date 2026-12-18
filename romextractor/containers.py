@@ -182,8 +182,9 @@ def _sevenz_tool():
 def _7z_probe(b, ctx):
     if _head(b, 6) == b"7z\xbc\xaf\x27\x1c":
         return True
-    # self-extracting EXE: 7z signature inside the first 4 MiB
-    return b.ext == "exe" and b.size < 1 << 32 and b.find(b"7z\xbc\xaf\x27\x1c", 0, 4 << 20) > 0
+    # self-extracting EXE: 7z or Nullsoft (NSIS) installer data inside the first 4 MiB
+    return b.ext == "exe" and b.size < 1 << 32 and any(
+        b.find(sig, 0, 4 << 20) > 0 for sig in (b"7z\xbc\xaf\x27\x1c", b"\xef\xbe\xad\xdeNullsoftInst"))
 
 
 def _7z_unpacked_size(tool, path) -> int:
@@ -245,7 +246,7 @@ def _7z_open(b, ctx):
     return out
 
 
-register(Unpacker("7z", _7z_probe, _7z_open, description="7-Zip / SFX (needs 7zz)"))
+register(Unpacker("7z", _7z_probe, _7z_open, description="7-Zip / SFX / NSIS installers (needs 7zz)"))
 
 
 # ------------------------------------- Super Smash Bros. for Wii U packs ---
@@ -913,6 +914,30 @@ def _nlz_probe(b, c):
 
 
 _decomp("lz77", _nlz_probe, codecs.nlz_decompress, "Nintendo LZ10/LZ11")
+def _sadx_open(b, ctx):
+    """Sonic Adventure DX (PC) SYSTEM.DAT: count, then (name offset, data
+    offset, size). Only the .prs files hold games; the rest is the game's own."""
+    n = struct.unpack("<I", b.read(16, 4))[0]
+    table = b.read(20, n * 12) if n <= 1 << 16 else b""
+    out = []
+    for i in range(len(table) // 12):
+        name, off, size = struct.unpack_from("<3I", table, i * 12)
+        name = b.read(name, 256).split(b"\0")[0].decode("latin-1")
+        if not name.lower().endswith(".prs") or off + size > b.size:
+            continue
+        c = b.slice(off, size, name)
+        if size >= 20 and c.read(0, 13) == b"compress v1.0":
+            try:
+                c = _mem(codecs.sadx_decompress(c.data()), name, b)
+            except codecs.CodecError:
+                continue
+        out.append(c)
+    return out
+
+
+register(Unpacker("sadx-archive", lambda b, c: _head(b, 13) == b"archive  V2.2", _sadx_open,
+                  description="Sonic Adventure DX (PC) SYSTEM.DAT"))
+
 _decomp("prs", lambda b, c: b.ext == "prs", codecs.prs_decompress, "SEGA PRS (.prs)")
 
 

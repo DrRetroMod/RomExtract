@@ -3,7 +3,7 @@
   "group": "SEGA",
   "platform": "PC disc",
   "source": "Disc contents or install folder (SCCGE.exe, data/Volume*/*.pak)",
-  "how": "Add the disc. SCCGE.exe is a 7-Zip self-extractor: it is unpacked (needs 7-Zip), then every .pak (PSCD format) is decrypted with the Gold Edition key, decompressed and verified.",
+  "how": "Add the disc. SCCGE.exe is the installer: it is unpacked, not run (needs 7-Zip), then every .pak (PSCD format) is decrypted with the Gold Edition key, decompressed and verified.",
   "needs": [
     "7-Zip command-line tool for SCCGE.exe (brew install sevenzip). Already-unpacked .pak files work without it."
   ],

@@ -440,7 +440,7 @@ function renderNav(){
   (ENV.collections||[]).filter(c=>!q||(c.title+" "+c.platform).toLowerCase().includes(q)).forEach(c=>(groups[c.group]=groups[c.group]||[]).push(c));
   let h=`<button class="navbtn ${VIEW!="collection"?"active":""}" onclick="show('extract')"><span class="t">⌕  Scan &amp; extract</span></button>`;
   Object.keys(groups).sort().forEach(g=>{h+=`<div class="group">${esc(g)}</div>`;groups[g].forEach(c=>{
-    const cv=covFor(c.id);const n=c.expected.length?(cv&&cv.active?`${cv.found}/${cv.total}`:c.expected.length):"";
+    const cv=covFor(c.id);const n=c.expected.length||(cv&&cv.active&&cv.total)?(cv&&cv.active?`${cv.found}/${cv.total}`:c.expected.length):"";
     h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)}"><span class="dot ${c.status}"></span><span class="t">${esc(c.title)}</span><span class="n">${cv&&cv.active&&!cv.preview?"✓ ":""}${n}</span></button>`;});});
   $("nav").innerHTML=h;
 }

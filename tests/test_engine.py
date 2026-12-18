@@ -38,6 +38,13 @@ def full_db():
     return _DB
 
 
+def zipped(data):
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("inner.dat", data)
+    return z.getvalue()
+
+
 def scan(data_or_path, name="input.bin", db=None, **opts):
     """Scan bytes (written to a temp file) or a path; return result rows."""
     sc = Scanner(db or HashDB(), crypto.Keyring(), dict({"unverified": True}, **opts), log=lambda m: None)
@@ -579,6 +586,30 @@ class Detection(unittest.TestCase):
         rows = scan(os.urandom(777) + zlib.compress(rom) + os.urandom(55), "data.bin")
         self.assertTrue(any(r["system"] == "nes" and r["size"] == len(rom) for r in rows), rows)
 
+    def test_sega_in_text_is_not_a_rom(self):
+        junk = bytearray(os.urandom(0x1000))
+        junk[0x100:0x110] = b"SEGA_Togepy.brre"
+        junk[0x1A0:0x1A8] = bytes(4) + (0xFFF).to_bytes(4, "big")
+        junk[4:8] = b"\xff\xff\xff\xff"
+        self.assertEqual([r for r in scan(bytes(junk), "x.bin") if r["system"] == "md"], [])
+
+    def test_sonic_adventure_dx_pc_archive(self):
+        rom = fake_gb(seed=9)
+        packed = prs_literal(rom)
+        key, body = 0x5A, bytearray()
+        for i in range(0, len(packed), 8):      # LZSS, literals only
+            body += b"\xff" + packed[i:i + 8]
+        comp = b"compress v1.0\0\0" + bytes([key]) + len(packed).to_bytes(4, "little") + bytes(b ^ key for b in body)
+        # name offset, data offset, size
+        head = b"archive  V2.2".ljust(16, b"\0") + (1).to_bytes(4, "little")
+        head += b"".join(n.to_bytes(4, "little") for n in (32, 48, len(comp)))
+        rows = scan(head + b"GAME.PRS".ljust(16, b"\0") + comp, "SYSTEM.DAT")
+        self.assertTrue(any(r["system"] in ("gb", "gbc") for r in rows), rows)
+        # Copies from the window, overlapping: "ab" then 6 more bytes of it.
+        enc = bytes([3]) + b"ab" + bytes([0xEE, 0xF3])
+        data = b"compress v1.0\0\0\0" + (8).to_bytes(4, "little") + enc
+        self.assertEqual(codecs.sadx_decompress(data), b"abababab")
+
     def test_prs_file(self):
         rom = fake_gb(seed=6)
         rows = scan(prs_literal(rom), "sonic.prs")
@@ -623,12 +654,14 @@ class Saving(unittest.TestCase):
 
     def rom(self, i, name=None, size=0x20000):
         d = bytearray(os.urandom(size))
+        d[4:8] = (0x200).to_bytes(4, "big")
         d[0x100:0x110] = b"SEGA MEGA DRIVE "
         d[0x150:0x180] = (b"TEST GAME %d" % i).ljust(0x30)
         d[0x1A0:0x1A4] = bytes(4)
         d[0x1A4:0x1A8] = (size - 1).to_bytes(4, "big")
-        p = os.path.join(self.dir, name or "game%d.md0" % i)
-        with open(p, "wb") as f:
+        p = os.path.join(self.dir, "games", (name or "game%d.md0" % i).split(".")[0])
+        os.makedirs(p, exist_ok=True)       # a game in a folder: a ROM given directly isn't copied
+        with open(os.path.join(p, name or "game%d.md0" % i), "wb") as f:
             f.write(d)
         return p, bytes(d)
 
@@ -694,8 +727,9 @@ class Saving(unittest.TestCase):
         cuts = {"clean": rom, "a": rom[:0x18000], "b": rom[:0x1C000], "b2": rom[:0x1C000]}
         paths = {}
         for n, d in cuts.items():
-            paths[n] = os.path.join(self.dir, n + ".md0")
-            with open(paths[n], "wb") as f:
+            paths[n] = os.path.join(self.dir, n)
+            os.makedirs(paths[n])
+            with open(os.path.join(paths[n], "rom.md0"), "wb") as f:
                 f.write(d)
         for order in (("clean", "a", "b", "b2"), ("a", "b", "b2", "clean")):
             for live in (True, False):      # saved after each game, or all at the end
@@ -720,6 +754,204 @@ class Saving(unittest.TestCase):
                                 self.assertEqual(f.read(), want)
                         with open(r["path"], "rb") as f:
                             self.assertEqual(f.read(), rom)
+
+    def test_the_scanned_rom_is_not_copied(self):
+        (p, d), logged = self.rom(1), self.lines
+        sc = self.scanner()
+        sc.scan_paths([os.path.join(p, "game1.md0")])
+        rep = sc.write(self.out)
+        self.assertEqual(rep["results"], [])
+        self.assertEqual(len(rep["parents"]), 1)
+        self.assertTrue(any("isn't copied" in m for m in logged), logged)
+        # A ROM inside something is still saved, and so is one in a folder.
+        z = os.path.join(self.dir, "pack.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("inner.md0", d)
+        for path in (z, p):
+            sc = self.scanner()
+            sc.scan_paths([path])
+            self.assertEqual(len(sc.write(self.out)["results"]), 1)
+
+    def test_one_bad_piece_keeps_the_rest(self):
+        z = os.path.join(self.dir, "pack.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("bad.bin", b"x" * 64)
+            f.writestr("good.md0", self.rom(1)[1])
+        sc = self.scanner()
+        real = sc.process
+
+        def process(blob, depth):
+            if blob.basename == "bad.bin":
+                raise TypeError("boom")
+            return real(blob, depth)
+        sc.process = process
+        sc.scan_paths([z])
+        rep = sc.write(self.out)
+        self.assertEqual(len(rep["results"]), 1)
+        self.assertTrue(any("bad.bin" in m for m in rep["problems"]), rep["problems"])
+
+    def test_edited_bios_with_restore_off(self):
+        from unittest import mock
+        from romextractor import bios
+        clean = os.urandom(2048)
+        edited = bytes([clean[0] ^ 1]) + clean[1:]
+        md5 = lambda b: hashlib.md5(b).hexdigest()
+        path = os.path.join(self.dir, "edited.bin")
+        with open(path, "wb") as f:
+            f.write(edited + os.urandom(512))
+        with mock.patch.dict(bios.PATCHED, {md5(edited): (2048, [(0, clean[0])], md5(clean))}), \
+                mock.patch.object(bios, "_PATCHED_SIZES", [2048]), \
+                mock.patch.dict(bios.KNOWN, {md5(clean): ("t.bin", "intv", "Test BIOS")}):
+            sc = self.scanner(fix_bios=False)
+            sc.scan_paths([path])
+            rep = sc.write(self.out)
+        self.assertEqual(rep["problems"], [])
+        self.assertEqual([r["status"] for r in rep["results"]], ["bios"])
+        self.assertTrue(rep["results"][0]["fixable"])
+
+    def test_names_say_which_game_it_came_from(self):
+        from romextractor.scanner import _parent_name, _with_tag
+        for src, want in (
+                ("Nintendo - Nintendo Wii/Super Smash Bros. Brawl (Europe) (En,Fr) (Rev 1).iso › P-HBEP (HBEP01) › sys/main.dol",
+                 ("Super Smash Bros. Brawl", "Europe")),
+                ("Gold Edition (Australia)/Gold Edition (Australia).bin › SCCGE.EXE › g0.pak", ("Gold Edition", "Australia")),
+                ("Gold Edition/data/Volume 1/g0000.pak › g0000", ("Gold Edition", "")),
+                ("Nintendo - Nintendo 64/Game (USA).z64", ("Game", "USA")), ("", ("", ""))):
+            self.assertEqual(_parent_name(src), want)
+        self.assertEqual(_with_tag("SMB 2 (Europe)", "Brawl"), "SMB 2 (Europe) (Brawl)")
+        self.assertEqual(_with_tag("Ice Climber (Super Smash Bros Brawl)", "Super Smash Bros. Brawl, Europe"),
+                         "Ice Climber (Super Smash Bros Brawl)")
+        game = os.path.join(self.dir, "Some Collection (Europe)")
+        os.makedirs(game)
+        rom = self.rom(1)[1][:0x18000] + b"\xff" * 0x8000
+        hack = self.rom(2)[1]
+        for n, d in (("a.md0", rom[:0x18000]), ("b.md0", hack)):
+            with open(os.path.join(game, n), "wb") as f:
+                f.write(d)
+        db = HashDB()
+        db.add([Entry(zlib.crc32(rom), len(rom), None, None, "Pad Test (USA)", "Pad Test (USA).md", "md", False, "No-Intro")])
+        sc = self.scanner(db)
+        sc.scan_paths([game])
+        sc.write(self.out)
+        md = "Sega - Mega Drive - Genesis"
+        got = self.files()
+        self.assertIn(os.path.join(md, "Pad Test (USA).md"), got)
+        self.assertIn(os.path.join("_As Found", md, "Pad Test (USA) (Some Collection).md"), got)
+        self.assertIn(os.path.join("_Unverified", md, "TEST GAME 2 (Some Collection, Europe) (unverified %08X).md"
+                                   % zlib.crc32(hack)), got)
+
+    def test_nes_edit_undone_under_an_unusual_header(self):
+        body = os.urandom(0x4000) + os.urandom(0x2000)
+        head = b"NES\x1a\x01\x01\x42" + bytes(9)
+        edited = bytearray(head + body)
+        edited[100] ^= 1
+        db = HashDB()
+        db.add([Entry(zlib.crc32(body), len(body), None, None, "Edit Test (Europe)", "Edit Test (Europe).unh", "nes",
+                      False, "No-Intro: Nintendo - Nintendo Entertainment System (Headerless)")])
+        coll = modules.Collection({"id": "c", "title": "C", "expected": [], "repairs": [
+            {"crc": "%08x" % zlib.crc32(edited), "patch": [[100, body[84]]], "why": "colours"}]}, "")
+        game = os.path.join(self.dir, "C (Europe)")
+        os.makedirs(game)
+        with open(os.path.join(game, "main.dat"), "wb") as f:
+            f.write(b"x" * 64 + bytes(edited) + b"y" * 64)
+        for fix in (True, False):
+            out = os.path.join(self.dir, "o%d" % fix)
+            sc = Scanner(db, crypto.Keyring(), {"out_dir": out, "fix_edits": fix}, log=self.lines.append, modules=[coll])
+            sc.scan_paths([game])
+            r, = sc.write(out)["results"]
+            if fix:
+                self.assertEqual((r["status"], r["name"]), ("verified", "Edit Test (Europe)"))
+                with open(r["path"], "rb") as f:
+                    self.assertEqual(f.read()[16:], body)
+                self.assertEqual(os.path.basename(r["as_found"]["path"]), "Edit Test (Europe) (C).nes")
+                with open(r["as_found"]["path"], "rb") as f:
+                    self.assertEqual(f.read(), bytes(edited))
+            else:
+                self.assertEqual(os.path.basename(r["path"]),
+                                 "Edit Test (Europe) (C, Europe) (unverified %08X).nes" % zlib.crc32(edited))
+
+    def test_encrypted_pieces_are_decrypted_once(self):
+        from romextractor.blob import TransformBlob
+        plain, n = os.urandom(0x100000) + fake_nes(seed=4) + os.urandom(0x8000), []
+        plain += bytes(-len(plain) % 0x1000)
+        part = TransformBlob(len(plain), 0x1000, lambda i: n.append(i) or plain[i * 0x1000:(i + 1) * 0x1000], "disc")
+        piece = part.slice(0, len(plain), "main.bin")
+        sc = self.scanner()
+        sc.process(piece, 1)
+        self.assertLessEqual(len(n), len(plain) // 0x1000 + 1)      # and its first bytes, to see what it is
+        self.assertTrue(sc.found)
+        self.assertIs(piece._root, part)        # and not kept in memory afterwards
+        self.assertEqual(piece.read(5, 9), plain[5:14])
+
+    def test_video_and_music_are_not_searched(self):
+        rom = fake_nes(seed=5)
+        thp = b"THP\0\0\1\x10\0" + bytes(0x100) + rom
+        rstm = b"RSTM\xfe\xff\1\0" + (0x100 + len(rom)).to_bytes(4, "big") + bytes(0xF4) + rom
+        fake = b"RSTM\xfe\xff\1\0" + bytes(0xF8) + rom       # the size in its header is wrong
+        z = os.path.join(self.dir, "disc.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("a.thp", thp)
+            f.writestr("b.brstm", rstm)
+        for deep, want in ((False, 0), (True, 1)):
+            sc = self.scanner(deep=deep)
+            sc.scan_paths([z])
+            rep = sc.write(self.out + str(deep))
+            self.assertEqual(sum(1 for r in rep["results"] if r["system"] == "nes"), want)
+            self.assertEqual([n[0] for n in rep["media"].values()], [] if deep else [2])
+        rows = scan(fake, "c.dat")
+        self.assertTrue(any(r["system"] == "nes" for r in rows))
+
+    def test_joined_game_wins_over_its_first_part(self):
+        first = self.rom(1, size=0x20000)[1]
+        joined = first + os.urandom(0x20000)
+        over = joined + bytes(0x10000)
+        db = HashDB()
+        for d, n, src in ((first, "First", "No-Intro"), (joined, "First + Second", "No-Intro"), (over, "Over [o]", "GoodTools")):
+            db.add([Entry(zlib.crc32(d), len(d), None, None, n, n + ".md", "md", False, src)])
+        for data, want in ((over + bytes(0x10000), ["First", "First + Second"]), (first + os.urandom(0x8000), ["First"])):
+            rows = scan(data, "KNU_P2.bin", db)
+            got = sorted((r for r in rows if r["status"] == "verified"), key=lambda r: r["name"])
+            self.assertEqual([r["name"] for r in got], want)
+            got = got[-1]
+            self.assertEqual(got["as_found"]["size"], len(data))        # the whole file is kept as well
+            self.assertIn("after the end of the ROM left out", got["changes"][0])
+
+    def test_lock_on_is_rebuilt_only_when_not_stored(self):
+        def rom(name, size):
+            d = bytearray(os.urandom(size))
+            d[4:8], d[0x100:0x110] = (0x200).to_bytes(4, "big"), b"SEGA MEGA DRIVE "
+            d[0x120:0x180] = name.ljust(0x30) * 2
+            d[0x1A0:0x1A8] = bytes(4) + (size - 1).to_bytes(4, "big")
+            return bytes(d)
+        sk, eu, us = rom(b"SONIC & KNUCKLES", 0x200000), rom(b"SONIC 3", 0x80000), rom(b"SONIC   3", 0x80000)
+        db = HashDB()
+        for n, d in (("SK", sk), ("S3 EU", eu), ("S3 US", us), ("SK+S3 EU", sk + eu), ("SK+S3 US", sk + us)):
+            db.add([Entry(zlib.crc32(d), len(d), None, None, n, n + ".md", "md", False, "No-Intro")])
+        for stored in (False, True):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                for n, d in [("a", sk), ("b", eu)] + ([("c", sk + us)] if stored else []):
+                    z.writestr(n + ".dat", d)
+            rows = {r["name"]: r for r in scan(buf.getvalue(), "disc.zip", db)}
+            self.assertEqual("SK+S3 EU" in rows, not stored, list(rows))
+            self.assertIn("S3 EU", rows)
+            if stored:
+                self.assertEqual(rows["SK+S3 US"]["changes"], [])
+            else:
+                self.assertIn("Rebuilt", rows["SK+S3 EU"]["changes"][0])
+
+    def test_sonic_2_patch_rom_is_saved_for_emulators(self):
+        from unittest import mock
+        from romextractor import bios
+        chip = detect._SK2CHIP + os.urandom(0x40000 - 16)
+        db = HashDB()
+        db.add([Entry(zlib.crc32(chip), len(chip), None, None, "Sonic & Knuckles (World) (Lock-On)", "S.md", "md", False,
+                      "No-Intro")])
+        key = hashlib.md5(chip).hexdigest()
+        with mock.patch.dict(bios.KNOWN, {key: bios.KNOWN["b4e76e416b887f4e7413ba76fa735f16"]}):
+            for data in (os.urandom(0x3000) + chip + os.urandom(0x3000), chip):
+                row, = scan(data, "SANDK.dat", db) or scan(zipped(data), "SANDK.zip", db)
+                self.assertEqual((row["status"], row["system"], row["file"]), ("bios", "md", "sk2chip.bin"))
 
     def test_full_disk(self):
         from unittest import mock
@@ -960,14 +1192,15 @@ class Checklists(unittest.TestCase):
             d = bytearray(os.urandom(0x20000))
             d[0x100:0x110], d[0x1A0:0x1A8] = b"SEGA MEGA DRIVE ", bytes(4) + (0x1FFFF).to_bytes(4, "big")
             db.add([Entry(zlib.crc32(d), len(d), None, None, g + " (USA)", g + " (USA).md", "md", False, "No-Intro")])
-            with open(os.path.join(t.name, g + " Collection.md0"), "wb") as f:
+            os.makedirs(os.path.join(t.name, g + " Collection"))
+            with open(os.path.join(t.name, g + " Collection", "rom.md0"), "wb") as f:
                 f.write(d)
             colls.append(modules.Collection({"id": g, "match": [g.lower() + " collection"],
                                              "expected": [g + " (USA)"] + ["%s %d" % (g, i) for i in range(4)]}, ""))
 
         def scan_one(g):
             sc = Scanner(db, crypto.Keyring(), {"out_dir": out, "earlier": saved.earlier(out)}, log=lambda m: None)
-            sc.scan_paths([os.path.join(t.name, g + " Collection.md0")])
+            sc.scan_paths([os.path.join(t.name, g + " Collection")])
             return sc.write(out)
 
         def state(where=out):
@@ -1059,6 +1292,7 @@ class PlainLog(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         out, rom = os.path.join(t.name, "out"), bytearray(os.urandom(0x18000)) + b"\xff" * 0x8000
+        rom[4:8] = (0x200).to_bytes(4, "big")
         rom[0x100:0x110], rom[0x150:0x180] = b"SEGA MEGA DRIVE ", b"PAD TEST".ljust(0x30)
         rom[0x1A0:0x1A8] = bytes(4) + (0x1FFFF).to_bytes(4, "big")
         db = HashDB()
@@ -1067,8 +1301,9 @@ class PlainLog(unittest.TestCase):
         hack[0x9000:0x9010] = bytes(16)
         inputs = []
         for n, d in (("one", rom), ("two", rom[:0x18000]), ("three", rom[:0x1C000]), ("hack", hack)):
-            inputs.append(os.path.join(t.name, n + ".md0"))
-            with open(inputs[-1], "wb") as f:
+            inputs.append(os.path.join(t.name, n))
+            os.makedirs(inputs[-1])
+            with open(os.path.join(inputs[-1], "rom.md0"), "wb") as f:
                 f.write(d)
         s = dict(app.DEFAULTS, inputs=inputs + [os.path.join(t.name, "gone.iso")], output=out,
                  use_retroarch=False, auto_keys=False, dat_auto=False)
@@ -1084,7 +1319,7 @@ class PlainLog(unittest.TestCase):
         with open(os.path.join(out, "RomExtract Log.txt"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(rep["summary_file"], os.path.join(out, "RomExtract Log.txt"))
-        for want in ("2 files found:", "1 verified", "1 not verified", "from %s" % ", ".join("%s/%s.md0" % (os.path.basename(t.name), n) for n in ("one", "two", "three")),
+        for want in ("2 files found:", "1 verified", "1 not verified", "from one/rom.md0, two/rom.md0, three/rom.md0",
                      "Not found: ~/gone.iso", "BIOS files edited by a collection were not restored"):
             self.assertIn(want, text)
         self.assertEqual(text.count("Original kept: _As Found/"), 2)

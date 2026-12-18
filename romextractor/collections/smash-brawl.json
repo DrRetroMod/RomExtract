@@ -32,7 +32,34 @@
     "Super Metroid"
   ],
   "id": "smash-brawl",
+  "known": [
+    {
+      "md5": "f28cdc2f909ad4661c27a076a5b61579",
+      "size": 24592,
+      "name": "Ice Climber (Super Smash Bros. Brawl).nes",
+      "system": "nes"
+    },
+    {
+      "md5": "bef4a8b701b72a0b729f6958cfe80764",
+      "size": 131088,
+      "name": "Kid Icarus (Super Smash Bros. Brawl).nes",
+      "system": "nes"
+    },
+    {
+      "md5": "93fe38bddb2dbe56240281e251821b64",
+      "size": 262160,
+      "name": "Super Mario Bros. 2 (Europe) (Super Smash Bros. Brawl).nes",
+      "system": "nes"
+    }
+  ],
   "repairs": [
+    {
+      "crc": "38ad7bf9",
+      "patch": [
+        [32279, 38], [32280, 42], [32281, 34], [32282, 38], [49198, 18], [49494, 18], [49790, 18], [49821, 49], [49822, 18]
+      ],
+      "why": "colours toned down by Nintendo for the Virtual Console"
+    },
     {
       "crc": "b50d7e10",
       "patch": [

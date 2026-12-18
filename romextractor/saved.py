@@ -127,7 +127,8 @@ def _by_name(out: str, known: set) -> List[dict]:
                 continue
             name = re.sub(r" \([0-9A-F]{8}\)( \d+)?$", "", name)
             if status == "unverified":
-                name = re.sub(r"( \[[^\]]*\])? \(unverified [0-9A-F]{8}\)$", "", name)
+                # The game it came from, or (0.0.8 and earlier) where in it.
+                name = re.sub(r"( \[[^\]]*\]| \([^()]*\))? \(unverified [0-9A-F]{8}\)$", "", name)
             elif status == "bios":
                 try:                    # saved under the name emulators look for
                     if os.path.getsize(full) <= 1 << 20:
