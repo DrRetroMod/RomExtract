@@ -348,6 +348,82 @@ class Detection(unittest.TestCase):
             del bios.KNOWN[md5]
         self.assertTrue(any(r["status"] == "bios" and r["size"] == 256 for r in rows), rows)
 
+    def test_bios_library_finds_embedded_copy(self):
+        """A file from a reference BIOS folder is found inside another file."""
+        import tempfile
+        from romextractor import bios
+        ref = os.urandom(4096)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "Nintendo Game Boy"))
+            with open(os.path.join(d, "Nintendo Game Boy", "boot.bin"), "wb") as f:
+                f.write(ref)
+            lib = bios.BiosLibrary.build([d], None)
+            self.assertEqual(lib.count, 1)
+            for shift in range(4):        # any alignment
+                host = os.urandom(1000 + shift) + ref + os.urandom(777)
+                hits = list(lib.search(host))
+                self.assertEqual([(o, e["system"]) for o, e in hits], [(1000 + shift, "gb")])
+
+    def test_splice_from_module(self):
+        """A module's splice table cuts a headerless ROM out of an executable."""
+        from romextractor.db import Entry
+        prg = os.urandom(0x8000)
+        rom = bytes.fromhex("4E45531A020000000000000000000000") + prg
+        crc = "%08X" % (zlib.crc32(rom) & 0xFFFFFFFF)
+        exe = os.urandom(0x1234) + prg + os.urandom(999)
+        coll = modules.Collection({"id": "t", "splices": [{"file": "game.exe", "size": len(exe), "games": [
+            {"name": "Test Game (USA)", "system": "nes", "crc": crc, "header": "4E45531A020000000000000000000000",
+             "sections": [["0x1234", "0x8000"]]}]}]}, "/x/t.json")
+        db = HashDB()
+        db.add([Entry(int(crc, 16), len(rom), None, None, "Test Game (USA)", "Test Game (USA).nes", "nes",
+                      False, "module t")], "module t")
+        sc = Scanner(db, crypto.Keyring(), {"unverified": True}, log=lambda m: None, modules=[coll])
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "game.exe")
+            with open(p, "wb") as fh:
+                fh.write(exe)
+            sc.scan_paths([p])
+            rows = sc.write(os.path.join(d, "out"), dry_run=True)["results"]
+        self.assertIn(("Test Game (USA)", "verified"), [(r["name"], r["status"]) for r in rows])
+
+    def test_kvq_roundtrip(self):
+        from romextractor import containers
+        rom = bytearray(os.urandom(0x4000))
+        rom[0x100:0x110] = b"SEGA MEGA DRIVE "
+        key = containers._KVQ_KEYS[0]
+        enc = bytearray(8)
+        for i, v in enumerate(rom):
+            enc.append((((v + 6 + 3 * i) & 0xFF) ^ key[i % len(key)] ^ 0x80))
+        self.assertEqual(containers.kvq_decode(bytes(enc), key), bytes(rom))
+
+    def test_yay0(self):
+        # literal "ABC", then a back-reference copying 6 bytes from distance 3
+        mask = (0b1110 << 28).to_bytes(4, "big")
+        link = ((6 - 2) << 12 | (3 - 1)).to_bytes(2, "big")
+        hdr = b"Yay0" + (9).to_bytes(4, "big")
+        link_off, chunk_off = 16 + 4, 16 + 4 + 2
+        data = hdr + link_off.to_bytes(4, "big") + chunk_off.to_bytes(4, "big") + mask + link + b"ABC"
+        self.assertEqual(codecs.yay0_decompress(data), b"ABCABCABC")
+
+    def test_release_and_versioned_coverage(self):
+        from romextractor import releases
+        hdr = bytearray(0x440)
+        hdr[:6] = b"GAFE01"
+        hdr[7] = 1
+        hdr[0x1C:0x20] = (0xC2339F3D).to_bytes(4, "big")
+        r = releases.from_blob(BytesBlob(bytes(hdr), "x.iso"))
+        self.assertEqual((r["id"], r["region"], r["rev"]), ("GAFE01", "USA", 1))
+        coll = modules.Collection({"id": "ac", "expected": ["A (Europe)"], "versions": [
+            {"label": "USA", "ids": ["GAFE01"], "expected": ["A (USA)"], "tested": True}]}, "/x/ac.json")
+        cov = modules.coverage(coll, [{"name": "A (USA)", "status": "verified", "sources": []}], [r])
+        self.assertEqual((cov["found"], cov["total"], cov["version"]), (1, 1, "USA"))
+
+    def test_update_version_compare(self):
+        from romextractor import update
+        self.assertEqual(update._ver("v0.0.10"), (0, 0, 10))
+        self.assertGreater(update._ver("v0.1.0"), update._ver("v0.0.9"))
+        self.assertIsNone(update._ver("nightly"))
+
     def test_zip_and_bplist(self):
         rom = fake_gb(seed=3)
         pl = plistlib.dumps({"$objects": [{"Aladdin.gb": rom}]}, fmt=plistlib.FMT_BINARY)

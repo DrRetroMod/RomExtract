@@ -32,5 +32,41 @@
     "Togepi no Daibouken (Japan) (Preview)",
     "Pokemon Race Mini (Japan) (Preview)"
   ],
-  "id": "pokemon-channel"
+  "id": "pokemon-channel",
+  "bios": [
+    "Pokemon mini BIOS"
+  ],
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "GPAP01"
+      ],
+      "tested": true
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "GPAE01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "GPAJ01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Australia",
+      "ids": [
+        "GPAU01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }

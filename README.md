@@ -64,7 +64,8 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 
 | Collection | Platform | Status |
 |---|---|---|
-| Animal Crossing (NES/FDS + GBA e+ multiboot) | GameCube | Supported (tested on the European RVZ) |
+| Animal Crossing (NES/FDS + GBA e+ multiboot, FDS BIOS) | GameCube | Supported (tested on the European RVZ: 34 verified + the FDS BIOS) |
+| Animal Forest / Doubutsu no Mori (Famicom games) | N64 | Supported (7 verified, the rest kept as unverified) |
 | Atari: 80 Classic Games in One! | PC | Supported |
 | ColecoVision Flashback (`AUTO` file) | Steam | Supported |
 | Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys) |
@@ -77,19 +78,31 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Mega Drive Ultimate Collection | Xbox 360 | Best effort |
 | SNK 40th Anniversary Collection (NES ports) | PC | Supported |
 | Sonic Adventure DX (Game Gear games) | GC / PC | Supported (tested: all 14 verified) |
-| Sonic Mega Collection | GameCube | Supported (tested: 17 verified, Spinball is a modified build) |
+| Sonic Mega Collection | GameCube | Supported (tested: 19 verified incl. rebuilt S&K lock-on combinations; Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
+| Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
 | Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
 | Super Smash Bros. Brawl Masterpieces | Wii | Partial (SNES audio, see below) |
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Best effort |
 | Kirby's Dream Collection | Wii | Partial (SNES audio) |
-| Pokémon Channel (Pokémon mini games) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro) |
+| Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro, plus the Pokémon mini BIOS) |
+| Pokémon Stadium 1 & 2 (Game Boy boot ROM) | N64 | Supported (tested on both European carts) |
 | TMNT: The Cowabunga Collection | Steam | Supported |
 | Wonder Boy: The Dragon's Trap | PC | Supported |
 | DOOM 64 | Epic | No ROM inside (native remaster) |
+| Mega Man Legacy Collection, Mega Man X Legacy Collection | Steam | Not tested yet (ROMs cut out of the executable) |
+| The Disney Afternoon Collection | Steam | Not tested yet (ROMs cut out of the executable) |
+| Bubsy Two-Fur, Blizzard Arcade Collection | Steam / Battle.net | Not tested yet |
+| Sega Smash Pack 1 & 2 | PC CD-ROM | Not tested yet (`.kvq` files decoded) |
 
 The Sega Mega Drive Mini is deliberately left out because it's hardware.
+
+**Regions and revisions.** RomExtract reads the release from the disc or cartridge header: the game ID, region and revision (for example `Europe GAFP01` or `Europe NPOP (Rev 1)`). A collection can list its versions separately, each with its own expected ROMs and BIOS, because different regions often hold different games. A version marked as not checked yet shows the default list with a note.
+
+**Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (Animal Crossing's GBA island programs, Star Luster), so it's saved rather than thrown away.
+
+**Sonic & Knuckles lock-on.** Collections store S&K and the games that plug into it separately. RomExtract rebuilds every lock-on combination it can from the parts on the same disc and keeps the ones that match a known dump.
 
 ### Adding a game
 
@@ -116,6 +129,18 @@ A collection file looks like this:
 ```
 
 A game that needs its own decoder can be added as a `.py` file with `MODULE = {...}` and a `register(api)` function that adds an unpacker. `collections/colecovision_flashback.py` is a working example.
+
+## BIOS and boot ROMs
+
+Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel or the Game Boy Pocket boot ROM in Pokémon Stadium. RomExtract saves any it finds under `BIOS/<System>/`.
+
+- A few well-known ones are recognised on their own.
+- For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.
+
+## Appearance and updates
+
+- **Theme and colour.** Settings → Appearance: Auto, Light or Dark, and an accent colour.
+- **Updates.** Once a day, when the app opens, it asks GitHub for the newest release number and sends nothing else. A newer version is downloaded from this repository, checked, and installed, then the app restarts. You can turn off either step in Settings → Updates. Your settings, collections folder, DATs and keys are never touched. A git checkout is not updated this way; use `git pull`.
 
 ## Hash databases and keys
 
@@ -148,6 +173,8 @@ The logo is made by `docs/make_logo.py`, which writes `docs/logo.svg`, the light
 The synthetic tests build each container format in memory: a GameCube disc holding a RARC holding Yaz0 holding NES, PRS, the SMC `.dat` format, `assets.pie`, bplist inside ZIP, embedded zlib, the ColecoVision `AUTO` file, and ROMs inside random data. If `~/Games` has real ROMs, two more tests run: a GBA ROM inside a fake save state and a byte-swapped N64 ROM inside a fake `.dol`.
 
 ## Credits
+
+- Offsets and checksums for the Mega Man Legacy, Mega Man X Legacy and Disney Afternoon executables, and the Sega Smash Pack `.kvq` cipher, come from [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox) (MIT) and the [RED-Project](https://github.com/farmerbb/RED-Project) wiki.
 
 Format research came from these projects. The code here is a fresh implementation.
 

@@ -39,5 +39,30 @@
     "Sonic Spinball (Europe)",
     "Vectorman (USA, Europe)",
     "Vectorman 2 (USA)"
+  ],
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "G2XP8P"
+      ],
+      "tested": true
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "G2XE8P"
+      ],
+      "tested": false,
+      "notes": "The US line-up differs from the PAL/Japanese one. Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "G2XJ8P"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
   ]
 }

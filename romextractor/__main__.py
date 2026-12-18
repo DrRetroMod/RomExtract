@@ -26,6 +26,8 @@ def main(argv=None):
     sc.add_argument("--no-unverified", action="store_true", help="only save hash-verified ROMs")
     sc.add_argument("--dat", action="append", default=[], help="extra DAT file or folder (repeatable)")
     sc.add_argument("--keys", action="append", default=[], help="key file: prod.keys, title.keys, keys.txt, otp.bin")
+    sc.add_argument("--bios-dir", action="append", default=[],
+                    help="folder of BIOS files you own, to find embedded copies (repeatable)")
     sc.add_argument("--no-retroarch", action="store_true", help="don't use RetroArch's databases")
     sc.add_argument("--pie-key", help="custom assets.pie key, hex")
     sc.add_argument("-q", "--quiet", action="store_true")
@@ -46,6 +48,7 @@ def main(argv=None):
         s["unverified"] = not a.no_unverified
         s["dat_paths"] = list(s.get("dat_paths", [])) + a.dat
         s["key_files"] = list(s.get("key_files", [])) + a.keys
+        s["bios_dirs"] = list(s.get("bios_dirs", [])) + a.bios_dir
         if a.no_retroarch:
             s["use_retroarch"] = False
         if a.pie_key:
@@ -56,7 +59,9 @@ def main(argv=None):
             print("%-10s %-38s %s" % (r["status"], r["system_name"][:38], r["file"]))
         for c in rep["coverage"]:
             if c["active"] and c["total"]:
-                print("Collection %s: %d/%d expected titles found" % (c["id"], c["found"], c["total"]))
+                print("Collection %s%s: %d/%d expected titles found%s" % (
+                    c["id"], (" [%s]" % c["release"]) if c.get("release") else "", c["found"], c["total"],
+                    (" — " + c["note"]) if c.get("note") else ""))
         return 0
     if a.cmd == "collections":
         from .modules import load_collections

@@ -28,6 +28,42 @@ def _copy(out: bytearray, dist: int, n: int):
 
 
 # ---------------------------------------------------------------- Yaz0 ---
+def yay0_decompress(data: bytes, limit: int = 64 << 20) -> bytes:
+    """Nintendo Yay0 (N64): separate mask, link and literal streams."""
+    if data[:4] != b"Yay0":
+        raise CodecError("not Yay0")
+    size, link, chunk = struct.unpack(">III", data[4:16])
+    if size > limit or link > len(data) or chunk > len(data):
+        raise CodecError("bad Yay0 header")
+    out = bytearray()
+    mp, bits, mask = 16, 0, 0
+    while len(out) < size:
+        if bits == 0:
+            mask = struct.unpack(">I", data[mp:mp + 4])[0]
+            mp += 4
+            bits = 32
+        if mask & 0x80000000:
+            out.append(data[chunk])
+            chunk += 1
+        else:
+            v = (data[link] << 8) | data[link + 1]
+            link += 2
+            n = v >> 12
+            if n == 0:
+                n = data[chunk] + 18
+                chunk += 1
+            else:
+                n += 2
+            src = len(out) - (v & 0xFFF) - 1
+            if src < 0:
+                raise CodecError("bad Yay0 back-reference")
+            for i in range(n):
+                out.append(out[src + i])
+        mask = (mask << 1) & 0xFFFFFFFF
+        bits -= 1
+    return bytes(out[:size])
+
+
 def yaz0_decompress(data: bytes, limit: int = 256 << 20) -> bytes:
     if data[:4] != b"Yaz0":
         raise CodecError("not Yaz0")

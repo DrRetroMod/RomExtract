@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="__THEME__" data-accent="__ACCENT__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,9 +11,50 @@
   --accent:#0a66ff;--accent-ink:#fff;--ok:#1f9d55;--warn:#c27c0e;--bad:#d93025;--chip:#eef0f4;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-@media (prefers-color-scheme:dark){:root{
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#1c1c1e;--panel:#242426;--side:#19191b;--line:#38383c;--text:#f2f2f7;--muted:#9a9aa1;
+  --accent:#3b82ff;--chip:#2f2f33;--ok:#34c27a;--warn:#e3a23b;--bad:#ff6157;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
   --bg:#1c1c1e;--panel:#242426;--side:#19191b;--line:#38383c;--text:#f2f2f7;--muted:#9a9aa1;
   --accent:#3b82ff;--chip:#2f2f33;--ok:#34c27a;--warn:#e3a23b;--bad:#ff6157;}}
+/* accent colours (Settings → Appearance) */
+:root[data-accent=orange]{--accent:#FF8A1F;--accent-ink:#1B1A1F}
+:root[data-accent=green]{--accent:#1f9d55;--accent-ink:#fff}
+:root[data-accent=teal]{--accent:#0e9488;--accent-ink:#fff}
+:root[data-accent=purple]{--accent:#7c4dff;--accent-ink:#fff}
+:root[data-accent=pink]{--accent:#e0457b;--accent-ink:#fff}
+:root[data-accent=red]{--accent:#d93025;--accent-ink:#fff}
+:root[data-accent=graphite]{--accent:#5f5f66;--accent-ink:#fff}
+:root[data-theme=dark][data-accent=green]{--accent:#34c27a;--accent-ink:#0b1f14}
+:root[data-theme=dark][data-accent=teal]{--accent:#2dd4bf;--accent-ink:#06201d}
+:root[data-theme=dark][data-accent=purple]{--accent:#9d7bff}
+:root[data-theme=dark][data-accent=pink]{--accent:#f2679a}
+:root[data-theme=dark][data-accent=red]{--accent:#ff6157}
+:root[data-theme=dark][data-accent=graphite]{--accent:#8e8e96}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light])[data-accent=green]{--accent:#34c27a;--accent-ink:#0b1f14}
+:root:not([data-theme=light])[data-accent=teal]{--accent:#2dd4bf;--accent-ink:#06201d}
+:root:not([data-theme=light])[data-accent=purple]{--accent:#9d7bff}
+:root:not([data-theme=light])[data-accent=pink]{--accent:#f2679a}
+:root:not([data-theme=light])[data-accent=red]{--accent:#ff6157}
+:root:not([data-theme=light])[data-accent=graphite]{--accent:#8e8e96}}
+/* splash, as in SaveSwap: logo and name, shown when the app opens */
+#splash{display:none}
+#splash.on{--icon:clamp(60px,19vw,180px);position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:calc(var(--icon)*.18);background:var(--bg);animation:gone .3s 1.2s ease-out both}
+#splash svg{width:var(--icon);height:var(--icon);flex:none;border-radius:21.9%}
+#splash b{font-size:calc(var(--icon)*.605);line-height:1;letter-spacing:-.02em;color:var(--text)}
+#splash.on svg{animation:arrive .45s cubic-bezier(.2,.8,.3,1) both}
+:root[data-theme=dark] #splash svg{box-shadow:0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #splash svg{box-shadow:0 0 0 1px var(--line)}}
+@keyframes gone{to{opacity:0;visibility:hidden}}@keyframes arrive{from{transform:scale(.86)}}
+@media (prefers-reduced-motion:reduce){#splash.on svg{animation:none}}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.swatch.on{border-color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.seg button{border:0;background:var(--panel);padding:6px 14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--text);background:var(--bg);display:flex;overflow:hidden}
@@ -32,7 +73,7 @@ nav{overflow:auto;flex:1;padding:0 8px 12px}
 .navbtn.active .n{color:inherit;opacity:.85}
 .group{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:12px 9px 4px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line)}
-.dot.supported{background:var(--ok)}.dot.partial,.dot.best-effort{background:var(--warn)}.dot.not-a-rom{background:var(--muted)}
+.dot.supported{background:var(--ok)}.dot.partial,.dot.best-effort{background:var(--warn)}.dot.not-a-rom{background:var(--muted)}.dot.untested{background:var(--accent)}
 .sidefoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -75,11 +116,12 @@ th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;le
 td.mono{font-family:var(--mono);font-size:11.5px}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
 .badge.verified{background:rgba(31,157,85,.15);color:var(--ok)}
-.badge.bios{background:rgba(10,102,255,.13);color:var(--accent)}
+.badge.bios{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .badge.unverified{background:rgba(194,124,14,.15);color:var(--warn)}
 .badge.supported{background:rgba(31,157,85,.15);color:var(--ok)}
 .badge.partial,.badge.best-effort{background:rgba(194,124,14,.15);color:var(--warn)}
 .badge.not-a-rom{background:var(--chip);color:var(--muted)}
+.badge.untested{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
 .src{color:var(--muted);font-size:11px;font-family:var(--mono);word-break:break-all}
 .muted{color:var(--muted)}
 .exp{columns:2;column-gap:24px;margin:0;padding:0;list-style:none}
@@ -104,6 +146,16 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><rect width="96" height="96" rx="21" fill="#1B1A1F"/><path fill="#FFFFFF" fill-rule="evenodd" d="M8 48a40 40 0 1 0 80 0a40 40 0 1 0 -80 0ZM17 48a31 31 0 1 1 62 0a31 31 0 1 1 -62 0ZM34.6 29h4v7h-4ZM34.6 60h4v7h-4ZM42.2 29h4v7h-4ZM42.2 60h4v7h-4ZM49.8 29h4v7h-4ZM49.8 60h4v7h-4ZM57.4 29h4v7h-4ZM57.4 60h4v7h-4Z"/><rect x="31" y="36" width="34" height="24" rx="3" fill="#FF8A1F"/><circle cx="37.8" cy="42.48" r="2.38" fill="#1B1A1F"/></svg><b>RomExtract</b></div>
+<script>
+// Show the logo once when the app opens (not on reloads). The style sheet fades
+// it out, so it goes away even if the rest of the page fails to load.
+(function(){const s=document.getElementById("splash");let seen=false;
+ try{seen=sessionStorage.getItem("splash")==="1";sessionStorage.setItem("splash","1");}catch(e){}
+ if(seen||new URLSearchParams(location.search).has("nosplash")){s.remove();return;}
+ s.className="on";s.addEventListener("click",()=>s.remove());
+ s.addEventListener("animationend",e=>{if(e.target===s)s.remove();});setTimeout(()=>s.remove(),2000);})();
+</script>
 <aside>
   <div class="brand"><img class="logo" src="/logo.svg" alt=""><div><b>RomExtract</b><span>v__VERSION__ · verified with No-Intro</span></div></div>
   <input class="search" id="q" placeholder="Filter collections" oninput="renderNav()">
@@ -176,6 +228,26 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
   <!-- SETTINGS -->
   <section id="v-settings" class="hidden">
     <div class="card">
+      <h2>Appearance</h2>
+      <p class="hint">Theme</p>
+      <div class="seg" id="theme-seg">
+        <button data-v="system" onclick="setTheme('system')">Auto</button>
+        <button data-v="light" onclick="setTheme('light')">Light</button>
+        <button data-v="dark" onclick="setTheme('dark')">Dark</button>
+      </div>
+      <p class="hint">Accent colour</p>
+      <div class="swatches" id="accents"></div>
+    </div>
+    <div class="card" id="updates">
+      <h2>Updates</h2>
+      <div class="row"><span class="muted">RomExtract __VERSION__</span>
+        <button class="btn" id="upd-check" onclick="checkUpdates(true)">Check for updates</button>
+        <button class="btn primary hidden" id="upd-install" onclick="installUpdate()">Install and restart</button>
+        <span class="muted" id="upd-status" role="status"></span></div>
+      <label class="opt"><input type="checkbox" id="s-updcheck" onchange="S.update_check=this.checked;saveSettings();$('upd-auto-row').classList.toggle('hidden',!this.checked)"><span>Check once a day when the app opens<small>This asks GitHub for the newest version number and sends nothing about your files.</small></span></label>
+      <label class="opt" id="upd-auto-row"><input type="checkbox" id="s-updauto" onchange="S.update_auto=this.checked;saveSettings()"><span>Install updates by itself and restart, when no scan is running</span></label>
+    </div>
+    <div class="card">
       <h2>Hash databases</h2>
       <label class="opt"><input type="checkbox" id="s-retroarch"><span>Use RetroArch's No-Intro databases<small id="ra-dirs"></small></span></label>
       <p class="hint">Extra DAT files or folders (No-Intro, Redump, RED-Project, RetroArch System.dat). Logiqx XML and clrmamepro formats both work.</p>
@@ -183,6 +255,12 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
       <div class="row"><button class="btn" onclick="pickInto('dat_paths','folder','Choose a folder of DAT files')">Add DAT folder…</button>
         <button class="btn" onclick="pickInto('dat_paths','files','Choose DAT files')">Add DAT files…</button></div>
       <p class="hint" id="proj-dats"></p>
+    </div>
+    <div class="card">
+      <h2>BIOS folders</h2>
+      <p class="hint">Folders of BIOS and boot ROM files you own. RomExtract looks for exact copies of them inside every file it scans, such as the boot ROM an emulator carries, and saves them under <code>BIOS/</code>. RetroArch's <code>system</code> folder is used automatically when RetroArch databases are on. Only fingerprints are kept; nothing is copied.</p>
+      <ul class="paths" id="bios_dirs"></ul>
+      <div class="row"><button class="btn" onclick="pickInto('bios_dirs','folder','Choose a folder of BIOS files')">Add BIOS folder…</button></div>
     </div>
     <div class="card">
       <h2>Console keys <span class="muted" style="font-weight:400">— only read on this Mac, never copied or logged</span></h2>
@@ -215,17 +293,51 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
 
 <script>
 const TOKEN="__TOKEN__";
+
+const ACCENTS=[["blue","#0a66ff","Blue"],["orange","#FF8A1F","Orange (logo)"],["green","#1f9d55","Green"],["teal","#0e9488","Teal"],["purple","#7c4dff","Purple"],["pink","#e0457b","Pink"],["red","#d93025","Red"],["graphite","#5f5f66","Graphite"]];
+function applyLook(){const r=document.documentElement;const t=S.theme||"system";
+  if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme;
+  r.dataset.accent=S.accent||"blue";
+  document.querySelectorAll("#theme-seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===t));
+  const box=$("accents");if(box&&!box.children.length){ACCENTS.forEach(([id,c,name])=>{const b=document.createElement("button");b.className="swatch";b.style.background=c;b.title=name;b.setAttribute("aria-label",name);b.dataset.v=id;b.onclick=()=>setAccent(id);box.appendChild(b);});}
+  document.querySelectorAll("#accents .swatch").forEach(b=>b.classList.toggle("on",b.dataset.v===(S.accent||"blue")));}
+function setTheme(t){S.theme=t;applyLook();saveSettings();}
+function setAccent(a){S.accent=a;applyLook();saveSettings();}
 let S={},ENV={},REPORT=null,VIEW="extract",CUR=null,since=0,poll=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(p,body){const r=await fetch(p,{method:body?"POST":"GET",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});return r.json();}
 
+
+let UPD=null;
+async function checkUpdates(force){
+  const st=$("upd-status");if(force)st.textContent="Checking…";
+  let r;try{r=await api("/api/update/check"+(force?"?force=1":""));}catch(e){st.textContent="The update check didn't work.";return;}
+  if(r.skipped)return;
+  if(r.error){st.textContent=r.error;return;}
+  UPD=r;$("upd-install").classList.toggle("hidden",!r.newer||!!r.blocked);
+  if(!r.newer){st.textContent=force?"You have the newest version.":"";return;}
+  st.textContent=r.blocked?`${r.name} is out. ${r.blocked}`:`${r.name} is available.`;
+  if(!force&&r.auto&&!r.blocked){const j=await api("/api/job?since=0");if(!j.running)installUpdate();}
+}
+async function installUpdate(){
+  if(!UPD)return;const st=$("upd-status");$("upd-install").disabled=true;st.textContent=`Installing ${UPD.name}…`;
+  const r=await api("/api/update/install",{tag:UPD.tag}).catch(()=>({error:"The update didn't install."}));
+  if(r.error){st.textContent=r.error;$("upd-install").disabled=false;return;}
+  st.textContent="Restarting…";
+  // The new version starts on the same address; reload once it answers.
+  const want=r.version;for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,500));
+    try{const s2=await api("/api/state");if(s2.version===want){location.reload();return;}}catch(e){}}
+  st.textContent="Restart RomExtract to finish the update.";
+}
 async function load(){
   const st=await api("/api/state");S=st.settings;ENV=st.env;
   $("o-unverified").checked=S.unverified;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;
   $("s-retroarch").checked=S.use_retroarch;$("s-autokeys").checked=S.auto_keys;
-  ["inputs","dat_paths","key_files"].forEach(renderPaths);renderOutput();renderNav();renderEnv();
+  ["inputs","dat_paths","key_files","bios_dirs"].forEach(renderPaths);applyLook();renderOutput();renderNav();renderEnv();
+  $("s-updcheck").checked=S.update_check!==false;$("s-updauto").checked=S.update_auto!==false;$("upd-auto-row").classList.toggle("hidden",S.update_check===false);
   const j=await api("/api/job?since=0");if(j.running||j.report){since=0;onJob(j);if(j.running)startPoll();}
+  checkUpdates(false);
 }
 function renderPaths(k){
   const ul=$(k),arr=S[k]||[];
@@ -269,10 +381,11 @@ function show(v){VIEW=v;["extract","results","settings","collection"].forEach(x=
   if(v!="collection")CUR=null;renderNav();}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
-const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside"};
+const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside","untested":"Not tested yet"};
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
-  const items=cv?cv.items:c.expected.map(n=>({name:n,found:false}));
+  const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
+  const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?' <span class="badge supported">tested</span>':''}</li>`).join("");
   const pct=cv&&cv.total?Math.round(100*cv.found/cv.total):0;
   $("v-collection").innerHTML=`
    <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px;margin:0">${esc(c.title)}</h2>
@@ -281,6 +394,9 @@ function openColl(id){
      ${c.source?`<p><b>Give it:</b> ${esc(c.source)}</p>`:""}
      ${c.needs.length?`<p style="margin-bottom:2px"><b>You'll need</b></p><ul class="needs">${c.needs.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
      ${c.notes?`<p class="hint">${esc(c.notes)}</p>`:""}
+     ${cv&&cv.release?`<p><b>Scanned release:</b> ${esc(cv.release)}${cv.version?` · ${esc(cv.version)}`:""}</p>`:""}
+     ${cv&&cv.note?`<p class="hint">${esc(cv.note)}</p>`:""}
+     ${vers?`<details><summary>Versions (${(c.versions||[]).length})</summary><ul class="needs">${vers}</ul></details>`:""}
      <div class="row"><button class="btn primary" onclick="show('extract')">Scan this game…</button><span class="hint">Defined in <code>${esc(c.file)}</code>${c.builtin?"":" (your collection)"}</span></div></div>
    ${items.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} found</span>`:""}</h2>
      ${cv&&cv.active?`<div class="meter"><i style="width:${pct}%"></i></div>`:`<p class="hint">Scan the game to tick off what was found.</p>`}

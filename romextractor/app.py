@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import time
+
+from . import bios as bios_mod
 from typing import Callable, Optional
 
 from . import crypto, db as dbmod, modules
@@ -28,6 +30,8 @@ def support_dir():
 
 PROJECT_DATS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dats")
 
+ACCENTS = ("blue", "orange", "green", "teal", "purple", "pink", "red", "graphite")
+
 DEFAULTS = {
     "inputs": [],
     "output": os.path.join(os.path.expanduser("~"), "RomExtract Output"),
@@ -36,11 +40,16 @@ DEFAULTS = {
     "auto_keys": True,          # look in Ryujinx/yuzu/Dolphin folders
     "use_retroarch": True,
     "rdb_dirs": [],             # extra RetroArch rdb folders
+    "bios_dirs": [],            # folders of BIOS files you own, used as fingerprints
     "deep": False,
     "unverified": True,
     "dry_run": False,
     "pie_key": "",
-    "theme": "system",
+    "theme": "system",          # system | light | dark
+    "accent": "blue",           # one of ACCENTS
+    "update_check": True,       # ask GitHub once a day for a newer version
+    "update_auto": True,        # install it and restart when nothing is running
+    "update_last": 0,
 }
 
 
@@ -117,14 +126,21 @@ def run_scan(settings: dict, log: Callable[[str], None] = print,
     if ks["switch_keys"] or ks["wii_common_keys"]:
         log("Keys: %d Switch, %d title, %d Wii common key candidate(s)"
             % (ks["switch_keys"], ks["title_keys"], ks["wii_common_keys"]))
+    bdirs = [os.path.expanduser(d) for d in settings.get("bios_dirs", [])]
+    if settings.get("use_retroarch", True):
+        bdirs = bios_mod.default_system_dirs() + bdirs
+    lib = bios_mod.BiosLibrary.build([d for d in bdirs if os.path.isdir(d)],
+                                     os.path.join(support_dir(), "bios-fingerprints.json"), log=log)
+    if lib.count:
+        log("  %d reference BIOS files to look for" % lib.count)
     opts = {"deep": settings.get("deep"), "unverified": settings.get("unverified", True),
-            "pie_key": settings.get("pie_key") or None}
+            "pie_key": settings.get("pie_key") or None, "bios_lib": lib}
     sc = Scanner(db, kr, opts, log=log, progress=progress, modules=colls)
     if scanner_holder is not None:
         scanner_holder.append(sc)
     sc.scan_paths(settings.get("inputs", []))
     report = sc.write(settings["output"], dry_run=bool(settings.get("dry_run")))
-    cov = [modules.coverage(c, report["results"]) for c in colls]
+    cov = [modules.coverage(c, report["results"], report.get("releases")) for c in colls]
     report["coverage"] = cov
     report["cancelled"] = sc.cancelled.is_set()
     report["elapsed"] = round(time.time() - t0, 1)

@@ -9,10 +9,9 @@
   "match": [
     "gafe01",
     "gafp01",
-    "gafj01",
     "gafu01",
-    "animal crossing",
-    "dobutsu"
+    "gafj01",
+    "gaej01"
   ],
   "expected": [
     "Balloon Fight (USA)",
@@ -168,5 +167,50 @@
     }
   ],
   "notes": "Region versions differ (the PAL and Japanese discs have other games). Multiboot (.mb) files can be run with mGBA.",
-  "id": "animal-crossing-gc"
+  "id": "animal-crossing-gc",
+  "bios": [
+    "Famicom Disk System BIOS"
+  ],
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "GAFP01"
+      ],
+      "tested": true,
+      "notes": "The FDS BIOS is in famicom.arc/noise.bin with 7 emulator patches; RomExtract undoes them."
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "GAFE01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Australia",
+      "ids": [
+        "GAFU01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan – Doubutsu no Mori+",
+      "ids": [
+        "GAFJ01"
+      ],
+      "tested": false,
+      "notes": "Famicom versions of the games. Not checked against a real disc yet; the list shown is the European one (names differ)."
+    },
+    {
+      "label": "Japan – Doubutsu no Mori e+",
+      "ids": [
+        "GAEJ01"
+      ],
+      "tested": false,
+      "notes": "Famicom games plus GBA multiboot programs. Not checked yet."
+    }
+  ]
 }

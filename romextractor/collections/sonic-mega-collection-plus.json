@@ -35,5 +35,22 @@
     "Sonic The Hedgehog (World) (Sonic Mega Collection)",
     "Sonic The Hedgehog 2 (World) (Rev A) (Sonic Mega Collection)"
   ],
-  "id": "sonic-mega-collection-plus"
+  "id": "sonic-mega-collection-plus",
+  "versions": [
+    {
+      "label": "Europe (PS2)",
+      "ids": [
+        "SLES-*"
+      ],
+      "tested": true
+    },
+    {
+      "label": "USA (PS2)",
+      "ids": [
+        "SLUS-*"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }

@@ -1,0 +1,89 @@
+{
+  "id": "pokemon-stadium",
+  "title": "Pokémon Stadium 1 & 2",
+  "platform": "Nintendo 64 cartridge",
+  "group": "Nintendo",
+  "how": "Scan the N64 ROM (.z64/.n64/.zip). The Game Boy Tower emulator carries a Game Boy boot ROM.",
+  "match": [
+    "pokemon stadium",
+    "pocket monsters stadium",
+    "npop",
+    "npoe",
+    "np3p",
+    "np3e"
+  ],
+  "expected": [],
+  "bios": [
+    "Game Boy Pocket boot ROM (MGB)"
+  ],
+  "notes": "The GB Tower doesn't contain the Game Boy games themselves (they come from the Transfer Pak). Stadium 2 also holds fragments of the Game Boy Color boot ROM (its palette tables), but not a complete copy.",
+  "versions": [
+    {
+      "label": "Pokémon Stadium – Europe (Rev 1)",
+      "ids": [
+        "NPOP"
+      ],
+      "tested": true,
+      "rev": 1,
+      "expected": [
+        "Pokemon Stadium (Europe) (Rev 1)"
+      ]
+    },
+    {
+      "label": "Pokémon Stadium – Europe",
+      "ids": [
+        "NPOP"
+      ],
+      "tested": false,
+      "rev": 0,
+      "notes": "Not checked yet.",
+      "expected": [
+        "Pokemon Stadium (Europe)"
+      ]
+    },
+    {
+      "label": "Pokémon Stadium – USA",
+      "ids": [
+        "NPOE"
+      ],
+      "tested": false,
+      "notes": "Not checked yet.",
+      "expected": [
+        "Pokemon Stadium (USA)"
+      ]
+    },
+    {
+      "label": "Pokémon Stadium 2 – Europe",
+      "ids": [
+        "NP3P"
+      ],
+      "tested": true,
+      "expected": [
+        "Pokemon Stadium 2 (Europe)"
+      ]
+    },
+    {
+      "label": "Pokémon Stadium 2 – USA",
+      "ids": [
+        "NP3E"
+      ],
+      "tested": false,
+      "notes": "Not checked yet.",
+      "expected": [
+        "Pokemon Stadium 2 (USA)"
+      ]
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "NP?J",
+        "NPOJ",
+        "NP3J"
+      ],
+      "tested": false,
+      "notes": "Japanese releases (Pocket Monsters Stadium 2, Kin Gin) not checked yet."
+    }
+  ],
+  "source": "N64 ROM (.z64 / .n64 / .zip)",
+  "status": "supported"
+}

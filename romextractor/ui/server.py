@@ -15,10 +15,12 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .. import VERSION_LABEL, __version__, app, modules
+from .. import VERSION_LABEL, __version__, app, modules, update
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 TOKEN = os.environ.get("ROMEXTRACTOR_TOKEN") or secrets.token_urlsafe(18)
+HTTPD = None
+DAY = 24 * 3600
 
 
 class Job:
@@ -128,7 +130,12 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("t", [""])[0] != TOKEN:
                 return self._send(403, b"Open RomExtract from its launcher.", "text/plain")
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
-                html = f.read().replace(b"__TOKEN__", TOKEN.encode()).replace(b"__VERSION__", VERSION_LABEL.encode())
+                st = app.load_settings()
+                theme = st.get("theme") if st.get("theme") in ("light", "dark") else ""
+                accent = st.get("accent") if st.get("accent") in app.ACCENTS else "blue"
+                html = (f.read().replace(b"__TOKEN__", TOKEN.encode())
+                        .replace(b"__VERSION__", VERSION_LABEL.encode())
+                        .replace(b"__THEME__", theme.encode()).replace(b"__ACCENT__", accent.encode()))
             return self._send(200, html, "text/html; charset=utf-8")
         if u.path == "/logo.svg":   # public: just the icon
             with open(os.path.join(STATIC, "logo.svg"), "rb") as f:
@@ -139,6 +146,20 @@ class Handler(BaseHTTPRequestHandler):
             s = app.load_settings()
             return self._send(200, {"settings": s, "env": app.environment(s, log=lambda m: None),
                                     "version": __version__})
+        if u.path == "/api/update/check":
+            s = app.load_settings()
+            force = q.get("force", ["0"])[0] == "1"
+            if not force and (not s.get("update_check", True) or time.time() - s.get("update_last", 0) < DAY):
+                return self._send(200, {"skipped": True, "version": __version__})
+            try:
+                info = update.latest()
+            except update.UpdateError as e:
+                return self._send(200, {"error": str(e), "version": __version__})
+            s["update_last"] = int(time.time())
+            app.save_settings(s)
+            info.update(current=__version__, blocked=update.can_install(),
+                        auto=s.get("update_auto", True))
+            return self._send(200, info)
         if u.path == "/api/job":
             return self._send(200, JOB.snapshot(int(q.get("since", ["0"])[0])))
         return self._send(404, {"error": "not found"})
@@ -172,6 +193,15 @@ class Handler(BaseHTTPRequestHandler):
             JOB.started = time.time()
             threading.Thread(target=_run, args=(s,), daemon=True).start()
             return self._send(200, {"ok": True})
+        if p == "/api/update/install":
+            if JOB.running:
+                return self._send(409, {"error": "Wait for the scan to finish first."})
+            try:
+                ver = update.install(str(d.get("tag", "")), log=lambda m: None)
+            except update.UpdateError as e:
+                return self._send(200, {"error": str(e)})
+            threading.Thread(target=_restart, daemon=True).start()
+            return self._send(200, {"ok": True, "version": ver})
         if p == "/api/cancel":
             for sc in JOB.scanner:
                 sc.cancelled.set()
@@ -191,8 +221,35 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not found"})
 
 
+RESTART = False
+
+
+def _restart():
+    """Stop serving; serve() then starts the newly installed version on the
+    same port and token, so the open window only has to reload."""
+    global RESTART
+    time.sleep(0.4)
+    RESTART = True
+    HTTPD.shutdown()
+
+
+def _spawn_new_version(port):
+    env = dict(os.environ, ROMEXTRACTOR_TOKEN=TOKEN, ROMEXTRACTOR_RESTARTED="1")
+    subprocess.Popen([sys.executable, "-m", "romextractor", "ui", "--port", str(port), "--no-browser"],
+                     cwd=update.ROOT, env=env, start_new_session=True)
+
+
 def serve(port=0, open_browser=True):
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    global HTTPD
+    for attempt in range(50):      # after a restart the old process may still hold the port
+        try:
+            httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            if not os.environ.get("ROMEXTRACTOR_RESTARTED") or attempt == 49:
+                raise
+            time.sleep(0.2)
+    HTTPD = httpd
     url = "http://127.0.0.1:%d/?t=%s" % (httpd.server_address[1], TOKEN)
     print("RomExtract %s running at %s" % (VERSION_LABEL, url))
     print("Close this window (or press Ctrl+C) to quit.")
@@ -202,6 +259,11 @@ def serve(port=0, open_browser=True):
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
+    if RESTART:
+        port = httpd.server_address[1]
+        httpd.server_close()
+        print("Restarting into the new version…")
+        _spawn_new_version(port)
     return 0
 
 

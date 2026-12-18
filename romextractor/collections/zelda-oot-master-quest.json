@@ -16,5 +16,30 @@
     "Legend of Zelda, The - Ocarina of Time - Master Quest (Europe) (En,Fr,De) (Zelda Collection)",
     "Legend of Zelda, The - Ocarina of Time (Europe) (GameCube)"
   ],
-  "id": "zelda-oot-master-quest"
+  "id": "zelda-oot-master-quest",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "D43P01"
+      ],
+      "tested": true
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "D43E01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan – Toki no Ocarina GC",
+      "ids": [
+        "D43J01"
+      ],
+      "tested": false,
+      "notes": "Japanese N64 builds. Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }
