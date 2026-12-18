@@ -31,6 +31,34 @@ def _sx(v: int, bits: int = 16) -> int:
     return v - (1 << bits) if v & (1 << (bits - 1)) else v
 
 
+def _text_relocs(rel: bytes, toff: int) -> Dict[int, int]:
+    """R_PPC_ADDR16_LO relocations from the text section (1) into the data
+    section (5) of this module: {offset in text: addend}."""
+    out: Dict[int, int] = {}
+    try:
+        mid = struct.unpack(">I", rel[0:4])[0]
+        impoff, impsize = struct.unpack(">II", rel[0x28:0x30])
+        for k in range(min(impsize // 8, 64)):
+            m, p = struct.unpack(">II", rel[impoff + 8 * k:impoff + 8 * k + 8])
+            if m != mid:
+                continue
+            sec, pos = None, 0
+            for _ in range(200000):
+                d, t, s, a = struct.unpack(">HBBI", rel[p:p + 8])
+                p += 8
+                if t == 203:
+                    break
+                if t == 202:
+                    sec, pos = s, 0
+                    continue
+                pos += d
+                if t == 4 and sec == 1 and s == 5:
+                    out[pos] = a
+    except struct.error:
+        pass
+    return out
+
+
 def find(rel: bytes) -> Optional[Tuple[bytes, Dict[str, int]]]:
     """Return (data section, decoder arguments) for a REL with the decoder."""
     if len(rel) < 0x40:
@@ -49,6 +77,8 @@ def find(rel: bytes) -> Optional[Tuple[bytes, Dict[str, int]]]:
     def w(a):
         return struct.unpack(">I", text[a:a + 4])[0]
 
+    lo = _text_relocs(rel, toff)    # text offset -> addend into the data section
+
     f &= ~3
     while f > 0 and w(f) >> 16 != 0x9421:          # stwu r1,-N(r1): function start
         f -= 4
@@ -62,6 +92,8 @@ def find(rel: bytes) -> Optional[Tuple[bytes, Dict[str, int]]]:
             op, rd, ra, imm = i >> 26, (i >> 21) & 31, (i >> 16) & 31, i & 0xFFFF
             if op == 15:                             # lis (a relocated data address is 0)
                 regs[rd] = (imm << 16) if ra == 0 else 0
+            elif op == 14 and (k + 2) in lo:         # addi with a relocation: data section + addend
+                regs[rd] = lo[k + 2]
             elif op == 14:                           # li / addi
                 regs[rd] = ((0 if ra == 0 else regs.get(ra, 0)) + _sx(imm)) & 0xFFFFFFFF
             elif op == 31 and ((i >> 1) & 1023) == 444 and rd == (i >> 11) & 31:

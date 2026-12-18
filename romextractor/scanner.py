@@ -14,6 +14,7 @@ import zlib
 from typing import Callable, Dict, List, Optional
 
 from . import bios as bios_mod
+from . import releases
 from . import containers, detect
 from .blob import Blob, BytesBlob, FileBlob
 from .crypto import Keyring
@@ -28,6 +29,9 @@ SKIP_EXT = {"png", "jpg", "jpeg", "gif", "bmp", "tga", "dds", "ogg", "wav", "mp3
             "webm", "bik", "usm", "avi", "mov", "ttf", "otf", "txt", "xml", "json", "ini",
             "cfg", "html", "htm", "css", "js", "pdf", "dll", "pdb", "manifest", "plist",
             "icns", "ico", "lnk", "url", "md", "log", "csv", "sh", "bat", "py", "lua"}
+
+
+BIOS_SEARCH_LIMIT = 64 << 20
 
 
 class Found:
@@ -112,9 +116,12 @@ class Scanner:
         self.modules = modules or []
         self.tmpdir = tempfile.mkdtemp(prefix="romextractor_")
         self.ctx = containers.Context(keyring, self.tmpdir, log, self.options)
+        self.ctx.splices = [sp for m in self.modules for sp in getattr(m, "splices", [])]
         self.stats = {"files": 0, "blobs": 0, "bytes": 0, "start": time.time()}
         self._current = ""
+        self.releases = {}              # input path -> release info (ID, region, revision)
         self.deep = bool(self.options.get("deep"))
+        self.bios_lib = self.options.get("bios_lib")
         self.include_unverified = self.options.get("unverified", True)
 
     # ---------------------------------------------------------- inputs ---
@@ -155,12 +162,37 @@ class Scanner:
         self.progress({"file": name, "files": self.stats["files"], "found": len(self.found)})
         self.log("Scanning %s (%s)" % (name, _human(fb.size)))
         self.ctx.hints = self._hints_for(path)
+        before = set(self.found)
         try:
             self.process(fb, 0)
+            self._lock_on(fb, [self.found[k] for k in self.found if k not in before])
         except Exception as e:  # keep going on corrupt input
             self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
         finally:
             fb.close()
+
+    def _lock_on(self, blob: Blob, new: List[Found]):
+        """Sonic & Knuckles lock-on: emulators join S&K with the cartridge on
+        top at run time, so collections only hold the parts. Rebuild each
+        combination (S&K + game [+ S&K's 256 KB Sonic 2 patch ROM]) and keep it
+        when it matches a known dump."""
+        md = [f for f in new if f.system == "md" or (f.data[0x100:0x104] == b"SEGA" and len(f.data) >= 0x40000)]
+        sk = [f for f in md if b"SONIC & KNUCKLES" in f.data[0x120:0x1D0].upper() and len(f.data) >= 0x200000]
+        if not sk:
+            return
+        patches = [f.data for f in md if len(f.data) == 0x40000] + \
+            [k.data[0x200000:0x240000] for k in sk if len(k.data) == 0x240000]
+        for k in sk:
+            base = k.data[:0x200000]
+            for g in md:
+                if g is k or b"SONIC & KNUCKLES" in g.data[0x120:0x1D0].upper() or len(g.data) < 0x80000:
+                    continue
+                for tail in [b""] + patches:
+                    combo = base + g.data + tail
+                    e = self.db.lookup(combo)
+                    if e is not None:
+                        self._emit(combo, e.system or "md", "verified", e, blob, note="lock-on combination rebuilt")
+
 
     def _hints_for(self, path: str) -> dict:
         """Module hints apply only to inputs that module claims, judged by its
@@ -181,13 +213,41 @@ class Scanner:
             return
         before = len(self.found)
 
+        # 0. Note which release this input is (disc ID / cartridge ID / serial).
+        if depth <= 2 and self._current not in self.releases:
+            r = None
+            if blob.basename.upper() == "SYSTEM.CNF" and blob.size < 4096:
+                r = releases.from_system_cnf(blob.read(0, blob.size).decode("latin-1"))
+            elif depth <= 1 or blob.ext in ("iso", "gcm", "z64", "n64", "v64"):
+                r = releases.from_blob(blob)
+            if r:
+                r["input"] = self._current
+                self.releases[self._current] = r
+                self.log("  Release: %s %s" % (releases.label(r), ("· " + r["title"]) if r.get("title") else ""))
         # 1. The whole blob may already be a ROM / BIOS.
         if blob.size <= WHOLE_LIMIT and self._identify_whole(blob):
             # Big cartridges can carry other ROMs (e.g. Pokemon Stadium holds
             # a Game Boy boot ROM for its emulator), so still look inside.
             if blob.size >= 1 << 20:
                 self._fingerprint(blob)
+                # Compressed data inside a verified cartridge (N64 Yay0 streams).
+                for u in containers.REGISTRY:
+                    if u.name == "n64-yay0" and u.probe(blob, self.ctx):
+                        for c in u.open(blob, self.ctx):
+                            if self.cancelled.is_set():
+                                return
+                            self.process(c, depth + 1)
             return
+        # A known emulator-patched BIOS at the start of the blob: restore it.
+        if bios_mod.PATCHED and blob.size >= 256:
+            got = bios_mod.unpatch_at_start(blob.read)
+            if got:
+                fixed, _ = got
+                b = bios_mod.identify(fixed)
+                e = self.db.lookup(fixed) or Entry(None, len(fixed), None, None, b["name"], b["file"],
+                                                   b["system"], True, "built-in BIOS list")
+                self._emit(fixed, (b or {}).get("system") or e.system, "bios", e, blob,
+                           note="emulator patches undone")
         # A module already knows what this piece is (e.g. a cut-out cartridge).
         assumed = getattr(blob, "assumed_system", None)
         if assumed:
@@ -260,7 +320,29 @@ class Scanner:
         self._emit(data, system, status, e, blob)
         return True
 
+    def _bios_search(self, blob: Blob):
+        """Reference BIOS files (from the BIOS folders) embedded in this blob."""
+        if not self.bios_lib or not self.bios_lib.count or blob.size > BIOS_SEARCH_LIMIT:
+            return
+        data = blob.read(0, blob.size)
+        for base, ref in self.bios_lib.search(data):
+            chunk = data[base:base + ref["size"]]
+            e = self.db.lookup(chunk)
+            known = bios_mod.identify(chunk)
+            if e is not None and not e.bios and e.system != "bios" and not known:
+                # A game that sits in the BIOS folder (e.g. a lock-on combination): keep it as a game.
+                self._emit(chunk, e.system, "verified", e, blob)
+                continue
+            if e is None:
+                stem = ref["name"].rsplit(".", 1)[0]
+                e = Entry(None, len(chunk), None, None, known["name"] if known else stem,
+                          known["file"] if known else ref["name"], known["system"] if known else ref["system"],
+                          True, "your BIOS folder")
+            system = (known or {}).get("system") or (e.system if e.system and e.system != "bios" else ref["system"])
+            self._emit(chunk, system, "bios", e, blob)
+
     def _fingerprint(self, blob: Blob):
+        self._bios_search(blob)
         dets = list(detect.DETECTORS)
         # Headerless systems (Intellivision, ColecoVision) can only be found by
         # trial hashing, which is slow; run it in deep scan or when a collection
@@ -369,7 +451,8 @@ class Scanner:
             if src not in old.sources:
                 old.sources.append(src)
             # Prefer a verified identity over an unverified one
-            if old.status == "unverified" and status != "unverified":
+            if (old.status == "unverified" and status != "unverified") or \
+                    (old.status == "bios" and status == "verified" and entry is not None and not entry.bios):
                 self.found[f.sha1] = f
                 f.sources = old.sources
             return
@@ -410,6 +493,7 @@ class Scanner:
                   "counts": {k: sum(1 for r in rows if r["status"] == k)
                              for k in ("verified", "bios", "unverified")},
                   "warnings": self.ctx.warnings, "results": rows,
+                  "releases": list(self.releases.values()),
                   "databases": self.db.sources[:200]}
         if not dry_run:
             os.makedirs(out_dir, exist_ok=True)

@@ -52,6 +52,14 @@ def detect_nes(blob: Blob, limit: int) -> Iterator[Candidate]:
                 chr_ |= (h[9] >> 4) << 8
         if prg == 0:
             continue
+        nes2 = (h[7] & 0x0C) == 0x08
+        # A plain iNES header has zeros in bytes 11-15 (old dumpers wrote text
+        # in 7-15, e.g. "DiskDude!"). Random data that happens to contain
+        # "NES\x1a" has neither, and usually absurd sizes.
+        if not nes2 and any(h[11:16]) and not h[7:16].replace(b"\0", b"").isalpha():
+            continue
+        if not nes2 and prg > 64:
+            continue
         size = 16 + (512 if h[6] & 4 else 0) + prg * 16384 + chr_ * 8192
         if pos + size > blob.size:
             continue

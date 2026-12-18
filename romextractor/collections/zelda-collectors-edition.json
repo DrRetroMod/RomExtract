@@ -18,5 +18,30 @@
     "Legend of Zelda, The (USA) (Zelda Collection)",
     "Zelda II - The Adventure of Link (USA) (Zelda Collection)"
   ],
-  "id": "zelda-collectors-edition"
+  "id": "zelda-collectors-edition",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "PZLP01"
+      ],
+      "tested": true
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "PZLE01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "PZLJ01"
+      ],
+      "tested": false,
+      "notes": "Japanese versions of the games. Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }

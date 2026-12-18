@@ -25,6 +25,38 @@ KNOWN = {
 }
 
 
+# Emulators sometimes ship a BIOS with a few bytes changed (hooks for the
+# emulator). If a file starts with one of these known patched copies, the
+# original is restored by putting the listed bytes back, then checked by MD5.
+# md5 of patched copy: (size, [(offset, original byte)], md5 after restoring)
+PATCHED = {
+    # Animal Crossing (GameCube): famicom.arc/noise.bin starts with the FDS BIOS
+    # with 7 bytes changed (0x42 traps for the emulator's disk routines).
+    "dbd09385a1c91eca902549fac83e2b8b": (8192, [(0x239, 0x85), (0x406, 0x85), (0x73E, 0xA2), (0x73F, 0xB2),
+                                                (0x740, 0xCA), (0x7A4, 0x4C), (0xEF4, 0xA5)],
+                                         "ca30b50f880eb660a320674ed365ef7a"),
+}
+_PATCHED_SIZES = sorted({v[0] for v in PATCHED.values()})
+
+
+def unpatch_at_start(read):
+    """read(off, n) -> bytes. Returns (restored data, patched md5) or None."""
+    for size in _PATCHED_SIZES:
+        head = read(0, size)
+        if len(head) != size:
+            continue
+        m = hashlib.md5(head).hexdigest()
+        ent = PATCHED.get(m)
+        if not ent:
+            continue
+        fixed = bytearray(head)
+        for off, val in ent[1]:
+            fixed[off] = val
+        if hashlib.md5(fixed).hexdigest() == ent[2]:
+            return bytes(fixed), m
+    return None
+
+
 def identify(data: bytes):
     if len(data) > 1 << 20:
         return None
@@ -35,8 +67,25 @@ def identify(data: bytes):
     return None
 
 
+_FOLDER_SYSTEMS = (
+    ("game boy advance", "gba"), ("gameboy advance", "gba"), ("game boy color", "gbc"),
+    ("gameboy color", "gbc"), ("super game boy", "gb"), ("game boy", "gb"), ("gameboy", "gb"),
+    ("disk system", "fds"), ("famicom disk", "fds"), ("pokemon mini", "pokemini"),
+    ("pokémon mini", "pokemini"), ("game gear", "gg"), ("master system", "sms"),
+    ("mega drive", "md"), ("megadrive", "md"), ("genesis", "md"), ("neo geo pocket color", "ngpc"),
+    ("neo geo pocket", "ngp"), ("colecovision", "coleco"), ("intellivision", "intv"),
+    ("atari 5200", "a5200"), ("atari 7800", "a7800"), ("atari lynx", "lynx"), ("lynx", "lynx"),
+    ("pc engine", "pce"), ("turbografx", "pce"), ("odyssey", "odyssey2"), ("virtual boy", "vb"),
+    ("gb_bios", "gb"), ("gbc_bios", "gbc"), ("gba_bios", "gba"), ("sgb", "gb"), ("dmg", "gb"),
+    ("cgb", "gbc"), ("agb", "gba"),
+)
+
+
 def guess_system(name: str, data: bytes = b""):
     n = (name or "").lower()
+    for key, sid in _FOLDER_SYSTEMS:
+        if key in n:
+            return sid
     for key, sid in (("ngp", "ngp"), ("ngc", "ngpc"), ("neopop", "ngpc"), ("coleco", "coleco"),
                      ("exec", "intv"), ("grom", "intv"), ("cgb", "gbc"), ("dmg", "gb"),
                      ("agb", "gba"), ("gba", "gba"), ("sgb", "gb"), ("disksys", "fds"),
@@ -44,3 +93,137 @@ def guess_system(name: str, data: bytes = b""):
         if key in n:
             return sid
     return "bios"
+
+
+# ------------------------------------------------- reference BIOS library ---
+# Any folder of BIOS files you own (RetroArch's "system" folder, a BIOS
+# collection) becomes a set of fingerprints: size, MD5 and a distinctive
+# 16-byte window. Every scanned file is searched for those windows, so a BIOS
+# embedded inside an emulator, executable or save state is found and checked
+# by MD5. Fingerprints are built and cached locally; no BIOS data is copied.
+import json
+import os
+from array import array
+
+MIN_BIOS, MAX_BIOS = 256, 4 << 20
+
+
+def default_system_dirs():
+    home = os.path.expanduser("~")
+    cands = [
+        os.path.join(home, "Library/Application Support/RetroArch/system"),
+        os.path.join(home, "Documents/RetroArch/system"),
+        os.path.join(home, ".config/retroarch/system"),
+        os.path.join(home, ".var/app/org.libretro.RetroArch/config/retroarch/system"),
+        os.path.join(home, "AppData/Roaming/RetroArch/system"),
+    ]
+    return [d for d in cands if os.path.isdir(d)]
+
+
+def _pick_window(head: bytes):
+    """A distinctive 16-byte window (offset multiple of 16) and its anchor."""
+    for k in range(0, len(head) - 16, 16):
+        w = head[k:k + 16]
+        if len(set(w)) >= 10 and len(set(w[:4])) == 4:
+            return k, w
+    return None
+
+
+def _looks_like_text(head: bytes) -> bool:
+    if not head:
+        return True
+    printable = sum(1 for b in head[:1024] if 32 <= b < 127 or b in (9, 10, 13))
+    return printable > 0.9 * min(len(head), 1024)
+
+
+class BiosLibrary:
+    def __init__(self):
+        self.by_anchor = {}          # uint32 (LE) -> [entry]
+        self.count = 0
+
+    @classmethod
+    def build(cls, dirs, cache_path=None, log=print):
+        lib = cls()
+        cache = {}
+        if cache_path and os.path.exists(cache_path):
+            try:
+                with open(cache_path) as f:
+                    cache = json.load(f)
+            except (OSError, ValueError):
+                cache = {}
+        new_cache, seen = {}, set()
+        for root in dirs:
+            root = os.path.expanduser(root)
+            for dp, dn, fn in os.walk(root):
+                dn[:] = [d for d in dn if not d.startswith(".")]
+                for name in fn:
+                    p = os.path.join(dp, name)
+                    try:
+                        st = os.stat(p)
+                    except OSError:
+                        continue
+                    if not (MIN_BIOS <= st.st_size <= MAX_BIOS):
+                        continue
+                    key = "%s|%d|%d" % (p, st.st_size, int(st.st_mtime))
+                    ent = cache.get(key)
+                    if ent is None:
+                        try:
+                            with open(p, "rb") as f:
+                                data = f.read()
+                        except OSError:
+                            continue
+                        head = data[:8192]
+                        pick = None if (head[:2] == b"PK" or _looks_like_text(head)) else _pick_window(head)
+                        ent = None if pick is None else {
+                            "md5": hashlib.md5(data).hexdigest(), "size": st.st_size,
+                            "k": pick[0], "sig": pick[1].hex(), "name": name,
+                            "system": guess_system(os.path.relpath(p, root) + "/" + name)}
+                        ent = ent or {"skip": True}
+                    new_cache[key] = ent
+                    if ent.get("skip") or ent["md5"] in seen:
+                        continue
+                    seen.add(ent["md5"])
+                    e = dict(ent, sig=bytes.fromhex(ent["sig"]))
+                    lib.by_anchor.setdefault(int.from_bytes(e["sig"][:4], "little"), []).append(e)
+                    lib.count += 1
+        if cache_path:
+            try:
+                with open(cache_path, "w") as f:
+                    json.dump(new_cache, f)
+            except OSError:
+                pass
+        return lib
+
+    def search(self, data: bytes):
+        """Yield (offset, entry) for every reference BIOS found inside data."""
+        if not self.by_anchor or len(data) < MIN_BIOS:
+            return
+        anchors = set(self.by_anchor)
+        hits = set()
+        for phase in range(4):
+            n = (len(data) - phase) // 4 * 4
+            if n <= 0:
+                continue
+            a = array("I")
+            a.frombytes(data[phase:phase + n])
+            if a.itemsize != 4:
+                return
+            if a.typecode and array("I", [1]).tobytes() != b"\1\0\0\0":
+                a.byteswap()             # big-endian host: compare as little-endian
+            hits |= anchors.intersection(a)
+        done = set()
+        for anchor in hits:
+            word = anchor.to_bytes(4, "little")
+            pos = data.find(word)
+            while pos >= 0:
+                for e in self.by_anchor[anchor]:
+                    base = pos - e["k"]
+                    if base < 0 or base + e["size"] > len(data) or (base, e["md5"]) in done:
+                        continue
+                    if data[pos:pos + 16] != e["sig"]:
+                        continue
+                    chunk = data[base:base + e["size"]]
+                    if hashlib.md5(chunk).hexdigest() == e["md5"]:
+                        done.add((base, e["md5"]))
+                        yield base, e
+                pos = data.find(word, pos + 1)

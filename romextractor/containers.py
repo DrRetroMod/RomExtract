@@ -42,6 +42,7 @@ class Context:
         self.log = log
         self.options = options or {}
         self.hints = {}     # module hints, e.g. {"smc_dat": True}
+        self.splices = []   # splice tables from collection modules
         self.warnings = []
 
     def warn(self, msg):
@@ -305,6 +306,84 @@ def _decomp(name, probe, fn, desc=""):
 
 
 _decomp("yaz0", lambda b, c: _head(b, 4) == b"Yaz0", codecs.yaz0_decompress, "Nintendo Yaz0 (.szs)")
+
+
+_decomp("yay0", lambda b, c: _head(b, 4) == b"Yay0", codecs.yay0_decompress, "Nintendo Yay0 (N64)")
+
+
+def _n64_yay0_open(b, ctx):
+    """Yay0 / PERS-SZP streams packed inside an N64 ROM image."""
+    data = b.read(0, b.size)
+    out, i, seen = [], data.find(b"Yay0"), set()
+    while i >= 0:
+        size = int.from_bytes(data[i + 4:i + 8], "big")
+        if 64 <= size <= (16 << 20) and i not in seen:
+            seen.add(i)
+            try:
+                out.append(_mem(codecs.yay0_decompress(data[i:]), "%s @%X [yay0]" % (b.basename, i), b))
+            except Exception:
+                pass
+        i = data.find(b"Yay0", i + 4)
+    return out
+
+
+register(Unpacker("n64-yay0", lambda b, c: b.size <= (64 << 20) and _head(b, 4) == b"\x80\x37\x12\x40"
+                  and b"Yay0" in b.read(0x1000, b.size - 0x1000),
+                  _n64_yay0_open, exclusive=False, description="Yay0 streams inside N64 ROMs"))
+
+
+def _splice_tables(b, c):
+    name = b.basename.lower()
+    return [sp for sp in getattr(c, "splices", [])
+            if sp.get("file", "").lower() == name and (not sp.get("size") or sp["size"] == b.size)]
+
+
+def _splice_open(b, c):
+    out = []
+    for sp in _splice_tables(b, c):
+        for g in sp.get("games", []):
+            data = bytearray(bytes.fromhex(g.get("header", "")))
+            for start, length in g.get("sections", []):
+                start, length = int(str(start), 16), int(str(length), 16)
+                if start + length > b.size:
+                    break
+                data += b.read(start, length)
+            else:
+                ch = _mem(bytes(data), "%s [%s]" % (b.basename, g["name"]), b)
+                ch.assumed_system = g.get("system")
+                out.append(ch)
+    return out
+
+
+register(Unpacker("splice", lambda b, c: bool(_splice_tables(b, c)), _splice_open, exclusive=False,
+                  description="ROMs at known places inside a file (from collection modules)"))
+
+_KVQ_KEYS = (b"Encoded for KGen Ultra / Sega Smash Pack / Snake KML 1999! ",
+             b"Encoded for KGen Ultra / Sega Smash Pack II / Snake KML 1999! ")
+
+
+def kvq_decode(data: bytes, key: bytes) -> bytes:
+    """Sega Smash Pack (PC) .kvq: byte XOR with a key string plus a rising offset."""
+    out = bytearray(len(data) - 8)
+    k, n = key, len(key)
+    for i in range(len(out)):
+        out[i] = ((data[8 + i] ^ k[i % n] ^ 0x80) - (6 + 3 * i)) & 0xFF
+    return bytes(out)
+
+
+def _kvq_open(b, c):
+    data = b.read(0, b.size)
+    for key in _KVQ_KEYS:
+        head = kvq_decode(data[:0x110], key)
+        if head[0x100:0x104] == b"SEGA" or head[0x100:0x105] == b" SEGA":
+            ch = _mem(kvq_decode(data, key), b.basename[:-4] + ".md", b)
+            ch.assumed_system = "md"
+            return [ch]
+    return []
+
+
+register(Unpacker("kvq", lambda b, c: b.ext == "kvq" and 0x200 < b.size <= (8 << 20), _kvq_open,
+                  description="Sega Smash Pack (PC) .kvq"))
 
 
 def _nlz_probe(b, c):

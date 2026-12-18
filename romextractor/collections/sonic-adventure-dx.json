@@ -9,9 +9,7 @@
   "match": [
     "gxse8p",
     "gxsp8p",
-    "gxse8p",
-    "sonic adventure dx",
-    "sadx"
+    "gxsj8p"
   ],
   "expected": [
     "Dr. Robotnik’s Mean Bean Machine (USA, Europe)",
@@ -115,5 +113,40 @@
       "system": "gg"
     }
   ],
-  "id": "sonic-adventure-dx"
+  "id": "sonic-adventure-dx",
+  "versions": [
+    {
+      "label": "Europe (Rev 1)",
+      "ids": [
+        "GXSP8P"
+      ],
+      "tested": true,
+      "rev": 1
+    },
+    {
+      "label": "Europe",
+      "ids": [
+        "GXSP8P"
+      ],
+      "tested": false,
+      "rev": 0,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "GXSE8P"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "GXSJ8P"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }

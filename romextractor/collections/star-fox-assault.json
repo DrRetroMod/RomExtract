@@ -29,5 +29,31 @@
       "name": "Star Luster (Japan) (Star Fox Assault).nes",
       "system": "nes"
     }
+  ],
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "GF7P01"
+      ],
+      "tested": true,
+      "notes": "The Famicom games are hidden in the PAL release (unlocked with cheats) but fully present."
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "GF7E01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "GF7J01"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
   ]
 }

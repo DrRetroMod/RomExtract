@@ -7,8 +7,9 @@
   "needs": [],
   "status": "supported",
   "match": [
-    "g5se8p",
-    "g5sp8p",
+    "gsoe8p",
+    "gsop8p",
+    "gsoj8p",
     "sonic mega collection"
   ],
   "hints": {
@@ -109,5 +110,31 @@
       "system": "md"
     }
   ],
-  "id": "sonic-mega-collection"
+  "id": "sonic-mega-collection",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "GSOP8P"
+      ],
+      "tested": true,
+      "notes": "The PAL disc holds both European and American ROM sets; both are kept."
+    },
+    {
+      "label": "USA",
+      "ids": [
+        "GSOE8P"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "Japan",
+      "ids": [
+        "GSOJ8P"
+      ],
+      "tested": false,
+      "notes": "Not checked against a real disc yet; the list shown is the European one."
+    }
+  ]
 }

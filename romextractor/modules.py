@@ -17,7 +17,7 @@ import json
 import os
 import re
 import unicodedata
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 BUILTIN_DIR = os.path.join(os.path.dirname(__file__), "collections")
 
@@ -42,7 +42,20 @@ class Collection:
         self.status = d.get("status", "supported")
         self.match = [m.lower() for m in d.get("match", [])]
         self.expected = d.get("expected", [])
-        self.known = d.get("known", [])
+        self.bios = d.get("bios", [])
+        # Regional / revision versions: [{label, ids: ["GAFP*"], rev?, expected, bios, tested, notes}]
+        self.versions = d.get("versions", [])
+        self.known = list(d.get("known", []))
+        # Splices: ROMs at fixed places inside a file, e.g. an executable.
+        # [{"file": "Proteus.exe", "size": 6083696 (optional),
+        #   "games": [{"name", "system", "crc", "header": hex (optional),
+        #              "sections": [["0x512230", "0x20000"], ...]}]}]
+        self.splices = d.get("splices", [])
+        for sp in self.splices:
+            for g in sp.get("games", []):
+                if g.get("crc"):
+                    self.known.append({"name": g["name"], "crc": g["crc"], "system": g.get("system"),
+                                       "size": g.get("size")})
         self.hints = d.get("hints", {})
         self.notes = d.get("notes", "")
         self.group = d.get("group", "Other")
@@ -51,7 +64,8 @@ class Collection:
     def to_dict(self):
         return {"id": self.id, "title": self.title, "platform": self.platform, "group": self.group,
                 "source": self.source, "how": self.how, "needs": self.needs, "status": self.status,
-                "expected": self.expected, "notes": self.notes, "builtin": self.builtin,
+                "expected": self.expected, "bios": self.bios, "versions": self.versions,
+                "notes": self.notes, "builtin": self.builtin,
                 "file": os.path.basename(self.path)}
 
 
@@ -121,20 +135,49 @@ def _title(s: str) -> str:
     return norm(s.split(" (")[0])
 
 
-def coverage(coll: Collection, found_rows: List[dict]) -> dict:
+def version_for(coll: Collection, rels: List[dict]):
+    """The collection version matching one of the scanned releases, if any."""
+    import fnmatch
+    for r in rels or []:
+        for v in coll.versions:
+            ids = v.get("ids", [])
+            if r.get("id") and any(fnmatch.fnmatchcase(r["id"], pat) for pat in ids):
+                if v.get("rev") is None or v.get("rev") == r.get("rev"):
+                    return v, r
+    return None, None
+
+
+def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]] = None) -> dict:
+    version, rel = version_for(coll, rels)
+    expected = version.get("expected", coll.expected) if version else coll.expected
+    bios = version.get("bios", coll.bios) if version else coll.bios
     names = [(norm(r["name"]), r) for r in found_rows]
     items = []
-    for exp in coll.expected:
-        e = norm(exp)
-        hit = next((r for n, r in names if n == e), None)
-        exact = hit is not None
-        if hit is None:
-            t = _title(exp)
-            hit = next((r for n, r in names if t and _title(n) == t), None)
-        items.append({"name": exp, "found": hit is not None, "exact": exact,
-                      "match": hit["name"] if hit else None,
-                      "status": hit["status"] if hit else None})
+    for kind, lst in (("rom", expected), ("bios", bios)):
+        for exp in lst:
+            e = norm(exp)
+            pool = [(n, r) for n, r in names if (r["status"] == "bios") == (kind == "bios")] or names
+            hit = next((r for n, r in pool if n == e), None)
+            exact = hit is not None
+            if hit is None:
+                t = _title(exp)
+                hit = next((r for n, r in pool if t and _title(n) == t), None)
+            items.append({"name": exp, "kind": kind, "found": hit is not None, "exact": exact,
+                          "match": hit["name"] if hit else None,
+                          "status": hit["status"] if hit else None})
     sources = " ".join(" ".join(r.get("sources", [])) for r in found_rows).lower()
-    touched = any(i["exact"] for i in items) or any(m in sources for m in coll.match)
-    return {"id": coll.id, "items": items, "found": sum(1 for i in items if i["found"]),
-            "total": len(items), "active": touched}
+    touched = version is not None or any(i["exact"] for i in items) or any(m in sources for m in coll.match)
+    if not rel and touched:          # a release of this collection we have no version entry for
+        rel = next((r for r in rels or [] if any(m in (r.get("input") or "").lower() for m in coll.match)), None)
+    out = {"id": coll.id, "items": items, "found": sum(1 for i in items if i["found"]),
+           "total": len(items), "active": touched}
+    if rel:
+        from .releases import label
+        out["release"] = label(rel)
+        out["version"] = version.get("label") if version else None
+        out["tested"] = bool(version and version.get("tested"))
+        if coll.versions and not version:
+            out["note"] = "This release (%s) isn't described in the collection yet; the list shown is the default." % label(rel)
+        elif version and not version.get("tested"):
+            out["note"] = "This version's list hasn't been checked against a real disc yet."
+    return out
