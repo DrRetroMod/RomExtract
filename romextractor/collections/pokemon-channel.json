@@ -3,7 +3,7 @@
   "group": "Nintendo",
   "platform": "GameCube disc",
   "source": "Disc image (.iso / .gcm)",
-  "how": "The Pokémon mini games playable on the in-game Pokémon mini are found inside the disc and verified. Which ones you get depends on the disc's region; the list shows every region's.",
+  "how": "The Pokémon mini games playable on the in-game Pokémon mini are found inside the disc and verified. Which ones you get depends on the disc's region; until you scan one, the list shows every region's.",
   "needs": [],
   "status": "supported",
   "match": [
@@ -42,8 +42,14 @@
       "ids": [
         "GPAP01"
       ],
+      "expected": [
+        "Pokemon Pinball Mini (USA, Europe, Australia) (Demo) (Pokemon Channel)",
+        "Lunch Time (Europe) (Demo) (Pokemon Channel)",
+        "Pokemon Party Mini - Baseline Judge (Europe) (GameCube)"
+      ],
       "tested": true,
-      "found": "12 + Pokémon mini BIOS"
+      "found": "12 + Pokémon mini BIOS",
+      "notes": "The other 9 ROMs on the disc aren't in No-Intro. They are saved as unverified."
     },
     {
       "label": "USA",

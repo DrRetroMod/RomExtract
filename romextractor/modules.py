@@ -65,6 +65,8 @@ class Collection:
         self.repairs = d.get("repairs", [])
         self.hints = d.get("hints", {})
         self.notes = d.get("notes", "")
+        # Games that come out but can't match the original dump: {expected name: why}
+        self.inexact = d.get("inexact", {})
         self.group = d.get("group", "Other")
         self.builtin = path.startswith(BUILTIN_DIR)
 
@@ -72,7 +74,7 @@ class Collection:
         return {"id": self.id, "title": self.title, "platform": self.platform, "group": self.group,
                 "source": self.source, "how": self.how, "needs": self.needs, "status": self.status,
                 "expected": self.expected, "bios": self.bios, "versions": self.versions,
-                "notes": self.notes, "builtin": self.builtin,
+                "notes": self.notes, "inexact": self.inexact, "builtin": self.builtin,
                 "file": os.path.basename(self.path)}
 
 
@@ -206,7 +208,9 @@ def parents(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]
 
 def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None) -> List[dict]:
     """Every collection's checklist. Only ROMs that came out of the collection
-    itself are ticked; the same game from another one is marked "elsewhere"."""
+    itself are ticked; the same game from another one is marked "elsewhere".
+    "extra" is everything else that came out of it: ROMs the list doesn't name,
+    such as builds No-Intro hasn't catalogued."""
     par, out = parents(colls, rows, rels), []
     for c in colls:
         if not (c.expected or c.versions):      # the BIOS list: from any game
@@ -215,8 +219,13 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
         mine = par[c.id]
         own = [r for r in rows if any(outer(s) in mine for s in r.get("sources") or [])]
         rel = [r for r in rels or [] if r.get("input") in mine]
-        cv = coverage(c, own, rel)
+        used = set()
+        cv = coverage(c, own, rel, used)
         cv.update(active=bool(mine), scanned=sorted(mine))
+        cv["extra"] = sorted(({"name": r["name"], "status": r["status"], "system": r.get("system"),
+                               "file": os.path.basename(r.get("path") or r.get("file") or "")}
+                              for r in own if id(r) not in used),
+                             key=lambda x: (x["status"] == "unverified", x["name"].lower(), x["file"]))
         rest = {i["name"]: i for i in coverage(c, [r for r in rows if not any(r is o for o in own)])["items"] if i["found"]}
         for i in cv["items"]:
             if not i["found"] and i["name"] in rest:
@@ -225,7 +234,9 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
     return out
 
 
-def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]] = None) -> dict:
+def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]] = None,
+             used: Optional[set] = None) -> dict:
+    """`used` collects the id() of each row that ticked something."""
     version, rel = version_for(coll, rels)
     if version is not None and any(any(ch in p for ch in "*?[") for p in version.get("ids", [])):
         # A pattern such as SLES-* fits many discs: trust it only when the
@@ -236,6 +247,9 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
     bios = version.get("bios", coll.bios) if version else coll.bios
     names = [(norm(r["name"]), r) for r in found_rows]
     names += [(norm(n), r) for r in found_rows for n in r.get("aka") or []]
+    # "CV40-121514.exe [Ms. Space Fury]": a piece named by the module that cut it out
+    names += [(norm(m.group(1)), r) for r in found_rows if r["status"] == "unverified"
+              for m in [re.search(r" \[([^\[\]]+)\]$", r["name"])] if m]
     items = []
     for kind, lst in (("rom", expected), ("bios", bios)):
         for exp in lst:
@@ -249,6 +263,8 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
             if hit is None and t:
                 # A series subtitle in the full name: "Baseball Stars Color - Pocket Sports Series"
                 hit = next((r for n, r in pool if norm(r["name"].split(" (")[0].split(" - ")[0]) == t), None)
+            if hit is not None and used is not None:
+                used.add(id(hit))
             items.append({"name": exp, "kind": kind, "found": hit is not None, "exact": exact,
                           "match": hit["name"] if hit else None,
                           "status": hit["status"] if hit else None,

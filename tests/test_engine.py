@@ -1289,6 +1289,25 @@ class Checklists(unittest.TestCase):
         mega, plus, _ = modules.checklists(colls, rows)
         self.assertEqual((mega["found"], mega["active"], plus["found"]), (1, True, 3))
 
+    def test_extracted_but_not_on_the_list(self):
+        src = "GC/Pokemon Channel (Europe).iso › pch/%d.bin"
+        c = self.coll("mini", ["Judge (Europe)", "Judge (USA)"], "pokemon channel")
+        rows = [self.row("Judge (Europe)", src % 1), self.row("Pinball (World)", src % 2)]
+        rows += [dict(self.row("Party Mini", src % i), status="unverified", path="/out/_Unverified/%d.min" % i) for i in (3, 4)]
+        rows.append(self.row("Sonic", "GC/Other.iso › x"))
+        cv, = modules.checklists([c], rows)
+        self.assertEqual([(x["name"], x["status"], x["file"]) for x in cv["extra"]], [
+            ("Pinball (World)", "verified", ""), ("Party Mini", "unverified", "3.min"), ("Party Mini", "unverified", "4.min")])
+
+    def test_piece_named_by_its_module(self):
+        c = self.coll("cv", ["Ms. Space Fury"], "colecovision")
+        cv, = modules.checklists([c], [dict(self.row("setup.exe [Ms. Space Fury]", "ColecoVision/setup.exe › x"), status="unverified")])
+        self.assertEqual((cv["found"], cv["extra"]), (1, []))
+
+    def test_inexact_names_are_on_the_list(self):
+        for c in modules.load_collections(log=lambda m: None):
+            self.assertLessEqual(set(c.inexact), set(c.expected), c.id)
+
     def test_parent_without_a_telling_name(self):
         colls = [self.coll("a", ["One", "Two", "Three", "Four"], "aaa"), self.coll("b", ["One", "Two", "Three"], "bbb")]
         rows = [self.row(n, "disc1.iso › %s" % n) for n in ("One", "Two", "Three", "Four")]
