@@ -720,6 +720,51 @@ def nds_files(b: Blob) -> List[Blob]:
     return out
 
 
+def _scc_games(b: Blob):
+    """Sonic Classic Collection (DS) Game.pak: games cut into 64 KB blocks that
+    can be shared, each LZ11-compressed or plain. Starts with the number of
+    games and where their 72-byte records are, as memory addresses; blocks are
+    given by their place in the cartridge. Returns [(title, [(offset, size)])]."""
+    head = b.read(0, min(b.size, 0x8000))
+    if len(head) < 0x100:
+        return []
+    n, recs = struct.unpack_from("<II", head)
+    if not 0 < n <= 64:
+        return []
+    for at in range(8, len(head) - 72 * n + 1, 8):
+        rec = [struct.unpack_from("<18I", head, at + 72 * i) for i in range(n)]
+        base = recs - at            # the memory address of the file's start
+        if min(r[17] for r in rec) - base != 8 or \
+                not all(r[16] and r[16] * 0x10000 == r[3] and r[17] - base + 8 * r[16] <= len(head) for r in rec):
+            continue
+        games = []
+        for r in rec:
+            name = head[r[0] - base:][:64].split(b"\0")[0].decode("ascii", "replace") if r[0] >= base else ""
+            games.append((name, [struct.unpack_from("<II", head, r[17] - base + 8 * i) for i in range(r[16])]))
+        # The file ends with the last block, which gives its place in the cartridge.
+        start = (max(o + s for _, t in games for o, s in t) + 15 & ~15) - b.size
+        games = [(name, [(o - start, s) for o, s in t]) for name, t in games]
+        if all(0 < s <= 0x10000 and 0 < o and o + s <= b.size
+               and (s == 0x10000 or b.read(o, 4) == b"\x11\0\0\x01") for _, t in games for o, s in t):
+            return games
+    return []
+
+
+def _scc_open(b, ctx):
+    out, blocks = [], {}
+    for i, (name, table) in enumerate(_scc_games(b)):
+        for o, s in table:
+            if (o, s) not in blocks:
+                d = b.read(o, s)
+                blocks[o, s] = d if s == 0x10000 else codecs.nlz_decompress(d, 0x10000)
+        data = codecs.byteswap16(b"".join(blocks[k] for k in table))
+        out.append(_mem(data, "%d %s.bin" % (i + 1, name or "game"), b))
+    return out
+
+
+register(Unpacker("sonic-classic-pak", lambda b, c: b.ext == "pak" and bool(_scc_games(b)), _scc_open,
+                  description="Sonic Classic Collection (DS) Game.pak"))
+
 register(Unpacker("nds", _nds_probe, lambda b, c: nds_files(b), exclusive=False,
                   description="Nintendo DS cartridge files (NitroFS)"))
 

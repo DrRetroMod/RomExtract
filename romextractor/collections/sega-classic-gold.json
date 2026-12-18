@@ -10,7 +10,9 @@
   "status": "supported",
   "match": [
     "sccge",
-    "classic collection",
+    "mega drive classic collection",
+    "genesis classic collection",
+    "sega classic collection",
     "volume"
   ],
   "expected": [

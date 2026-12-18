@@ -380,9 +380,9 @@ class Scanner:
             # a Game Boy boot ROM for its emulator), so still look inside.
             if blob.size >= 1 << 20:
                 self._fingerprint(blob)
-                # Compressed data inside a verified cartridge (N64 Yay0 streams).
+                # Files inside a verified cartridge (N64 Yay0 streams, DS file system).
                 for u in containers.REGISTRY:
-                    if u.name == "n64-yay0" and u.probe(blob, self.ctx):
+                    if u.name in ("n64-yay0", "nds") and u.probe(blob, self.ctx):
                         for c in u.open(blob, self.ctx):
                             if self.cancelled.is_set():
                                 return
@@ -808,14 +808,19 @@ class Scanner:
             crc = zlib.crc32(window[prev:s], crc)
             prev = s
             ents = self.db.by_crc.get(crc & 0xFFFFFFFF)
+            e = None
             if ents and any(x.size == s for x in ents):
                 e = self.db.lookup(window[:s], crc & 0xFFFFFFFF, systems)
                 # The largest known dump is what this is: Sonic & Knuckles +
                 # Sonic 2 starts with the whole of Sonic & Knuckles.
                 if e and (hit is None or is_reference(e)):
-                    if hit and is_reference(hit[0]):
+                    if hit and hit[0] and is_reference(hit[0]):
                         inside.append(hit)
                     hit = (e, window[:s])
+            if (e is None or not is_reference(e)) and crc & 0xFFFFFFFF in self.repairs:
+                if hit and hit[0] and is_reference(hit[0]):
+                    inside.append(hit)
+                hit = (e, window[:s])       # a known edit, though nothing may list the edited copy
         for e, d in inside:             # a known dump too, so it's kept as well
             self._emit(d, e.system or systems[0], "bios" if e.bios else "verified", e, blob, note=cand.note)
         if hit is None and cand.size_hint and cand.size_hint <= len(window):
@@ -883,7 +888,7 @@ class Scanner:
                 self.log("  BIOS files and boot ROMs are not being saved (the switch is off)")
                 self._bios_skipped = True
             return
-        if self._is_parent(data, system, blob, changes):
+        if self._is_parent(data, blob, changes):
             name = entry.name if entry else blob.basename
             if self._current not in self.parents:
                 self.parents[self._current] = name
@@ -952,15 +957,16 @@ class Scanner:
         self.progress({"file": self._current, "files": self.stats["files"],
                        "found": len(self.found), "last": f.to_dict()})
 
-    def _is_parent(self, data: bytes, system, blob: Blob, changes) -> bool:
+    def _is_parent(self, data: bytes, blob: Blob, changes) -> bool:
         """Is this the scanned game itself, rather than something found in it?"""
         if self._direct and blob.parent is None and len(data) == blob.size and not changes:
             return True
-        if system != "n64" or len(data) < 0x1000:
+        if len(data) < 0x1000:
             return False
-        # A cartridge that is a collection (Pokemon Stadium), however it was given.
-        r = releases.from_blob(BytesBlob(bytes(data[:0x1000]), "header.z64"))
-        return bool(r) and any(not p.endswith("-*") and fnmatch.fnmatchcase(r["id"], p)
+        # A cartridge that is a collection (Pokemon Stadium, Sonic Classic
+        # Collection), however it was given.
+        r = releases.from_blob(BytesBlob(bytes(data[:0x1000]), "header"))
+        return bool(r) and r["platform"] in ("n64", "nds") and any(not p.endswith("-*") and fnmatch.fnmatchcase(r["id"], p)
                                for m in self.modules for v in getattr(m, "versions", []) for p in v.get("ids", []))
 
     def results(self) -> List[Found]:
