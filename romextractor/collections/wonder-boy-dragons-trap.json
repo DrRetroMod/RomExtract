@@ -5,7 +5,7 @@
   "source": "Install folder",
   "how": "The original Master System ROM ships inside the install folder and is verified.",
   "needs": [],
-  "status": "supported",
+  "status": "untested",
   "match": [
     "dragon's trap",
     "wonder boy",

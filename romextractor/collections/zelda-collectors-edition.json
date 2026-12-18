@@ -25,7 +25,8 @@
       "ids": [
         "PZLP01"
       ],
-      "tested": true
+      "tested": true,
+      "found": "4/4"
     },
     {
       "label": "USA",

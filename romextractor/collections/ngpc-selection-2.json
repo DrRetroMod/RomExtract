@@ -6,6 +6,14 @@
   "how": "As Vol. 1: plain ROM files plus the BIOS in Data/game/SNK/NGPC.",
   "needs": [],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Steam",
+      "ids": [],
+      "tested": true,
+      "found": "15/15 + 2 BIOS"
+    }
+  ],
   "match": [
     "neogeo pocket color selection"
   ],

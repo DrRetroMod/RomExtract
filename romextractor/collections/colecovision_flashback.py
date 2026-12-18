@@ -18,6 +18,10 @@ MODULE = {
            "add the RED-Project DAT to name those exactly.",
     "needs": [],
     "status": "supported",
+    "versions": [
+        {"label": "Installer (CV40-121514.exe)", "ids": [], "tested": True, "found": "40/40 + BIOS"},
+        {"label": "Steam", "ids": [], "tested": False},
+    ],
     "match": ["colecovision flashback", "coleco"],
     "expected": [],  # filled below
 }

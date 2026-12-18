@@ -5,7 +5,7 @@
   "source": "Steam install folder ('uncompressed ROMs' and 'data/*.pak')",
   "how": "Both sets are handled: the plain .68K/.SGD/.SMD files and the encrypted PSCD .pak files (Steam key).",
   "needs": [],
-  "status": "supported",
+  "status": "untested",
   "match": [
     "sega classics",
     "uncompressed roms"

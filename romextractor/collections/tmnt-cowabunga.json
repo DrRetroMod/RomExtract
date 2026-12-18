@@ -5,7 +5,7 @@
   "source": "Steam install folder (assets.pie)",
   "how": "assets.pie is a ZIP encrypted with a stream cipher. The known key is applied while reading, so only the needed parts are decrypted. The NES, SNES, Game Boy and Mega Drive ROMs are verified.",
   "needs": [],
-  "status": "supported",
+  "status": "untested",
   "match": [
     "cowabunga",
     "assets.pie"

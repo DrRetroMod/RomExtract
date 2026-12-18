@@ -1,6 +1,6 @@
 # Coverage
 
-What RomExtract does for each game on the preservation master list. Statuses:
+What RomExtract does for each game on the preservation master list. Test results for each region and revision are in the [RomExtract Compatibility Tracker](https://github.com/DrRetroMod/RomExtract-Compatibility). Statuses:
 
 | Status | Meaning |
 |---|---|
@@ -17,7 +17,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Animal Crossing | **Tested** (Europe) | NES games and the FDS BIOS. USA and Australia are in the module, untested. |
+| Animal Crossing | **Tested** (Europe, USA) | 34 NES games and the FDS BIOS. Australia is in the module, untested. |
 | Doubutsu no Mori+ / e+ (Japan) | **Module** | Japanese versions are in the Animal Crossing module, untested. |
 | Zelda: Collector's Edition | **Tested** (Europe) | Zelda I & II, Ocarina of Time, Majora's Mask. USA and Japan untested. |
 | Zelda: Ocarina of Time / Master Quest | **Tested** (Europe) | USA and Japan (Toki no Ocarina GC) are in the module, untested. |
@@ -25,7 +25,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sonic Gems Collection | **Tested** (Europe) | |
 | Sonic Adventure DX: Director's Cut | **Tested** (Europe Rev 1) | All 12 Game Gear games. |
 | Pokémon Box: Ruby & Sapphire | **Tested** (Europe Rev 1) | 20 Ruby/Sapphire ROMs and the GBA BIOS. The BIOS has two instructions patched on disc; RomExtract restores the original bytes, so it matches the real BIOS. |
-| Pokémon Channel | **Tested** (Europe) | Pokémon mini games. |
+| Pokémon Channel | **Tested** (Europe), partial | 3 Pokémon mini ROMs and the BIOS verified. 0.0.10 misses the 9 ROMs No-Intro doesn't list. |
 | Fight Night Round 2 | Generic | Super Punch-Out!! is reported as stored whole. |
 | Metroid Prime | **Tested** (Europe) | NES Metroid. |
 | Star Fox: Assault | **Tested** (Europe) | Xevious, Battle City, Star Luster. |
@@ -40,7 +40,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Doubutsu no Mori | Generic | |
+| Doubutsu no Mori | Generic | Tested: 7 Famicom games verified, the rest kept as unverified. |
 | Excitebike 64 | Needs work | NES Excitebike isn't stored whole or in any known N64 compression (checked: Yay0, Yaz0, MIO0, gzip, deflate). |
 | Pokémon Stadium (JP), Stadium 2, Stadium Gold & Silver | **Tested** (Europe) | Game Boy and Game Boy Color boot ROMs. |
 | Donkey Kong 64 | Not ROMs | Jetpac and Donkey Kong are N64 reimplementations. |
@@ -50,8 +50,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Kirby's Dream Collection | Partial | Module; checked on an extracted folder. SNES sound is put back: Kirby Super Star verified, Kirby's Dream Land 3 can't be made exact. |
-| Super Smash Bros. Brawl / Dairantou Smash Bros. X | Partial | Masterpieces module, SNES sound put back. Needs the Wii common key; not checked on a whole disc yet. |
+| Kirby's Dream Collection | **Tested** (USA), partial | 5 of 6 from the whole disc (needs the Wii common key). Kirby Super Star is verified with its sound put back; Kirby's Dream Land 3 can't be made exact. |
+| Super Smash Bros. Brawl / Dairantou Smash Bros. X | **Tested** (Europe Rev 1) | All 13 Masterpieces, SNES sound put back. Needs the Wii common key. |
 | Super Mario All-Stars 25th Anniversary | Generic | |
 | Dragon Quest 25th Anniversary (JP) | Generic | |
 | Metal Slug Anthology, SNK Arcade Classics, Data East, Namco Museum Megamix/Remix, Milestone Shooting | Out of scope | Arcade / Neo Geo. |
@@ -61,7 +61,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Super Smash Bros. for Wii U | Module | Masterpieces read from the game's data packs, SNES sound put back. Checked on the European version. |
+| Super Smash Bros. for Wii U | **Tested** (Europe) | All 23 Masterpieces from the game's data packs, SNES sound put back. |
 | NES Remix, NES Remix 2, NES Remix Pack, amiibo Tap, amiibo Touch & Play, Super Mario 3D World | Generic | Needs the decrypted game files (RomExtract reads Wii U installs, not encrypted discs). |
 | Wii U Virtual Console | Out of scope | |
 
@@ -80,7 +80,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sonic Classic Collection | Needs work | RomExtract opens the cart's file system; the games are in `Game.pak` as 64 KB blocks with an undocumented compression. |
+| Sonic Classic Collection | **Tested** (Europe) | All 7 ROMs. SEGA's DS changes are undone and the DS copies kept. |
 | Contra 4 / Contra Dual Spirits | Generic | NES Contra and Super C; the cart's files are unpacked and searched. |
 | Atari Greatest Hits 1–2, Intellivision Lives! (DS) | Generic | 2600 and Intellivision ROMs have no header; turn on Deep scan. |
 | Namco Museum DS | Out of scope | Arcade. |
@@ -105,11 +105,11 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sega Genesis Collection | Module | Supported. |
+| Sega Genesis Collection | Module | Untested on a real disc. |
 | Sonic Mega Collection Plus | **Tested** (Europe) | |
 | Sonic Gems Collection (PS2) | Generic | |
 | Activision Anthology | Module | Reads Activision's RPF packs. Untested on a real disc. |
-| Intellivision Lives! | Best effort | |
+| Intellivision Lives! | **Tested** (Europe) | All 75 games and 2 BIOS files. |
 | Sega Ages 2500 (Hokuto no Ken, Gunstar Heroes Treasure Box, Fantasy Zone, Monster World, Phantasy Star, Tetris, others) | Generic | |
 | Kinnikuman Muscle Grand Prix 2 Tokumori | Generic | |
 | Atari Anthology, Capcom Classics, Midway Arcade Treasures, Taito Legends/Memories, Namco Museum 50th, Metal Slug, Oretachi Geasen Zoku, SNK collections | Out of scope | Arcade / Neo Geo. |
@@ -130,7 +130,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sega Mega Drive Ultimate Collection / Sonic's Ultimate Genesis Collection | Best effort | |
+| Sega Mega Drive Ultimate Collection / Sonic's Ultimate Genesis Collection | **Tested** (Europe, Xbox 360) | All 42 ROMs. |
 | Sonic Generations, Splatterhouse (2010), Ecco and Comix Zone (XBLA), Sega Vintage Collection | Generic | Needs the extracted game files. |
 | Jetpac Refuelled | Generic | ZX Spectrum isn't a system RomExtract names yet; found files stay unverified. |
 | Arcade collections, PS1/PS2/PC Engine Classics catalogues | Out of scope | |
@@ -168,10 +168,10 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Disney Classic Games Collection (with Jungle Book) | Supported | |
-| TMNT: The Cowabunga Collection | Supported | |
-| SNK 40th Anniversary | Supported | |
-| SNK vs. Capcom: Match of the Millennium, NGPC Selection 1–2 | Supported | |
+| Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch), partial | 10 of 11. |
+| TMNT: The Cowabunga Collection | Module | |
+| SNK 40th Anniversary | **Tested** (PC) | All 18 NES ports. |
+| SNK vs. Capcom: Match of the Millennium, NGPC Selection 1–2 | **Tested** (Steam) | All 28 ROMs and the BIOS files. |
 | Mega Man Legacy Collection 1, Mega Man X Legacy Collection 1 | Module | |
 | Mega Man Battle Network Legacy Collection 1–2 | Module | |
 | Castlevania Anniversary / Advance, Contra Anniversary | Module | M2 archives are unpacked with each collection's key. |
@@ -193,9 +193,9 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Activision's Atari 2600 Action Pack 1 | Module | Packs 2 and 3: Generic. |
 | Activision Anthology Remix Edition | Module | |
-| Atari: 80 Classic Games in One | Supported | |
+| Atari: 80 Classic Games in One | **Tested** (Europe), partial | 70 of 71. |
 | Sega Smash Pack 1 and 2 (PC) | Module | |
-| Sonic Adventure DX (PC) | Supported | Same Game Gear set as the GameCube. |
+| Sonic Adventure DX (PC) | **Tested** | Same Game Gear set as the GameCube. |
 | Konami Collector's Series: Castlevania & Contra | Generic | |
 | Intellivision Lives! / Intellivision Rocks (PC) | Generic | The Executive and Graphics ROMs are recognised by your BIOS folder. |
 | Ys Complete Works (JP), MediaKite, Sega Game Honpo, MSX Magazine editions | Generic | |
@@ -206,8 +206,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sega Mega Drive & Genesis Classics | Supported | |
-| Wonder Boy: The Dragon's Trap | Supported | |
+| Sega Mega Drive & Genesis Classics | Module | |
+| Wonder Boy: The Dragon's Trap | Module | |
 | Bubsy Two-Fur | Module | |
 | Atari Vault | Module | 2600 and 5200 games and the 5200 BIOS. |
 | Capcom Town, Gimmick! Special Edition, Intellivision Collection, Ren & Stimpy, Videopac Collection 1 (with G7400 BIOS) | Module | |
@@ -228,7 +228,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Intellivision Executive and Graphics ROMs | Intellivision Lives! (PC) | Recognised by your BIOS folder. |
 | Atari 5200 BIOS | Atari Vault | Module. |
 | Videopac+ G7400 BIOS | Videopac Collection 1 | Module. |
-| Pokémon mini data | Pokémon Channel | Nothing BIOS-like found when tested. |
+| Pokémon mini BIOS | Pokémon Channel | **Tested** |
 | PS1/PS2 BIOS (firmware), Neo Geo BIOS, Mega-CD BIOS (minis) | | Out of scope. |
 
 ## 22. Mini consoles

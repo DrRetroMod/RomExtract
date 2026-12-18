@@ -10,6 +10,8 @@
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
+**[See the compatibility tracker](https://github.com/DrRetroMod/RomExtract-Compatibility)** for every game, which regions have been tested and how many ROMs came out.
+
 It isn't limited to the collections listed below. It also works on games nobody has written a module for. A ROM sitting in a save state, a memory dump or a `.dol` executable is found by its header and named by its hash.
 
 ## Start it
@@ -77,36 +79,38 @@ python3 -m romextractor collections
 
 Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing. The checklist follows the output folder: a ROM stays ticked after later scans and restarts for as long as its file is there. Only ROMs that came out of that collection are ticked; when you have the same game from another one, the list says which.
 
+The table is a summary. The [RomExtract Compatibility Tracker](https://github.com/DrRetroMod/RomExtract-Compatibility) has the result for each region and revision, plus the games without a module, and it's where to [send a test report](https://github.com/DrRetroMod/RomExtract-Compatibility/issues/new?template=test-report.yml) or [ask for a game](https://github.com/DrRetroMod/RomExtract-Compatibility/issues/new?template=game-request.yml).
+
 | Collection | Platform | Status |
 |---|---|---|
 | Animal Crossing (NES/FDS + GBA e+ multiboot, FDS BIOS) | GameCube | Supported (tested on the European RVZ: 34 verified + the FDS BIOS) |
 | Pokémon Box: Ruby & Sapphire (GBA games + GBA BIOS) | GameCube | Supported (tested on the European Rev 1 disc: all 20 Ruby/Sapphire ROMs and the GBA BIOS) |
 | Animal Forest / Doubutsu no Mori (Famicom games) | N64 | Supported (7 verified, the rest kept as unverified) |
-| Atari: 80 Classic Games in One! | PC | Supported |
-| ColecoVision Flashback (`AUTO` file) | Steam | Supported |
-| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys) |
-| Intellivision Lives! | PS2 | Best effort |
+| Atari: 80 Classic Games in One! | PC | Supported (tested: 70 of 71) |
+| ColecoVision Flashback (`AUTO` file) | Steam | Supported (tested from the installer: all 40 and the BIOS) |
+| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys; tested on Switch: 10 of 11) |
+| Intellivision Lives! | PS2 | Supported (tested on the European disc: all 75 verified, plus 2 BIOS files) |
 | Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
-| NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (plus NGP/NGPC BIOS) |
-| Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested: all 46 verified) |
-| Mega Drive & Genesis Classics | Steam | Supported |
-| Sega Genesis Collection | PS2/PSP | Supported |
-| Mega Drive Ultimate Collection | Xbox 360 | Best effort |
-| SNK 40th Anniversary Collection (NES ports) | PC | Supported |
+| NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (tested: all 28 verified, plus the NGP/NGPC BIOS) |
+| Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested on the Australian disc: all 46 verified) |
+| Mega Drive & Genesis Classics | Steam | Not tested yet |
+| Sega Genesis Collection | PS2/PSP | Not tested yet |
+| Mega Drive Ultimate Collection | Xbox 360 | Supported (tested on the European disc: all 42 verified) |
+| SNK 40th Anniversary Collection (NES ports) | PC | Supported (tested: all 18 verified) |
 | Sonic Adventure DX (Game Gear games) | GC / PC | Supported (tested: all 14 verified) |
-| Sonic Mega Collection | GameCube | Supported (tested: 19 verified incl. rebuilt S&K lock-on combinations; Spinball is a modified build) |
+| Sonic Mega Collection | GameCube | Supported (tested on the European disc: 18 verified incl. the S&K lock-on combinations; one Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
-| Sonic Classic Collection | Nintendo DS | Supported (tested on the European cartridge; SEGA's DS changes are undone and the DS copies kept) |
+| Sonic Classic Collection | Nintendo DS | Supported (tested on the European cartridge: all 7 verified; SEGA's DS changes are undone and the DS copies kept) |
 | Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
-| Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
-| Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc) |
-| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version; all SNES games verified with their sound put back) |
-| Kirby's Dream Collection | Wii | Partial (tested on an extracted folder: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
-| Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro, plus the Pokémon mini BIOS) |
+| Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested on the European disc: all 3 verified) |
+| Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc: all 13 verified) |
+| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version: all 23 verified, SNES sound put back) |
+| Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
+| Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Partial (tested on the European disc: 3 verified and the Pokémon mini BIOS; 0.0.10 misses the 9 ROMs No-Intro doesn't list) |
 | Pokémon Stadium 1 & 2 (Game Boy boot ROM) | N64 | Supported (tested on both European carts) |
-| TMNT: The Cowabunga Collection | Steam | Supported |
-| Wonder Boy: The Dragon's Trap | PC | Supported |
+| TMNT: The Cowabunga Collection | Steam | Not tested yet |
+| Wonder Boy: The Dragon's Trap | PC | Not tested yet |
 | DOOM 64 | Epic | No ROM inside (native remaster) |
 | Mega Man Legacy Collection, Mega Man X Legacy Collection | Steam | Not tested yet (ROMs cut out of the executable) |
 | The Disney Afternoon Collection | Steam | Not tested yet (ROMs cut out of the executable) |
@@ -125,7 +129,7 @@ The Sega Mega Drive Mini is deliberately left out because it's hardware.
 
 **Regions and revisions.** RomExtract reads the release from the disc or cartridge header: the game ID, region and revision (for example `Europe GAFP01` or `Europe NPOP (Rev 1)`). A collection can list its versions separately, each with its own expected ROMs and BIOS, because different regions often hold different games. A version marked as not checked yet shows the default list with a note.
 
-**Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (Animal Crossing's GBA island programs, Star Luster), so it's saved rather than thrown away.
+**Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (such as Animal Crossing's GBA island programs), so it's saved rather than thrown away.
 
 **Sonic & Knuckles lock-on.** Some collections store the joined games (Sonic Mega Collection Plus does), and those are used exactly as they are. Where a disc only has S&K and the other games separately, RomExtract rebuilds the combinations from those parts and keeps the ones that match a known dump. The parts are always saved too.
 

@@ -8,6 +8,21 @@
     "7-Zip command-line tool for SCCGE.exe (brew install sevenzip). Already-unpacked .pak files work without it."
   ],
   "status": "supported",
+  "versions": [
+    {
+      "label": "PC disc",
+      "ids": [],
+      "tested": true,
+      "found": "45/46",
+      "result": "partial"
+    },
+    {
+      "label": "Australia (raw .bin disc image)",
+      "ids": [],
+      "tested": true,
+      "found": "46/46"
+    }
+  ],
   "match": [
     "sccge",
     "mega drive classic collection",

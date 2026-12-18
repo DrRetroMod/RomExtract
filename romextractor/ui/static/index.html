@@ -454,7 +454,7 @@ const STATUS={"supported":"Supported","partial":"Partly supported","best-effort"
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
   const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
-  const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?' <span class="badge supported">tested</span>':''}</li>`).join("");
+  const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?` <span class="badge ${v.result=="partial"?"partial":"supported"}">tested${v.found?" · "+esc(v.found):""}</span>`:' <span class="muted">not tested yet</span>'}</li>`).join("");
   const pct=cv&&cv.total?Math.round(100*cv.found/cv.total):0;
   $("v-collection").innerHTML=`
    <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px;margin:0">${esc(c.title)}</h2>

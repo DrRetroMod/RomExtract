@@ -6,6 +6,14 @@
   "how": "The ROM and the NGPC BIOS are plain files in Data/game/SNK/NGPC.",
   "needs": [],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Steam",
+      "ids": [],
+      "tested": true,
+      "found": "1/1"
+    }
+  ],
   "match": [
     "match of the millennium"
   ],

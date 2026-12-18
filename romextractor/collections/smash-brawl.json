@@ -8,7 +8,18 @@
     "The Wii common key: put your keys file or a Wii/Wii U otp.bin in Settings → Key files. Not needed for a Dolphin-extracted folder.",
     "The SNES Masterpieces (Super Mario World, F-Zero, Super Metroid) keep their sound samples in a separate file. RomExtract puts them back and undoes Nintendo's small edits; both can be switched off."
   ],
-  "status": "partial",
+  "status": "supported",
+  "versions": [
+    {
+      "label": "Europe (Rev 1)",
+      "ids": [
+        "RSBP01"
+      ],
+      "tested": true,
+      "found": "13/13",
+      "rev": 1
+    }
+  ],
   "match": [
     "rsbp01",
     "rsbe01",

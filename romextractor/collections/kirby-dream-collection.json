@@ -9,6 +9,24 @@
     "Kirby's Dream Land 3 comes out unverified: the collection's copy of its sound dropped detail that can't be recovered."
   ],
   "status": "partial",
+  "versions": [
+    {
+      "label": "Extracted folder",
+      "ids": [],
+      "tested": true,
+      "found": "5/6",
+      "result": "partial"
+    },
+    {
+      "label": "USA (disc image)",
+      "ids": [
+        "S72E01"
+      ],
+      "tested": true,
+      "found": "5/6",
+      "result": "partial"
+    }
+  ],
   "match": [
     "suke01",
     "sukp01",

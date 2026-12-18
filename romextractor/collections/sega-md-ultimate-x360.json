@@ -5,7 +5,15 @@
   "source": "Xbox 360 disc image (.iso, XGD2/XGD3) or extracted folder",
   "how": "Add the disc image. The Xbox game partition (XDVDFS) is read and every file is searched for Mega Drive, Master System and arcade-port ROM headers, including zlib-compressed and word-swapped data.",
   "needs": [],
-  "status": "best-effort",
+  "status": "supported",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [],
+      "tested": true,
+      "found": "42/42"
+    }
+  ],
   "match": [
     "ultimate collection",
     "ultimate genesis"
@@ -54,6 +62,6 @@
     "Vectorman (USA, Europe)",
     "Vectorman 2 (USA)"
   ],
-  "notes": "Best-effort: the generic scanner finds ROMs stored plainly or zlib-compressed. If the disc uses another container, a scan reports what it found so a decoder can be added.",
+  "notes": "The generic scanner finds ROMs stored plainly or zlib-compressed. If the disc uses another container, a scan reports what it found so a decoder can be added.",
   "id": "sega-md-ultimate-x360"
 }

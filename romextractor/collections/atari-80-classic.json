@@ -8,6 +8,15 @@
     "Turn on Deep scan if some 2600 titles are missing: they have no header, so only hashing can find them inside other files."
   ],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [],
+      "tested": true,
+      "found": "70/71",
+      "result": "partial"
+    }
+  ],
   "match": [
     "atari",
     "80 classic"

@@ -118,6 +118,7 @@
         "GSOP8P"
       ],
       "tested": true,
+      "found": "13/13 + BIOS",
       "notes": "The PAL disc holds both European and American ROM sets; both are kept."
     },
     {

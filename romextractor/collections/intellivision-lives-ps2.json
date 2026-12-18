@@ -7,7 +7,17 @@
   "needs": [
     "Intellivision ROMs have no header, so they are only saved when the hash matches No-Intro or a DAT you add."
   ],
-  "status": "best-effort",
+  "status": "supported",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "SLES-52680"
+      ],
+      "tested": true,
+      "found": "75/75 + 2 BIOS"
+    }
+  ],
   "match": [
     "intellivision lives",
     "slus_",
