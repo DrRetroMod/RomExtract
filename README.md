@@ -75,6 +75,7 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Collection | Platform | Status |
 |---|---|---|
 | Animal Crossing (NES/FDS + GBA e+ multiboot, FDS BIOS) | GameCube | Supported (tested on the European RVZ: 34 verified + the FDS BIOS) |
+| Pokémon Box: Ruby & Sapphire (GBA games + GBA BIOS) | GameCube | Supported (tested on the European Rev 1 disc: all 20 Ruby/Sapphire ROMs and the GBA BIOS) |
 | Animal Forest / Doubutsu no Mori (Famicom games) | N64 | Supported (7 verified, the rest kept as unverified) |
 | Atari: 80 Classic Games in One! | PC | Supported |
 | ColecoVision Flashback (`AUTO` file) | Steam | Supported |
@@ -105,6 +106,14 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | The Disney Afternoon Collection | Steam | Not tested yet (ROMs cut out of the executable) |
 | Bubsy Two-Fur, Blizzard Arcade Collection | Steam / Battle.net | Not tested yet |
 | Sega Smash Pack 1 & 2 | PC CD-ROM | Not tested yet (`.kvq` files decoded) |
+| Castlevania Anniversary, Castlevania Advance, Contra Anniversary, Namco Museum Archives 1 & 2 | Steam / Switch | Not tested yet (M2's encrypted `alldata` archive unpacked) |
+| Mega Man Battle Network Legacy Collection 1 & 2 | Steam | Not tested yet |
+| Collection of SaGa: Final Fantasy Legend | Steam / Switch | Not tested yet (Unity asset bundles unpacked) |
+| Zombies Ate My Neighbors & Ghoul Patrol | Steam / GOG | Not tested yet |
+| Atari Vault (2600/5200 + 5200 BIOS), Activision Action Pack, Activision Anthology (PC/PS2 `.rpf`), Intellivision Collection, Videopac Collection 1 (+ G7400 BIOS) | PC / PS2 | Not tested yet |
+| Super Bomberman Collection, Capcom Town, Gimmick! Special Edition, Rayman 30th Anniversary, Boy and His Blob, Bubsy Purrfect, Jaws, Jurassic Park, MARVEL MaXimum, Ren & Stimpy, Rugrats, Nickelodeon Splat Pack | Steam / Switch | Not tested yet |
+
+[docs/coverage.md](docs/coverage.md) goes through every game on the preservation master list: what's supported, what the generic scanner should pick up, and why the rest isn't (converted ROMs, reimplementations, arcade sets, firmware).
 
 The Sega Mega Drive Mini is deliberately left out because it's hardware.
 
@@ -154,7 +163,7 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 
 ## Hash databases and keys
 
-- **Databases.** RetroArch's databases are used automatically. You can add DAT files from No-Intro, Redump or [RED-Project](https://github.com/RED-Project-Group/RED-Project) in Settings. Any DATs in the local `dats/` folder are always loaded; that folder isn't committed because the files belong to their authors.
+- **Databases.** RetroArch's databases are used automatically. You can add DAT files from No-Intro, Redump or [RED-Project](https://github.com/farmerbb/RED-Project) in Settings. Any DATs in the local `dats/` folder are always loaded; that folder isn't committed because the files belong to their authors.
 - **Keys.** These come from your own console and are only read on this Mac. They're never copied into output or logs.
   - Switch `prod.keys`/`title.keys`: picked up automatically from Ryujinx or yuzu.
   - Wii common key: from a keys file or a Wii/Wii U `otp.bin`.
@@ -192,11 +201,13 @@ The synthetic tests build each container format in memory: a GameCube disc holdi
 
 ## Credits
 
-- Offsets and checksums for the Mega Man Legacy, Mega Man X Legacy and Disney Afternoon executables, and the Sega Smash Pack `.kvq` cipher, come from [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox) (MIT) and the [RED-Project](https://github.com/farmerbb/RED-Project) wiki.
+- Offsets and checksums for the Mega Man Legacy, Mega Man X Legacy and Disney Afternoon executables, and the Sega Smash Pack `.kvq` cipher, come from [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox) (MIT) and the [RED-Project](https://github.com/farmerbb/RED-Project) wiki. So do the checklists and hashes for the Battle Network, SaGa and Zombies Ate My Neighbors collections and the RED-Project collection DATs, and the M2 archive keys.
+- The M2 `.psb.m` archive format was learned from [MArchiveBatchTool](https://github.com/masible/marchive-batch-tool); RomExtract's reader is written separately (that tool is GPL-3.0).
+- The Unity asset bundle layout follows UnityPy and game-extraction-toolbox's SaGa notes.
 
 Format research came from these projects. The code here is a fresh implementation.
 
-- [RED-Project](https://github.com/RED-Project-Group/RED-Project) and its wiki
+- [RED-Project](https://github.com/farmerbb/RED-Project) and its wiki
 - [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox)
 - Seth Larson's Animal Crossing and Sonic Mega Collection write-ups
 - PscdPack

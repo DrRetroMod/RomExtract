@@ -51,6 +51,91 @@ def scan(data_or_path, name="input.bin", db=None, **opts):
         return sc.write(os.path.join(d, "out"), dry_run=True)["results"]
 
 
+def m2_pack(data, name, seed="25G/xpvTbsb+6"):
+    """An M2 "*.m" file: mdf header, zlib, XOR key from the seed + file name."""
+    from romextractor import marchive
+    key = marchive._key(seed, name, 64)
+    z = zlib.compress(data)
+    return b"mdf\0" + struct.pack("<I", len(data)) + bytes(a ^ key[i % 64] for i, a in enumerate(z))
+
+
+def psb_archive(file_info):
+    """A minimal PSB v3 document {"id": "archive", "version": 1, "file_info": {...}}."""
+    names = ["file_info", "id", "version"] + sorted(file_info)
+    vals, tree, nodes = {0: 1}, {0: 0}, {(): 0}
+    tails = []
+    nxt = [1]
+
+    def node_for(prefix):
+        if prefix not in nodes:
+            parent = node_for(prefix[:-1])
+            idx = vals[parent] + prefix[-1]
+            nodes[prefix], tree[idx] = idx, parent
+            nxt[0] += 300
+            vals[idx] = nxt[0]
+        return nodes[prefix]
+    for n in names:
+        b = tuple(n.encode())
+        last = node_for(b)
+        term = vals[last]                      # terminating "\0" child
+        tree[term] = last
+        vals[term] = len(tails)
+        tails.append(term)
+    size = max(max(tree), max(vals)) + 1
+
+    def uarr(xs):
+        return bytes([16]) + struct.pack("<I", len(xs)) + bytes([16]) + b"".join(struct.pack("<I", x) for x in xs)
+    strings = ["archive"]
+
+    def val(v):
+        if isinstance(v, str):
+            return bytes([21, strings.index(v)])
+        if isinstance(v, int):
+            return bytes([8]) + struct.pack("<i", v)
+        if isinstance(v, list):
+            parts = [val(x) for x in v]
+            offs = [sum(len(q) for q in parts[:i]) for i in range(len(parts))]
+            return bytes([32]) + uarr(offs) + b"".join(parts)
+        keys = sorted(v)
+        parts = [val(v[k]) for k in keys]
+        offs = [sum(len(q) for q in parts[:i]) for i in range(len(parts))]
+        return bytes([33]) + uarr([names.index(k) for k in keys]) + uarr(offs) + b"".join(parts)
+    root = val({"id": "archive", "version": 1, "file_info": file_info})
+    keys = uarr([vals.get(i, 0) for i in range(size)]) + uarr([tree.get(i, 0) for i in range(size)]) + uarr(tails)
+    sblob = b"archive\0"
+    soffs = uarr([0])
+    hdr_len = 8 + 36
+    keys_off = hdr_len
+    str_offs_off = keys_off + len(keys)
+    str_blob = str_offs_off + len(soffs)
+    root_off = str_blob + len(sblob)
+    hdr = b"PSB\0" + struct.pack("<HH", 3, 0) + struct.pack("<9I", keys_off, keys_off, str_offs_off, str_blob,
+                                                               root_off, root_off, root_off, root_off, 0)
+    return hdr + keys + soffs + sblob + root
+
+
+def nds(files):
+    """A minimal DS cartridge with a flat NitroFS."""
+    from romextractor import containers
+    hdr = bytearray(0x200)
+    hdr[:12] = b"TESTCART\0\0\0\0"
+    fnt = bytearray(struct.pack("<IHH", 8, 0, 1))
+    for name, _ in files:
+        fnt += bytes([len(name)]) + name.encode()
+    fnt += b"\0"
+    fnt_off = 0x200
+    fat_off = fnt_off + len(fnt)
+    data_off = fat_off + 8 * len(files)
+    fat, blob, pos = b"", b"", data_off
+    for _, d in files:
+        fat += struct.pack("<II", pos, pos + len(d))
+        blob += d
+        pos += len(d)
+    struct.pack_into("<IIII", hdr, 0x40, fnt_off, len(fnt), fat_off, len(fat))
+    struct.pack_into("<H", hdr, 0x15E, containers._crc16(bytes(hdr[:0x15E])))
+    return bytes(hdr) + bytes(fnt) + fat + blob
+
+
 # ----------------------------------------------------------- builders ---
 def fake_nes(prg_banks=2, chr_banks=1, seed=1):
     r = random.Random(seed)
@@ -385,6 +470,61 @@ class Detection(unittest.TestCase):
             sc.scan_paths([p])
             rows = sc.write(os.path.join(d, "out"), dry_run=True)["results"]
         self.assertIn(("Test Game (USA)", "verified"), [(r["name"], r["status"]) for r in rows])
+
+    def test_m2_marchive_collection(self):
+        nes = fake_nes(seed=7)
+        rom_m = m2_pack(nes, "contra.nes.m")
+        bin_data = bytes(2048) + rom_m
+        index = {"system/roms/contra.nes.m": [2048, len(rom_m)]}
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "alldata.psb.m"), "wb") as f:
+                f.write(m2_pack(psb_archive(index), "alldata.psb.m"))
+            with open(os.path.join(d, "alldata.bin"), "wb") as f:
+                f.write(bin_data)
+            rows = scan(os.path.join(d, "alldata.psb.m"))
+        self.assertTrue(any(r["sha1"] == hashlib.sha1(nes).hexdigest() for r in rows), rows)
+
+    def test_nds_nitrofs(self):
+        nes = fake_nes(seed=8)
+        rows = scan(nds([("readme.txt", b"hi"), ("game.nes", nes)]), "cart.nds")
+        self.assertTrue(any(r["sha1"] == hashlib.sha1(nes).hexdigest() for r in rows), rows)
+
+    def test_patched_bios_restored_mid_file(self):
+        from romextractor import bios
+        orig = bytes(range(256)) * 64
+        patched = bytearray(orig)
+        patched[0x340] ^= 0xFF
+        pm = hashlib.md5(bytes(patched)).hexdigest()
+        bios.PATCHED[pm] = (len(orig), [(0x340, orig[0x340])], hashlib.md5(orig).hexdigest())
+        try:
+            self.assertEqual(bios.restore_patched(bytes(patched)), orig)
+        finally:
+            del bios.PATCHED[pm]
+
+    def test_rpf_and_named_blob(self):
+        nes = fake_nes(seed=9)
+        ent = struct.pack("<I", len(nes)) + bytes(16) + b"game.nes".ljust(64, b"\0")
+        body = ent + nes
+        rpf = struct.pack("<II", 64 + len(body), 1) + bytes(56) + body
+        rows = scan(rpf, "pack.rpf")
+        self.assertTrue(any(r["sha1"] == hashlib.sha1(nes).hexdigest() for r in rows), rows)
+        name = b"Bomberman.nes"
+        wrapped = struct.pack("<I", len(name)) + name.ljust(16, b"\0") + struct.pack("<I", len(nes)) + nes
+        from romextractor import containers
+        b = BytesBlob(wrapped, "bomb.bin")
+        self.assertTrue(containers._named_blob_probe(b, None))
+        self.assertEqual(containers._named_blob_open(b, None)[0].read(0, len(nes)), nes)
+
+    def test_unityfs_bundle(self):
+        nes = fake_nes(seed=10)
+        info = bytes(16) + struct.pack(">i", 1) + struct.pack(">IIH", len(nes), len(nes), 0)
+        info += struct.pack(">i", 1) + struct.pack(">qqI", 0, len(nes), 4) + b"CAB-test\0"
+        hdr = b"UnityFS\0" + struct.pack(">I", 6) + b"5.x.x\0" + b"2020.3.1f1\0"
+        total = len(hdr) + 20 + len(info) + len(nes)
+        bundle = hdr + struct.pack(">qIII", total, len(info), len(info), 0) + info + nes
+        rows = scan(bundle, "rom.bundle")
+        self.assertTrue(any(r["sha1"] == hashlib.sha1(nes).hexdigest() for r in rows), rows)
+        self.assertEqual(codecs.lz4_block_decompress(bytes([0x44]) + b"abcd" + bytes([4, 0]), 12), b"abcd" * 3)
 
     def test_kvq_roundtrip(self):
         from romextractor import containers
