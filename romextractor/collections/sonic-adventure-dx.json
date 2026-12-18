@@ -122,6 +122,7 @@
         "GXSP8P"
       ],
       "tested": true,
+      "found": "14/14",
       "rev": 1
     },
     {
@@ -148,6 +149,17 @@
       ],
       "tested": false,
       "notes": "Not checked against a real disc yet; the list shown is the European one."
+    },
+    {
+      "label": "PC",
+      "ids": [],
+      "tested": true,
+      "found": "14/14"
+    },
+    {
+      "label": "Europe PC (Sold Out Software, raw .bin disc images)",
+      "ids": [],
+      "tested": false
     }
   ]
 }

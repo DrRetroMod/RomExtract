@@ -44,7 +44,8 @@ class Collection:
         self.match = [m.lower() for m in d.get("match", [])]
         self.expected = d.get("expected", [])
         self.bios = d.get("bios", [])
-        # Regional / revision versions: [{label, ids: ["GAFP*"], rev?, expected, bios, tested, notes}]
+        # Regional / revision versions: [{label, ids: ["GAFP*"], rev?, expected, bios, tested, notes,
+        #   found: "5/6" (what the last test gave), result: "partial" if not everything came out}]
         self.versions = d.get("versions", [])
         self.known = list(d.get("known", []))
         # Splices: ROMs at fixed places inside a file, e.g. an executable.

@@ -8,6 +8,14 @@
     "Encrypted Wii U discs (.wud/.wux) are not decrypted; dump the title to a folder first."
   ],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [],
+      "tested": true,
+      "found": "23/23"
+    }
+  ],
   "match": [
     "smash bros. for wii u",
     "axfp",

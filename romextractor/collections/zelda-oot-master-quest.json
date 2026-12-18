@@ -23,7 +23,8 @@
       "ids": [
         "D43P01"
       ],
-      "tested": true
+      "tested": true,
+      "found": "2/2"
     },
     {
       "label": "USA",

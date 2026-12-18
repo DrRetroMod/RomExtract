@@ -8,6 +8,20 @@
     "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
   ],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Nintendo Switch",
+      "ids": [],
+      "tested": true,
+      "found": "10/11",
+      "result": "partial"
+    },
+    {
+      "label": "Steam / GOG",
+      "ids": [],
+      "tested": false
+    }
+  ],
   "match": [
     "disney classic",
     "aladdin",

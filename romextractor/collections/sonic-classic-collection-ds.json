@@ -30,7 +30,8 @@
       "ids": [
         "VSOV"
       ],
-      "tested": true
+      "tested": true,
+      "found": "7/7 + BIOS"
     },
     {
       "label": "USA",

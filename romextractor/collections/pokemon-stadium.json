@@ -24,6 +24,7 @@
         "NPOP"
       ],
       "tested": true,
+      "found": "Boot ROM",
       "rev": 1,
       "expected": []
     },
@@ -52,6 +53,7 @@
         "NP3P"
       ],
       "tested": true,
+      "found": "Boot ROM",
       "expected": []
     },
     {

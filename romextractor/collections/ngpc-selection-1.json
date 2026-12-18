@@ -6,6 +6,14 @@
   "how": "The ROMs and the NGP/NGPC BIOS sit in Data/game/SNK/NGPC. They are found, verified and named.",
   "needs": [],
   "status": "supported",
+  "versions": [
+    {
+      "label": "Steam",
+      "ids": [],
+      "tested": true,
+      "found": "12/12 + 2 BIOS"
+    }
+  ],
   "match": [
     "neogeo pocket color selection"
   ],

@@ -5,7 +5,7 @@
   "source": "Disc image (.iso)",
   "how": "The .SR archives in 0CLASSIC are parsed and their zlib-compressed .68k ROMs verified.",
   "needs": [],
-  "status": "supported",
+  "status": "untested",
   "match": [
     "0classic",
     "genesis collection"

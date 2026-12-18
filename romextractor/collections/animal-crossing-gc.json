@@ -180,6 +180,7 @@
         "GAFP01"
       ],
       "tested": true,
+      "found": "34/34 + FDS BIOS",
       "notes": "The FDS BIOS is in famicom.arc/noise.bin with 7 emulator patches; RomExtract undoes them."
     },
     {
@@ -188,6 +189,7 @@
         "GAFE01"
       ],
       "tested": true,
+      "found": "34/34 + FDS BIOS",
       "notes": "Checked on the USA disc: the same 34 games, the FDS BIOS and the GBA island programs as the European one."
     },
     {
