@@ -19,10 +19,10 @@ from . import codecs
 
 class Candidate:
     __slots__ = ("systems", "base", "size_hint", "exact", "transform", "title",
-                 "strong", "note", "convert")
+                 "strong", "note", "convert", "min_size")
 
     def __init__(self, systems, base, size_hint=None, exact=False, transform=None,
-                 title="", strong=True, note="", convert=None):
+                 title="", strong=True, note="", convert=None, min_size=0):
         self.systems = systems if isinstance(systems, (list, tuple)) else [systems]
         self.base = base
         self.size_hint = size_hint
@@ -32,6 +32,7 @@ class Candidate:
         self.strong = strong            # may be emitted unverified
         self.note = note
         self.convert = convert          # (bytes) -> list[(suffix_note, bytes, ext)] extras
+        self.min_size = min_size        # where its header ends: a shorter known dump is only a part
 
 
 def _ascii(b: bytes) -> str:
@@ -329,7 +330,7 @@ def detect_pokemini(blob: Blob, limit: int) -> Iterator[Candidate]:
         if h[:2] != b"MN" or h[0xBC:0xBE] != b"2P":
             continue
         title = _ascii(h[0xB0:0xBC])
-        yield Candidate("pokemini", base, None, title=title)
+        yield Candidate("pokemini", base, None, title=title, min_size=0x21C0)
 
 
 # --------------------------------------------------------------- 7800/Lynx ---
