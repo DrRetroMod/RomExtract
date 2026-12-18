@@ -19,6 +19,7 @@ from .. import VERSION_LABEL, __version__, app, modules, update
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 INSTALL_LOCK = threading.Lock()   # held from install until restart
+REWORK_LOCK = threading.Lock()
 TOKEN = os.environ.get("ROMEXTRACTOR_TOKEN") or secrets.token_urlsafe(18)
 HTTPD = None
 DAY = 24 * 3600
@@ -36,6 +37,7 @@ class Job:
         self.report = None
         self.error = None
         self.scanner = []
+        self.stop = threading.Event()
         self.started = None
 
     def log(self, msg):
@@ -56,7 +58,7 @@ def _run(settings):
     try:
         JOB.report = app.run_scan(settings, log=JOB.log,
                                   progress=lambda p: JOB.progress.update(p),
-                                  scanner_holder=JOB.scanner)
+                                  scanner_holder=JOB.scanner, stop=JOB.stop)
     except Exception as e:  # report, don't crash the server
         JOB.error = str(e)          # run_scan has already logged it
     finally:
@@ -170,6 +172,8 @@ class Handler(BaseHTTPRequestHandler):
             info.update(current=__version__, blocked=update.can_install(),
                         auto=s.get("update_auto", True))
             return self._send(200, info)
+        if u.path == "/api/dats":
+            return self._send(200, app.daily_dats().status())
         if u.path == "/api/job":
             return self._send(200, JOB.snapshot(int(q.get("since", ["0"])[0])))
         return self._send(404, {"error": "not found"})
@@ -191,6 +195,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/pick":
             return self._send(200, {"paths": pick(d.get("kind", "folder"), d.get("prompt", "Choose"))})
         if p == "/api/scan":
+            if REWORK_LOCK.locked():
+                return self._send(409, {"error": "Make it match is still working. Try again in a moment."})
             if JOB.running:
                 return self._send(409, {"error": "a scan is already running"})
             s = app.load_settings()
@@ -215,7 +221,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"error": str(e)})
             threading.Thread(target=_restart, daemon=True).start()
             return self._send(200, {"ok": True, "version": ver})
+        if p == "/api/dats/update":
+            app.daily_dats().start()
+            return self._send(200, app.daily_dats().status())
+        if p == "/api/rework":
+            if JOB.running:
+                return self._send(409, {"error": "Wait for the scan to finish first."})
+            if not REWORK_LOCK.acquire(blocking=False):
+                return self._send(409, {"error": "Already checking. Try again in a moment."})
+            try:
+                paths = [x for x in d.get("paths") or [] if isinstance(x, str)]
+                res = app.rework_saved(app.load_settings(), paths, JOB.report, JOB.log)
+                if res["made"] and JOB.report:
+                    res["report"] = JOB.report
+                return self._send(200, res)
+            except Exception as e:
+                return self._send(200, {"error": "That didn't work: %s" % e})
+            finally:
+                REWORK_LOCK.release()
         if p == "/api/cancel":
+            JOB.stop.set()
             for sc in JOB.scanner:
                 sc.cancelled.set()
             return self._send(200, {"ok": True})
@@ -277,6 +302,8 @@ def serve(port=0, open_browser=True):
                 raise
             time.sleep(0.2)
     HTTPD = httpd
+    if app.load_settings().get("dat_auto", True):
+        app.daily_dats().start()
     url = "http://127.0.0.1:%d/?t=%s" % (httpd.server_address[1], TOKEN)
     print("RomExtract %s running at %s" % (VERSION_LABEL, url))
     print("Close this window (or press Ctrl+C) to quit.")

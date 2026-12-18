@@ -93,15 +93,15 @@ header h1{font-size:17px;margin:0;flex:1}
 .paths{list-style:none;margin:0 0 10px;padding:0;border:1px dashed var(--line);border-radius:9px;min-height:44px}
 .paths li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px}
 .paths li:last-child{border-bottom:0}
-.paths li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.paths li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
 .paths .empty{color:var(--muted);font-family:inherit;justify-content:center;border:0}
 .x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:15px}
 input[type=text],textarea{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 textarea{font-family:var(--mono);font-size:12px}
 label.opt{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
 label.opt small{display:block;color:var(--muted)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:1050px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1050px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .progress{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:10px 0}
 .progress i{display:block;height:100%;width:30%;background:var(--accent);border-radius:3px;animation:slide 1.2s infinite ease-in-out}
 @keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
@@ -114,7 +114,7 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--panel)}
 td.mono{font-family:var(--mono);font-size:11.5px}
-.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge{display:inline-block;white-space:nowrap;overflow-wrap:normal;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
 .badge.verified{background:rgba(31,157,85,.15);color:var(--ok)}
 .badge.bios{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .badge.unverified{background:rgba(194,124,14,.15);color:var(--warn)}
@@ -124,6 +124,10 @@ td.mono{font-family:var(--mono);font-size:11.5px}
 .badge.untested{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
 .src{color:var(--muted);font-size:11px;font-family:var(--mono);word-break:break-all}
 .muted{color:var(--muted)}
+.hint,small,td{overflow-wrap:anywhere}td.nw{white-space:nowrap}
+.runrow{flex-wrap:nowrap}.runrow .btn{flex:none}
+#status{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.notice{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:rgba(194,124,14,.12);overflow-wrap:anywhere}
 .exp{columns:2;column-gap:24px;margin:0;padding:0;list-style:none}
 @media (max-width:1050px){.exp{columns:1}}
 .exp li{break-inside:avoid;padding:3px 0;display:flex;gap:7px;align-items:baseline}
@@ -141,8 +145,9 @@ dialog label{display:block;margin:10px 0 4px;font-weight:600;font-size:12px}
 .hint{font-size:12px;color:var(--muted)}
 .changed{font-size:12px;color:var(--accent);margin-top:2px}
 details.fixes summary{cursor:pointer;padding:4px 0}
+tr.focus td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .hidden{display:none!important}
-.filter{display:flex;gap:8px;margin-bottom:10px}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .filter input{max-width:320px}
 code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5px;border-radius:4px}
 </style>
@@ -159,7 +164,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
  s.addEventListener("animationend",e=>{if(e.target===s)s.remove();});setTimeout(()=>s.remove(),2000);})();
 </script>
 <aside>
-  <div class="brand"><img class="logo" src="/logo.svg" alt=""><div><b>RomExtract</b><span>v__VERSION__ · verified with No-Intro</span></div></div>
+  <div class="brand"><img class="logo" src="/logo.svg" alt=""><div><b>RomExtract</b><span>v__VERSION__ · No-Intro and Redump</span></div></div>
   <input class="search" id="q" placeholder="Filter collections" oninput="renderNav()">
   <nav id="nav"></nav>
   <div class="sidefoot">
@@ -173,6 +178,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
     <div class="tabs" id="tabs">
       <button data-v="extract" class="on">Extract</button>
       <button data-v="results">Results</button>
+      <button data-v="match">Make it match</button>
       <button data-v="settings">Settings</button>
     </div>
   </header>
@@ -200,13 +206,15 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
           <button class="btn" onclick="reveal(S.output)">Show in Finder</button></div>
         <div style="margin-top:12px">
           <label class="opt"><input type="checkbox" id="o-unverified"><span>Also save ROMs that don't match a hash<small>Saved under <code>_Unverified</code> with their CRC in the name. Useful for hacks, prototypes and collection-only builds.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-save_bios"><span>Save BIOS files and boot ROMs<small>Saved under <code>BIOS</code> next to the games, whenever a game has them inside.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-deep"><span>Deep scan<small>Slower. Also searches inside very large files, including for headerless Intellivision and ColecoVision ROMs.</small></span></label>
-          <label class="opt"><input type="checkbox" id="o-dry"><span>Preview only<small>Identify everything but write no files.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-dry"><span>Preview only<small>List what would be extracted, without saving any ROMs.</small></span></label>
         </div>
         <details class="fixes" style="margin-top:10px"><summary><b>Preservation</b> · what RomExtract may change <span class="muted" id="fix-sum"></span></summary>
           <p class="hint">Collections often store ROMs a little differently from the reference dumps (No-Intro, Redump). RomExtract can bring them in line; every change is listed on the result, and the original bytes are kept.</p>
           <label class="opt"><input type="checkbox" id="o-fix_headers"><span>Fix NES headers<small>Rebuild the 16-byte header the way No-Intro has it. The ROM data itself isn't touched.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_padding"><span>Pad trimmed ROMs<small>Some collections cut the unused end off a cartridge ROM. Pad it back (with FF or 00) to the full cartridge size.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-fix_sound"><span>Put SNES sound back<small>Nintendo's Virtual Console keeps a SNES game's sound samples in a separate file (Super Smash Bros. Brawl and Wii U, Kirby's Dream Collection). Put them back where the cartridge has them.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_bios"><span>Restore patched BIOS files<small>Off by default. Put back the few bytes a collection changed (Intellivision Lives, Animal Crossing's FDS BIOS, Pokémon Box), so the BIOS matches the console's own.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-derive_bios"><span>Derive BIOS files<small>Off by default. Make another console's BIOS by a known edit, kept only if it matches exactly: e.g. the original Game Boy boot ROM from the Game Boy Pocket one in Pokémon Stadium (one byte).</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_edits"><span>Undo known collection edits<small>A few collections change bytes in a game (for example ColecoVision Flashback). Where a collection module knows the original values, put them back.</small></span></label>
@@ -216,13 +224,14 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
       </div>
     </div>
     <div class="card">
-      <div class="row">
-        <button class="btn primary" id="go" onclick="start()">Find ROMs</button>
+      <div class="row runrow">
+        <button class="btn primary" id="go" onclick="start()">Find and extract</button>
         <button class="btn danger hidden" id="stop" onclick="api('/api/cancel',{})">Stop</button>
         <span id="status" class="muted"></span>
       </div>
       <div class="progress hidden" id="bar"><i></i></div>
       <div class="stats" id="stats"></div>
+      <div id="notices"></div>
       <div class="row" style="margin:10px 0 6px"><b>Log</b><span style="flex:1"></span>
         <button class="btn" id="copylog" onclick="copyLog()" disabled>Copy log</button>
         <button class="btn" onclick="api('/api/logs/folder',{})">Show log files</button></div>
@@ -234,10 +243,23 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
   <section id="v-results" class="hidden">
     <div class="card">
       <div class="filter"><input type="text" id="rq" placeholder="Filter by name, system or source" oninput="renderResults()">
-        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option></select></div>
+        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option><option value="fixable">can be made to match</option></select><span style="flex:1"></span><button class="btn" id="r-match" onclick="openMatch()">Make it match…</button></div>
       <div id="results"><p class="muted">Run a scan to see what was found.</p></div>
     </div>
     <div class="card hidden" id="libcard"><h2>Games in your library</h2><div id="library"></div></div>
+  </section>
+
+  <!-- MAKE IT MATCH -->
+  <section id="v-match" class="hidden">
+    <div class="card">
+      <h2>Make saved ROMs match</h2>
+      <p class="hint">Applies the changes that were switched off during the scan (headers, padding, SNES sound, known edits, BIOS restores) to ROMs you've already saved. Only versions that match No-Intro, Redump or a known BIOS exactly are offered. Each is saved as an extra file; the files you have are never changed or removed.</p>
+      <div class="row runrow"><button class="btn primary" id="m-all" onclick="makeMatch(null)" disabled>Make all match</button>
+        <button class="btn" id="m-check" onclick="loadMatch()">Check again</button>
+        <span class="muted" id="m-status" role="status" style="flex:1;min-width:0;overflow-wrap:anywhere"></span></div>
+      <div id="m-errors"></div>
+    </div>
+    <div id="m-list"></div>
   </section>
 
   <!-- COLLECTION -->
@@ -267,6 +289,9 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
     </div>
     <div class="card">
       <h2>Hash databases</h2>
+      <label class="opt"><input type="checkbox" id="s-datauto" onchange="S.dat_auto=this.checked;saveSettings();if(this.checked)updateDats()"><span>Daily No-Intro and Redump DATs<small>Used first for matching and naming. When the app opens it asks GitHub (<code>UnluckyForSome/Fresh1G1R</code>, the unfiltered originals) for new ones and downloads what changed: about 140 MB the first time.</small></span></label>
+      <div class="row" style="margin:2px 0 8px 22px"><button class="btn" id="dat-btn" onclick="updateDats()">Update now</button><span class="muted" id="dat-status" role="status"></span></div>
+      <label class="opt"><input type="checkbox" id="s-discs" onchange="S.check_discs=this.checked;saveSettings()"><span>Check disc images against Redump<small>Says whether the disc you scan is an exact Redump copy. It reads the whole disc first, so it adds roughly 10 seconds to a minute per disc.</small></span></label>
       <label class="opt"><input type="checkbox" id="s-retroarch"><span>Use RetroArch's No-Intro databases<small id="ra-dirs"></small></span></label>
       <p class="hint">Extra DAT files or folders (No-Intro, Redump, RED-Project, RetroArch System.dat). Logiqx XML and clrmamepro formats both work.</p>
       <ul class="paths" id="dat_paths"></ul>
@@ -280,7 +305,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
       <ul class="paths" id="bios_dirs"></ul>
       <div class="row"><button class="btn" onclick="pickInto('bios_dirs','folder','Choose a folder of BIOS files')">Add BIOS folder…</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="keycard">
       <h2>Console keys <span class="muted" style="font-weight:400">— only read on this Mac, never copied or logged</span></h2>
       <p class="hint">Needed only for encrypted images: Switch NSP/XCI (<code>prod.keys</code>, <code>title.keys</code>) and Wii discs (a keys file with the common key, or a Wii U <code>otp.bin</code>). Keys must come from your own console.</p>
       <div class="keyrow" id="keys"></div>
@@ -348,10 +373,19 @@ async function installUpdate(){
     try{const s2=await api("/api/state");if(s2.version===want){location.reload();return;}}catch(e){}}
   st.textContent="Restart RomExtract to finish the update.";
 }
+let datPoll=null;
+function showDats(d){
+  $("dat-btn").disabled=d.running;
+  const have=Object.entries(d.sets||{}).map(([k,v])=>`${k} ${v.date} (${v.entries.toLocaleString()} entries)`).join(" · ");
+  $("dat-status").textContent=d.running?(d.phase||"Updating…"):(d.error?d.error+(have?`. Still using ${have}`:""):(have||"Not downloaded yet"));
+  clearTimeout(datPoll);if(d.running)datPoll=setTimeout(async()=>{try{showDats(await api("/api/dats"));}catch(e){}},700);
+}
+async function updateDats(){showDats(await api("/api/dats/update",{}));}
 async function load(){
   const st=await api("/api/state");S=st.settings;ENV=st.env;
-  $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;
+  $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-save_bios").checked=S.save_bios!==false;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;goLabel();
   FIXES.forEach(k=>$("o-"+k).checked=FIX_OFF.includes(k)?S[k]===true:S[k]!==false);fixSummary();
+  $("s-datauto").checked=S.dat_auto!==false;$("s-discs").checked=S.check_discs!==false;showDats(ENV.dats||{});
   $("s-retroarch").checked=S.use_retroarch;$("s-autokeys").checked=S.auto_keys;
   ["inputs","dat_paths","key_files","bios_dirs"].forEach(renderPaths);applyLook();renderOutput();renderNav();renderEnv();
   $("s-updcheck").checked=S.update_check!==false;$("s-updauto").checked=S.update_auto!==false;$("upd-auto-row").classList.toggle("hidden",S.update_check===false);
@@ -371,12 +405,12 @@ async function pickInto(k,kind,prompt){const r=await pick(kind,prompt);(r.paths|
 async function pickOutput(){const r=await pick("folder","Choose where to save ROMs");if(r.paths&&r.paths[0]){S.output=r.paths[0];renderOutput();saveSettings();}}
 function pastePath(k){const p=prompt("Full path to a file or folder:");if(p&&p.trim()){S[k].push(p.trim());renderPaths(k);saveSettings();}}
 function reveal(p){api("/api/reveal",{path:p});}
-const FIXES=["fix_headers","fix_padding","fix_bios","derive_bios","fix_edits","reconstruct","keep_as_found"];
+const FIXES=["fix_headers","fix_padding","fix_sound","fix_bios","derive_bios","fix_edits","reconstruct","keep_as_found"];
 const FIX_OFF=["fix_bios","derive_bios"];   // BIOS edits are opt-in
-function fixSummary(){const on=FIXES.slice(0,6).filter(k=>$("o-"+k).checked).length;
-  $("fix-sum").textContent=on==0?"· everything kept as found":"· "+on+" of 6 changes on";}
+function fixSummary(){const on=FIXES.slice(0,7).filter(k=>$("o-"+k).checked).length;
+  $("fix-sum").textContent=on==0?"· everything kept as found":"· "+on+" of 7 changes on";}
 document.addEventListener("change",e=>{if(FIXES.includes((e.target.id||"").slice(2)))fixSummary();});
-function collectOpts(){S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.auto_keys=$("s-autokeys").checked;}
+function collectOpts(){S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.save_bios=$("o-save_bios").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.dat_auto=$("s-datauto").checked;S.check_discs=$("s-discs").checked;S.auto_keys=$("s-autokeys").checked;}
 async function saveSettings(show){collectOpts();await api("/api/settings",S);if(show){$("saved").textContent="Saved";setTimeout(()=>$("saved").textContent="",1500);const st=await api("/api/state");ENV=st.env;renderEnv();}}
 
 function renderEnv(){
@@ -402,11 +436,11 @@ function renderNav(){
     h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)}"><span class="dot ${c.status}"></span><span class="t">${esc(c.title)}</span><span class="n">${n}</span></button>`;});});
   $("nav").innerHTML=h;
 }
-function show(v){VIEW=v;["extract","results","settings","collection"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!=v));
+function show(v){VIEW=v;["extract","results","match","settings","collection"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!=v));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
-  $("title").textContent=v=="collection"?"":({extract:"Extract",results:"Results",settings:"Settings"})[v];
+  $("title").textContent=v=="collection"?"":({extract:"Extract",results:"Results",match:"Make it match",settings:"Settings"})[v];
   if(v!="collection")CUR=null;renderNav();}
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>b.dataset.v=="match"?openMatch():show(b.dataset.v));
 
 const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside","untested":"Not tested yet"};
 function openColl(id){
@@ -431,6 +465,42 @@ function openColl(id){
   show("collection");
 }
 
+/* ---- make it match ---- */
+let MATCH=null,FOCUS=null,matchBusy=false;
+const canFix=r=>!!(r.fixable&&r.path&&!REPORT.dry_run);
+function openMatch(paths){FOCUS=paths&&paths.length?paths:null;show("match");loadMatch();}
+async function loadMatch(body){
+  if(matchBusy)return;matchBusy=true;$("m-all").disabled=$("m-check").disabled=true;
+  document.querySelectorAll("#m-list button").forEach(b=>b.disabled=true);
+  $("m-errors").innerHTML="";$("m-status").textContent=body?"Saving the matching versions…":"Checking the saved ROMs…";
+  let r;try{r=await api("/api/rework",body||{});}catch(e){r={error:"That didn't work. Try Check again."};}
+  matchBusy=false;$("m-check").disabled=false;
+  if(r.error){$("m-status").textContent=r.error;if(MATCH)renderMatch(true);return;}
+  MATCH=r;if(r.report){REPORT=r.report;renderReport();}
+  renderMatch();
+}
+function makeMatch(i){
+  const items=i===null?MATCH.items.filter(x=>x.state=="fix"&&x.kind!="bios"):[MATCH.items[i]];
+  if(items.length)loadMatch({paths:items.map(x=>x.path)});
+}
+function renderMatch(keepStatus){
+  const it=MATCH.items,fix=it.filter(x=>x.state=="fix"),roms=fix.filter(x=>x.kind!="bios").length;
+  $("m-all").disabled=!roms;$("m-all").textContent=roms>1?`Make all ${roms} match`:"Make all match";
+  if(!keepStatus)$("m-status").textContent=(MATCH.made.length?`Saved ${MATCH.made.length} matching ${MATCH.made.length>1?"files":"file"}. `:"")+
+    (!it.length?"Nothing to fix in the output folder: every saved ROM already matches, or none are saved yet.":fix.length?`${fix.length} can be made to match.`:"No fixes left to make.");
+  $("m-errors").innerHTML=(MATCH.errors||[]).map(e=>`<p class="notice">⚠ ${esc(e)}</p>`).join("");
+  const row=(x,i)=>{const hit=FOCUS&&FOCUS.includes(x.path);
+    return `<tr class="${hit?"focus":""}"><td><b>${esc(x.name||x.file.split("/").pop())}</b><div class="src">${esc(x.file)}</div>${(x.changes||[]).map(c=>`<div class="changed">✎ ${esc(c)}</div>`).join("")}${x.why?`<div class="hint">${esc(x.why)}</div>`:""}</td>
+     <td>${esc(x.system||x.folder)}</td><td style="white-space:nowrap;text-align:right">${x.state=="fix"?`<button class="btn" onclick="makeMatch(${i})">Make it match</button>`:x.state=="done"?`<button class="btn" onclick="reveal(MATCH.items[${i}].target)">Show file</button>`:""}</td></tr>`;};
+  const part=(title,hint,test)=>{const l=it.map((x,i)=>[x,i]).filter(([x])=>test(x));
+    return l.length?`<div class="card"><h2>${title} <span class="muted" style="font-weight:400">· ${l.length}</span></h2>${hint?`<p class="hint">${hint}</p>`:""}<table><tbody>${l.map(([x,i])=>row(x,i)).join("")}</tbody></table></div>`:"";};
+  $("m-list").innerHTML=part("ROMs with a fix","",x=>x.state=="fix"&&x.kind!="bios")
+    +part("BIOS files with a fix","These put back bytes a collection changed. They're left out of Make all match, so you choose each one.",x=>x.state=="fix"&&x.kind=="bios")
+    +part("Already have a matching version","Both files are in the output folder.",x=>x.state=="done")
+    +part("No known fix","",x=>x.state=="none");
+  const f=document.querySelector("#m-list tr.focus");if(f)f.scrollIntoView({block:"center"});
+}
+
 /* ---- scanning ---- */
 async function copyLog(){
   const t=$("log").textContent,b=$("copylog");let ok=false;
@@ -443,37 +513,43 @@ async function copyLog(){
 async function start(){
   collectOpts();if(!S.inputs.length){alert("Add a file or folder to scan first.");return;}
   const r=await api("/api/scan",S);if(r.error){alert(r.error);return;}
-  since=0;$("log").textContent="";$("copylog").disabled=true;startPoll();
+  since=0;$("log").textContent="";$("notices").innerHTML="";$("copylog").disabled=true;startPoll();
 }
 function startPoll(){clearInterval(poll);poll=setInterval(async()=>onJob(await api("/api/job?since="+since)),500);setBusy(true);}
+function goLabel(){$("go").textContent=$("o-dry").checked?"Preview":"Find and extract";}
+document.addEventListener("change",e=>{if(e.target.id=="o-dry")goLabel();});
 function setBusy(b){$("go").disabled=b;$("stop").classList.toggle("hidden",!b);$("bar").classList.toggle("hidden",!b);}
 function onJob(j){
   if(j.logs.length){const L=$("log");const stick=L.scrollTop+L.clientHeight>=L.scrollHeight-8;L.textContent+=j.logs.join("\n")+"\n";$("copylog").disabled=false;if(stick)L.scrollTop=L.scrollHeight;}
   since=j.next;
   const p=j.progress||{};
-  $("status").textContent=j.running?`Scanning ${p.file||"…"} · ${p.files||0} file(s) · ${p.found||0} ROM(s) · ${j.elapsed}s`:(j.error?"Stopped with an error":"");
+  $("status").textContent=j.running?`${p.inputs>1?`Game ${p.input} of ${p.inputs} · `:""}${p.found||0} found${$("o-dry").checked?" (preview)":` · ${p.saved||0} saved`} · ${Math.round(j.elapsed)}s · ${p.file||"Getting ready…"}`:(j.error?"Stopped: "+j.error:"");
+  $("status").title=j.running?(p.file||""):"";
   if(!j.running){clearInterval(poll);setBusy(false);if(j.report){REPORT=j.report;renderReport();}}
 }
 function renderReport(){
   const c=REPORT.counts;
   $("stats").innerHTML=[["verified","Verified"],["bios","BIOS"],["unverified","Unverified"]].map(([k,l])=>`<div class="stat"><b>${c[k]}</b><span>${l}</span></div>`).join("")+
    `<div class="stat"><b>${REPORT.elapsed}s</b><span>${REPORT.cancelled?"Stopped":"Time"}</span></div>`+
-   `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing written</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
-  $("status").textContent=REPORT.cancelled?"Stopped":"Finished";
+   `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing saved</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
+  $("status").textContent=REPORT.error?REPORT.error:REPORT.cancelled?`Stopped early${REPORT.inputs_total>1?` · ${REPORT.inputs_done} of ${REPORT.inputs_total} games finished`:""}`:"Finished";
+  const discs=(REPORT.discs||[]).map(d=>d.name?`<p class="hint">✓ Disc is an exact Redump copy: ${esc(d.name)}</p>`:`<p class="hint">Disc isn't an exact Redump copy: ${esc(d.input)}</p>`).join("");
+  $("notices").innerHTML=discs+(REPORT.warnings||[]).map(w=>`<p class="notice">⚠ ${esc(w)}${/needs .*key/.test(w)?` <button class="btn" onclick="show('settings');$('keycard').scrollIntoView()">Add a key file…</button>`:""}</p>`).join("");
   renderResults();renderNav();
 }
 function renderLibrary(){
   const L=REPORT&&REPORT.library;$("libcard").classList.toggle("hidden",!(L&&L.length));if(!L||!L.length)return;
   $("library").innerHTML=`<table><thead><tr><th>Game</th><th>System</th><th>Found</th><th>Collection</th></tr></thead><tbody>${L.map(g=>
-    `<tr><td><b>${esc(g.game)}</b></td><td>${esc(g.system_name)}</td><td class="mono">${g.verified} ROMs${g.bios?" · "+g.bios+" BIOS":""}</td>
+    `<tr><td><b>${esc(g.game)}</b></td><td>${esc(g.system_name)}</td><td><span class="mono">${g.verified} ROMs${g.bios?" · "+g.bios+" BIOS":""}</span>${(g.fixable||[]).length&&!REPORT.dry_run?`<br><button class="btn" style="margin-top:5px" onclick="openMatch(REPORT.library[${L.indexOf(g)}].fixable)">${g.fixable.length} to make match…</button>`:""}</td>
      <td>${g.collections.map(c=>`${esc(c.title)} <span class="mono">${c.found}/${c.total}</span>${c.release?` <span class="muted">${esc(c.release)}</span>`:""}${c.missing.length?`<div class="hint">Missing: ${esc(c.missing.join(", "))}</div>`:""}`).join("<br>")||'<span class="muted">no collection</span>'}</td></tr>`).join("")}</tbody></table>`;
 }
 function renderResults(){renderLibrary();
   if(!REPORT)return;const q=$("rq").value.toLowerCase(),s=$("rs").value;
-  const rows=REPORT.results.filter(r=>(!s||r.status==s||(s=="changed"&&(r.changes||[]).length))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
+  const nf=REPORT.results.filter(canFix).length;$("r-match").textContent=nf?`Make it match (${nf})…`:"Make it match…";
+  const rows=REPORT.results.filter(r=>(!s||r.status==s||(s=="changed"&&(r.changes||[]).length)||(s=="fixable"&&r.fixable))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
   $("results").innerHTML=rows.length?`<table><thead><tr><th>Status</th><th>Name</th><th>System</th><th>Size</th><th>CRC32</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td><span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${r.as_found?`<div class="src">As found: ${human(r.as_found.size)} · CRC ${esc(r.as_found.crc32)}${r.as_found.path?" · kept in _As Found":""}</div>`:""}</td>
-     <td>${esc(r.system_name)}</td><td class="mono">${human(r.size)}</td><td class="mono">${esc(r.crc32)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nothing matches.</p>`;
+    `<tr><td><span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${canFix(r)?`<div style="margin-top:5px"><button class="btn" onclick="openMatch([REPORT.results[${REPORT.results.indexOf(r)}].path])">Make it match…</button></div>`:r.fixable?`<div class="hint">Can be made to match ${esc(r.fixable.name)} once it's saved.</div>`:""}${r.matched_as?`<div class="hint">A matching version is saved too: ${esc(r.matched_as)}</div>`:""}${r.as_found?`<div class="src">As found: ${human(r.as_found.size)} · CRC ${esc(r.as_found.crc32)}${(r.as_found.path||"").includes("/_As Found/")?" · kept in _As Found":r.as_found.path?" · kept":""}</div>`:""}</td>
+     <td>${esc(r.system_name)}</td><td class="mono nw">${human(r.size)}</td><td class="mono nw">${esc(r.crc32)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nothing matches.</p>`;
 }
 
 function human(n){for(const u of["B","KB","MB","GB"]){if(n<1024)return (u=="B"?n:n.toFixed(n<10?1:0))+" "+u;n/=1024;}return n.toFixed(1)+" TB";}

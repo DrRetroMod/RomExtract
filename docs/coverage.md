@@ -50,8 +50,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Kirby's Dream Collection | Partial | Module exists; not every game on the checklist has been confirmed. |
-| Super Smash Bros. Brawl / Dairantou Smash Bros. X | Partial | Masterpieces module. |
+| Kirby's Dream Collection | Partial | Module; checked on an extracted folder. SNES sound is put back: Kirby Super Star verified, Kirby's Dream Land 3 can't be made exact. |
+| Super Smash Bros. Brawl / Dairantou Smash Bros. X | Partial | Masterpieces module, SNES sound put back. Needs the Wii common key; not checked on a whole disc yet. |
 | Super Mario All-Stars 25th Anniversary | Generic | |
 | Dragon Quest 25th Anniversary (JP) | Generic | |
 | Metal Slug Anthology, SNK Arcade Classics, Data East, Namco Museum Megamix/Remix, Milestone Shooting | Out of scope | Arcade / Neo Geo. |
@@ -61,7 +61,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Super Smash Bros. for Wii U | Best effort | Masterpieces module. |
+| Super Smash Bros. for Wii U | Module | Masterpieces read from the game's data packs, SNES sound put back. Checked on the European version. |
 | NES Remix, NES Remix 2, NES Remix Pack, amiibo Tap, amiibo Touch & Play, Super Mario 3D World | Generic | Needs the decrypted game files (RomExtract reads Wii U installs, not encrypted discs). |
 | Wii U Virtual Console | Out of scope | |
 

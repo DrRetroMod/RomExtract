@@ -3,11 +3,11 @@
   "group": "Nintendo",
   "platform": "Wii U disc",
   "source": "A decrypted game folder (code/content/meta), e.g. as dumped for Cemu",
-  "how": "Point at the decrypted game folder. Masterpiece ROMs are searched for in content files and inside compressed RPX sections.",
+  "how": "Point at the decrypted game folder. The Masterpieces are found in the game's data packs (content/dt00), and the SNES games' separate sound samples are put back.",
   "needs": [
     "Encrypted Wii U discs (.wud/.wux) are not decrypted; dump the title to a folder first."
   ],
-  "status": "best-effort",
+  "status": "supported",
   "match": [
     "smash bros. for wii u",
     "axfp",

@@ -18,16 +18,17 @@ from typing import Dict, List, Optional
 
 from .systems import EXT_TO_SYSTEM, system_from_dbname
 
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 class Entry:
-    __slots__ = ("crc", "size", "md5", "sha1", "name", "rom_name", "system", "bios", "source")
+    __slots__ = ("crc", "size", "md5", "sha1", "name", "rom_name", "system", "bios", "source", "header")
 
     def __init__(self, crc, size, md5, sha1, name, rom_name, system, bios=False, source=""):
         self.crc, self.size, self.md5, self.sha1 = crc, size, md5, sha1
         self.name, self.rom_name, self.system = name, rom_name, system
         self.bios, self.source = bios, source
+        self.header = None          # the 16-byte NES header No-Intro lists, if any
 
     def __getstate__(self):
         return tuple(getattr(self, k) for k in self.__slots__)
@@ -53,11 +54,16 @@ class Entry:
 _TOSEC_DATE = re.compile(r"\((19|20)[0-9x]{2}(-[0-9]{2}){0,2}\)")
 
 
+DIRECT = ("no-intro: ", "redump: ")     # straight from the daily DATs
+
+
 def is_reference(e: "Entry") -> bool:
     """A preservation-database dump (No-Intro / Redump, directly or through
     RetroArch), as opposed to a collection's own names (RED-Project DATs,
     module tables) or TOSEC/GoodTools entries."""
     src = (e.source or "").lower()
+    if src.startswith(DIRECT):
+        return True
     if not (src.startswith("retroarch") or "no-intro" in src or "redump" in src or "nointro" in src):
         return False
     return not not_no_intro(e)
@@ -65,6 +71,8 @@ def is_reference(e: "Entry") -> bool:
 
 def not_no_intro(e: "Entry") -> bool:
     """TOSEC/GoodTools-style entries (dates, [h] flags) that RetroArch mixes in."""
+    if (e.source or "").lower().startswith(DIRECT):
+        return False            # "[BIOS]" and dated betas are No-Intro's own style
     rn = e.rom_name or e.name or ""
     return bool(_TOSEC_DATE.search(rn) or "[" in rn)
 
@@ -275,6 +283,7 @@ class HashDB:
         self.by_crc: Dict[int, List[Entry]] = defaultdict(list)
         self.by_md5: Dict[bytes, Entry] = {}
         self.sizes: Dict[str, set] = defaultdict(set)
+        self.disc_sizes = set()         # sizes of Redump's disc images
         self.sources: List[str] = []
         self.count = 0
 
@@ -287,6 +296,8 @@ class HashDB:
             if e.system and e.size:
                 self.sizes[e.system].add(e.size)
             self.count += 1
+            if (e.source or "").startswith("Redump: "):
+                self.disc_sizes.add(e.size)
         self._names = None
         if label:
             self.sources.append("%s (%d)" % (label, len(entries)))
@@ -324,6 +335,16 @@ class HashDB:
             if e and (e.size in (0, None) or e.size == size):
                 return e
         return None
+
+    def other_names(self, e: Entry, data: bytes) -> List[str]:
+        """What other databases call this dump (a checklist may use an older name)."""
+        crc = zlib.crc32(data) & 0xFFFFFFFF
+        out = []
+        for x in self.by_crc.get(crc, ()):
+            if x.size == len(data) and x.name != e.name and x.name not in out and \
+                    not (x.sha1 and e.sha1 and x.sha1 != e.sha1):
+                out.append(x.name)
+        return out
 
     def by_name(self, name: str) -> List[Entry]:
         """Entries with this game name (built on first use)."""
@@ -396,8 +417,10 @@ def _cached(path, loader):
     return entries
 
 
-def build_db(rdb_dirs=None, dat_paths=None, known_tables=None, log=print) -> HashDB:
+def build_db(rdb_dirs=None, dat_paths=None, known_tables=None, log=print, daily=None) -> HashDB:
     db = HashDB()
+    for label, ents in daily or []:         # first: the newest names win
+        db.add(ents, label)
     for d in (rdb_dirs if rdb_dirs is not None else default_rdb_dirs()):
         for name in RDB_WANTED:
             p = os.path.join(d, name + ".rdb")

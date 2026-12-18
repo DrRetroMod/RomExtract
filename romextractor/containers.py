@@ -10,6 +10,7 @@ import gzip
 import io
 import lzma
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -18,7 +19,7 @@ import zipfile
 import zlib
 from typing import Callable, List, Optional
 
-from .blob import Blob, BytesBlob, FileBlob, TransformBlob
+from .blob import Blob, BytesBlob, FileBlob, TempFileBlob, TransformBlob
 from . import codecs, crypto, discs, marchive, switch
 
 MAX_STREAM = 1 << 30
@@ -36,15 +37,67 @@ class Unpacker:
 class Context:
     """Scan-wide state the unpackers can use."""
 
-    def __init__(self, keyring: crypto.Keyring, tmpdir: str, log=print, options=None):
+    TEMP_PREFIX = ".romextract-temp-"
+
+    def __init__(self, keyring: crypto.Keyring, temp_root: Optional[str] = None, log=print, options=None):
         self.keyring = keyring
-        self.tmpdir = tmpdir
+        self.temp_root = temp_root      # where temporary files go if any are needed (the output folder)
+        self._tmp = None
+        self._made_root = False
         self.log = log
         self.options = options or {}
         self.hints = {}     # module hints, e.g. {"smc_dat": True}
         self.splices = []   # splice tables from collection modules
         self.warnings = []
+        self.cancelled = lambda: False  # set by the scanner
         self.open_files = []  # extra files an unpacker opened (closed after each input)
+
+    # Almost everything is read in place. Only archives that need 7-Zip are
+    # unpacked to disk: in the output folder, removed after each input.
+    def temp_dir(self) -> str:
+        if self._tmp is None:
+            if self.temp_root:
+                self._made_root = not os.path.isdir(self.temp_root)
+                os.makedirs(self.temp_root, exist_ok=True)
+                self._tmp = tempfile.mkdtemp(prefix="%s%d-" % (self.TEMP_PREFIX, os.getpid()), dir=self.temp_root)
+            else:
+                self._tmp = tempfile.mkdtemp(prefix="romextractor_")
+        return self._tmp
+
+    def clear_temp(self):
+        if self._tmp is None:
+            return
+        for _ in range(3):              # macOS's own ._ files can get in the way on exFAT drives
+            shutil.rmtree(self._tmp, ignore_errors=True)
+            if not os.path.exists(self._tmp):
+                break
+        else:
+            self.log("  Couldn't remove the temporary folder %s; you can delete it" % self._tmp)
+        self._tmp = None
+        if self._made_root:             # a preview leaves nothing behind
+            try:
+                os.rmdir(self.temp_root)
+            except OSError:
+                pass
+            self._made_root = False
+
+    def clear_stale_temp(self):
+        """Temporary folders left by a RomExtract that was quit or crashed mid-scan."""
+        try:
+            names = os.listdir(self.temp_root) if self.temp_root else []
+        except OSError:
+            return
+        for n in names:
+            m = re.match(re.escape(self.TEMP_PREFIX) + r"(\d+)-", n)
+            p = os.path.join(self.temp_root, n)
+            if not m or os.path.islink(p) or not os.path.isdir(p) or int(m.group(1)) == os.getpid():
+                continue
+            try:
+                os.kill(int(m.group(1)), 0)     # still running: not ours to remove
+            except ProcessLookupError:
+                shutil.rmtree(p, ignore_errors=True)
+            except (OSError, OverflowError):
+                pass
 
     def warn(self, msg):
         if msg not in self.warnings:
@@ -133,6 +186,23 @@ def _7z_probe(b, ctx):
     return b.ext == "exe" and b.size < 1 << 32 and b.find(b"7z\xbc\xaf\x27\x1c", 0, 4 << 20) > 0
 
 
+def _7z_unpacked_size(tool, path) -> int:
+    """Bytes an archive unpacks to, or 0 if 7-Zip doesn't say."""
+    r = subprocess.run([tool, "l", "-slt", "-p-", path], capture_output=True, stdin=subprocess.DEVNULL)
+    body = r.stdout.split(b"----------", 1)
+    return sum(int(x) for x in re.findall(rb"(?m)^Size = (\d+)", body[1])) if len(body) == 2 else 0
+
+
+def _temp_space(b, ctx, need) -> bool:
+    """Is there room for `need` bytes of temporary files (and some to spare)?"""
+    free = shutil.disk_usage(ctx.temp_dir()).free
+    if need + (256 << 20) <= free:
+        return True
+    ctx.warn("%s skipped: unpacking it needs %.1f GB of temporary space, and the output drive has %.1f GB free"
+             % (b.basename, need / 1e9, free / 1e9))
+    return False
+
+
 def _7z_open(b, ctx):
     tool = _sevenz_tool()
     path = b.fs_path() if b.parent is None else None
@@ -140,15 +210,26 @@ def _7z_open(b, ctx):
         ctx.warn("%s is a 7-Zip archive; install 7-Zip (brew install sevenzip) to unpack it"
                  % b.basename)
         return []
-    if path is None:
-        path = os.path.join(ctx.tmpdir, "in_%d.7z" % id(b))
-        with open(path, "wb") as f:
-            pos = 0
-            while pos < b.size:
-                f.write(b.read(pos, 16 << 20))
-                pos += 16 << 20
-    dest = tempfile.mkdtemp(prefix="7z_", dir=ctx.tmpdir)
-    r = subprocess.run([tool, "x", "-y", "-o" + dest, path], capture_output=True)
+    try:
+        if path is None:
+            if not _temp_space(b, ctx, b.size):
+                return []
+            path = os.path.join(ctx.temp_dir(), "in_%d.7z" % id(b))
+            with open(path, "wb") as f:
+                pos = 0
+                while pos < b.size:
+                    f.write(b.read(pos, 16 << 20))
+                    pos += 16 << 20
+        need = _7z_unpacked_size(tool, path)
+        if not _temp_space(b, ctx, need):
+            return []
+        dest = tempfile.mkdtemp(prefix="7z_", dir=ctx.temp_dir())
+        ctx.log("  %s needs unpacking: %s of temporary files in %s (removed afterwards)"
+                % (b.basename, "%.1f MB" % (need / 1e6) if need else "some", os.path.dirname(dest)))
+        r = subprocess.run([tool, "x", "-y", "-p-", "-o" + dest, path], capture_output=True, stdin=subprocess.DEVNULL)
+    except OSError as e:
+        ctx.warn("Couldn't unpack %s: %s" % (b.basename, e))
+        return []
     if r.returncode not in (0, 1):
         ctx.warn("7-Zip could not unpack %s" % b.basename)
         return []
@@ -156,13 +237,99 @@ def _7z_open(b, ctx):
     for root, _d, files in os.walk(dest):
         for fn in files:
             p = os.path.join(root, fn)
-            fb = FileBlob(p, os.path.relpath(p, dest))
+            if os.path.islink(p) or not os.path.isfile(p):
+                continue
+            fb = TempFileBlob(p, os.path.relpath(p, dest))
             fb.parent = b
             out.append(fb)
     return out
 
 
 register(Unpacker("7z", _7z_probe, _7z_open, description="7-Zip / SFX (needs 7zz)"))
+
+
+# ------------------------------------- Super Smash Bros. for Wii U packs ---
+# content/ls indexes content/dt00 and dt01 (8 GB). Each entry is a pack of
+# zlib streams at 128-byte boundaries. The Masterpiece games are in a few of
+# them, one set per language, each game with a Virtual Console header in front.
+_SMASH_ROM = (re.compile(rb"\0{4}.{4}\x30\0{3}.{20}F[A-Z0-9]{3}", re.S),          # NES, Disk System
+              re.compile(rb"\0\x01\0\0.{4}\x30\0{3}.{24}J[A-Z0-9]{3}", re.S))   # SNES
+
+
+def _smash_probe(b, ctx):
+    if b.basename != "ls" or b.parent is not None or not b.fs_path():
+        return False
+    h = b.read(0, 8)
+    return h[:4] == b"of\x02\0" and b.size == 8 + 16 * struct.unpack("<I", h[4:])[0] \
+        and os.path.exists(os.path.join(os.path.dirname(b.fs_path()), "dt00"))
+
+
+def _smash_is_rom(head: bytes) -> bool:
+    return head[0x104:0x10C] == b"\xce\xed\x66\x66\xcc\x0d\x00\x0b" or any(r.match(head) for r in _SMASH_ROM)
+
+
+def _smash_open(b, ctx):
+    folder, packs = os.path.dirname(b.fs_path()), {}
+    for n in range(2):
+        p = os.path.join(folder, "dt%02d" % n)
+        if os.path.exists(p):
+            packs[n] = FileBlob(p, "dt%02d" % n)
+            ctx.open_files.append(packs[n])
+    ctx.log("  Looking for Masterpiece games in the game's data (%.1f GB, this takes a minute or so)…"
+            % (sum(p.size for p in packs.values()) / 1e9))
+    index, out, seen = b.read(8, b.size - 8), [], set()
+    stream = re.compile(rb"\x78[\x01\x5e\x9c\xda]")
+    for i in range(len(index) // 16):
+        if ctx.cancelled():
+            break
+        _crc, off, size, pack, _ = struct.unpack_from("<IIIHH", index, 16 * i)
+        if pack not in packs or size < 1024:
+            continue
+        data = packs[pack].read(off, size)
+        for m in stream.finditer(data):
+            if m.start() % 128:
+                continue
+            try:
+                head = zlib.decompressobj().decompress(data[m.start():m.start() + 2048], 0x200)
+                if not _smash_is_rom(head):
+                    continue
+                d = zlib.decompressobj().decompress(data[m.start():], 64 << 20)
+            except zlib.error:
+                continue
+            key = zlib.crc32(d), len(d)
+            if key not in seen:             # the same game again for another language
+                seen.add(key)
+                code = "gb-%08X" % key[0] if head[0x104:0x106] == b"\xce\xed" else \
+                    head[0x24:0x28] if head[1] else head[0x20:0x24]
+                code = re.sub(r"\W", "", code if isinstance(code, str) else code.decode("latin-1"))
+                snes = _smash_snes(d, code, b)
+                out += [snes] if snes else _smash_nes(d, code, b) or [_mem(d, "masterpiece/%s" % code, b)]
+    return out
+
+
+def _smash_snes(d: bytes, code: str, parent: Blob) -> Optional[Blob]:
+    """A SNES Masterpiece: a table of offsets, the ROM, its sound samples
+    (removed from the ROM) and their loop table."""
+    if d[:4] != b"\0\1\0\0" or len(d) < 0x100:
+        return None
+    _, _, rom, pcm, loops, end = struct.unpack_from("<6I", d)
+    if not 0x30 <= rom < pcm <= loops <= end <= len(d):
+        return None
+    c = _mem(d[rom:pcm], "masterpiece/%s.sfc" % code, parent)
+    c.sound = (d[pcm:loops], d[loops:end])
+    return c
+
+
+def _smash_nes(d: bytes, code: str, parent: Blob) -> List[Blob]:
+    """A NES Masterpiece: the ROM (with a slightly altered iNES header), then its
+    settings. Disk games are left to the Famicom Disk System reader."""
+    _, _, rom, end = struct.unpack_from("<4I", d)
+    if d[:4] != bytes(4) or not 0x30 <= rom < end <= len(d) or d[rom:rom + 3] != b"NES":
+        return []
+    return [_mem(d[rom:end], "masterpiece/%s.nes" % code, parent)]
+
+
+register(Unpacker("smash-wiiu", _smash_probe, _smash_open, description="Super Smash Bros. for Wii U data packs"))
 
 
 # --------------------------------------------------- Apple binary plist ---
@@ -595,6 +762,64 @@ def _decomp(name, probe, fn, desc=""):
             ctx.log("  %s: %s failed (%s)" % (b.basename, name, e))
             return []
     register(Unpacker(name, probe, open_, description=desc))
+
+
+def _lzh8_probe(b, ctx):
+    return b.basename.upper().startswith("LZH8") and _head(b, 1) == b"\x40" and 64 < b.size <= 64 << 20
+
+
+def _lzh8_open(b, ctx):
+    return [_mem(codecs.lzh8_decompress(b.data()), b.basename[4:], b)]
+
+
+register(Unpacker("lzh8", _lzh8_probe, _lzh8_open, exclusive=True, description="Wii LZH8 (Virtual Console)"))
+
+
+def pair_sound(children: List[Blob]):
+    """Virtual Console SNES games come as NAME.rom, NAME.pcm (sound samples)
+    and NAME.var (loop table), maybe with LZH8 in front. Tie them together."""
+    by = {}
+    for c in children:
+        stem, ext = os.path.splitext(c.name.replace("\\", "/"))
+        folder, base = os.path.split(stem)
+        by[folder, (base[4:] if base.upper().startswith("LZH8") else base).lower(), ext.lower()] = c
+    for (folder, base, ext), c in by.items():
+        if ext in (".rom", ".sfc") and (folder, base, ".pcm") in by:
+            c.sound = (by[folder, base, ".pcm"], by.get((folder, base, ".var")))
+
+
+def sound_of(b: Blob):
+    """(pcm, loop table) for a ROM whose sound is kept apart, or None."""
+    for x in (b, b.parent):
+        if x is None:
+            continue
+        if isinstance(x, FileBlob) and x.ext in ("rom", "sfc") and not getattr(x, "sound", None):
+            folder = os.path.dirname(x.path)
+            try:
+                names = os.listdir(folder)
+            except OSError:
+                names = []
+            near = [FileBlob(os.path.join(folder, n), n) for n in names
+                    if n.lower().endswith((".pcm", ".var")) and os.path.getsize(os.path.join(folder, n))]
+            try:
+                me = BytesBlob(b"", x.basename)
+                pair_sound(near + [me])
+                if getattr(me, "sound", None):
+                    x.sound = tuple(_sound_bytes(p) for p in me.sound)
+            finally:
+                for f in near:
+                    f.close()
+        s = getattr(x, "sound", None)
+        if s:
+            return tuple(_sound_bytes(p) for p in s)
+    return None
+
+
+def _sound_bytes(p) -> bytes:
+    if p is None or isinstance(p, bytes):
+        return p or b""
+    d = p.read(0, min(p.size, 32 << 20))
+    return codecs.lzh8_decompress(d) if p.basename.upper().startswith("LZH8") and d[:1] == b"\x40" else d
 
 
 _decomp("yaz0", lambda b, c: _head(b, 4) == b"Yaz0", codecs.yaz0_decompress, "Nintendo Yaz0 (.szs)")

@@ -6,8 +6,7 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import tempfile
+import sys
 import threading
 import time
 import zlib
@@ -15,8 +14,8 @@ from typing import Callable, Dict, List, Optional
 
 from . import bios as bios_mod
 from . import releases
-from . import containers, detect, nesheader
-from .blob import Blob, BytesBlob, FileBlob
+from . import containers, detect, nesheader, snesaudio
+from .blob import Blob, BytesBlob, FileBlob, TempFileBlob
 from .crypto import Keyring
 from .db import Entry, HashDB, is_reference, not_no_intro as _not_no_intro
 from .systems import HEADERLESS, SYSTEMS, system_ext, system_name
@@ -27,6 +26,7 @@ WEAK_LIMIT = 64 << 20
 FIX_OPTIONS = {
     "fix_headers": "header fixes",
     "fix_padding": "padding of trimmed ROMs",
+    "fix_sound": "SNES sound rebuilds",
     "fix_bios": "BIOS restores",
     "fix_edits": "undoing known collection edits",
     "derive_bios": "derived BIOS files",
@@ -34,10 +34,14 @@ FIX_OPTIONS = {
     "keep_as_found": "as-found copies",
 }
 # Editing a BIOS is strictly opt-in: as found unless switched on.
+# Smash Bros. for Wii U writes the header with a zero in place of the 1A.
+NES_MAGIC = (b"NES\x1a", b"NES\0")
+# The changes that can also be made later, to files already saved ("Make it match").
+MATCH_FIXES = ("fix_headers", "fix_padding", "fix_bios", "fix_edits", "fix_sound")
 FIX_DEFAULTS = {"fix_bios": False, "derive_bios": False}
 BIG_UNPACKED = 64 << 20      # unpacked archives above this skip the raw byte search
 MAX_DEPTH = 14
-SKIP_EXT = {"png", "jpg", "jpeg", "gif", "bmp", "tga", "dds", "ogg", "wav", "mp3", "mp4",
+SKIP_EXT = {"nus3bank", "brstm", "bcstm", "bfstm", "png", "jpg", "jpeg", "gif", "bmp", "tga", "dds", "ogg", "wav", "mp3", "mp4",
             "webm", "bik", "usm", "avi", "mov", "ttf", "otf", "txt", "xml", "json", "ini",
             "cfg", "html", "htm", "css", "js", "pdf", "dll", "pdb", "manifest", "plist",
             "icns", "ico", "lnk", "url", "md", "log", "csv", "sh", "bat", "py", "lua"}
@@ -63,13 +67,24 @@ class Found:
         self.crc = zlib.crc32(data) & 0xFFFFFFFF
         self.sha1 = hashlib.sha1(data).hexdigest()
         self.md5 = hashlib.md5(data).hexdigest()
-        self.path = None
-        self.original_path = None
+        self.size = len(data)
+        self.path = None                # where it is (or, in a preview, would be) saved
+        self.written = False            # saved to disk in this scan
+        self.replaces = None            # an earlier, less certain copy this scan saved
+        self.sound = None               # (pcm, loop table) of a SNES ROM whose sound is kept apart
+        self.fixable = None             # what "Make it match" could turn this into
+        self.as_found = None            # size, hashes and path of the original bytes
         self.module = None
+        self.aka: List[str] = []        # other databases' names for the same bytes
 
-    @property
-    def size(self):
-        return len(self.data)
+    def keep_original(self, data: bytes):
+        self.original = bytes(data)
+        self.as_found = {"size": len(data), "crc32": "%08x" % (zlib.crc32(data) & 0xFFFFFFFF),
+                         "sha1": hashlib.sha1(data).hexdigest(), "path": None}
+
+    def free(self):
+        """Forget the bytes once saved; everything the report needs stays."""
+        self.data = self.original = None
 
     def filename(self) -> str:
         if self.entry is not None:
@@ -112,14 +127,12 @@ class Found:
 
     def to_dict(self):
         return {"name": self.display_name(), "file": self.filename(), "system": self.system,
-                "system_name": system_name(self.system or "bios"), "status": self.status,
+                "system_name": system_name(self.system or "bios"), "status": self.status, "aka": self.aka,
                 "size": self.size, "crc32": "%08x" % self.crc, "md5": self.md5, "sha1": self.sha1,
                 "sources": self.sources, "notes": self.notes, "path": self.path,
                 "db": self.entry.source if self.entry else None, "module": self.module,
-                "changes": self.changes,
-                "as_found": ({"size": len(self.original), "crc32": "%08x" % (zlib.crc32(self.original) & 0xFFFFFFFF),
-                              "sha1": hashlib.sha1(self.original).hexdigest(), "path": self.original_path}
-                             if self.original is not None else None)}
+                "changes": self.changes, "fixable": self.fixable,
+                "as_found": self.as_found}
 
 
 def _safe(name: str) -> str:
@@ -139,11 +152,22 @@ class Scanner:
         self.found: Dict[str, Found] = {}
         self.cancelled = threading.Event()
         self.modules = modules or []
-        self.tmpdir = tempfile.mkdtemp(prefix="romextractor_")
-        self.ctx = containers.Context(keyring, self.tmpdir, log, self.options)
+        # With an output folder given, results are saved after each input file and
+        # their memory is freed. Without one they wait for write().
+        out = self.options.get("out_dir")
+        self.out_dir = os.path.abspath(os.path.expanduser(out)) if out else None
+        self.dry_run = bool(self.options.get("dry_run"))
+        self.pending: List[Found] = []  # found, not saved yet
+        self.saved = 0                  # files saved or already there
+        self.save_error = None
+        self._used: Dict[str, str] = {}
+        self.inputs_done = self.inputs_total = 0
+        self.ctx = containers.Context(keyring, self.out_dir, log, self.options)
+        self.ctx.cancelled = self.cancelled.is_set
         self.ctx.splices = [sp for m in self.modules for sp in getattr(m, "splices", [])]
         self.stats = {"files": 0, "blobs": 0, "bytes": 0, "start": time.time()}
         self._current = ""
+        self.discs = []                 # whole disc images compared with Redump
         self.releases = {}              # input path -> release info (ID, region, revision)
         self.deep = bool(self.options.get("deep"))
         self.bios_lib = self.options.get("bios_lib")
@@ -151,6 +175,7 @@ class Scanner:
         # Preservation first: each change RomExtract can make is a switch, and
         # every change made is recorded on the result.
         self.fix = {k: bool(self.options.get(k, FIX_DEFAULTS.get(k, True))) for k in FIX_OPTIONS}
+        self._bios_skipped = False
         self._originals = set()        # sha1 of as-found bytes that were fixed
         self.repairs = {}
         for m in self.modules:
@@ -158,28 +183,49 @@ class Scanner:
                 self.repairs[int(str(r["crc"]), 16)] = dict(r, module=m.title)
 
     # ---------------------------------------------------------- inputs ---
+    def _is_output(self, path: str) -> bool:
+        if not self.out_dir or os.path.basename(path).lower() != os.path.basename(self.out_dir).lower():
+            return False
+        try:
+            return os.path.samefile(path, self.out_dir)
+        except OSError:
+            return False
+
     def scan_paths(self, paths: List[str]):
+        self.inputs_total = len(paths)
+        self.ctx.clear_stale_temp()
         try:
             for p in paths:
                 if self.cancelled.is_set():
                     break
-                p = os.path.expanduser(p)
-                if os.path.isdir(p):
-                    for root, dirs, files in os.walk(p):
-                        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-                        for fn in sorted(files):
-                            if self.cancelled.is_set():
-                                return
-                            # M2 packages: alldata.bin is read through its alldata.psb.m index
-                            if fn.lower().endswith(".bin") and (fn[:-4] + ".psb.m") in files:
-                                continue
-                            self._scan_file(os.path.join(root, fn), p)
-                elif os.path.isfile(p):
-                    self._scan_file(p, os.path.dirname(p))
-                else:
-                    self.log("Not found: %s" % p)
+                self._scan_input(os.path.expanduser(p))
+                if not self.cancelled.is_set():
+                    self.inputs_done += 1
         finally:
-            shutil.rmtree(self.tmpdir, ignore_errors=True)
+            self.ctx.clear_temp()
+
+    def _scan_input(self, p: str):
+        if os.path.isdir(p):
+            def unreadable(e):
+                self.ctx.warn("Can't read %s: %s%s" % (e.filename or p, e.strerror or e, (
+                    ". Allow access in System Settings → Privacy & Security → Files and Folders"
+                    if sys.platform == "darwin" and isinstance(e, PermissionError) else "")))
+            for root, dirs, files in os.walk(p, onerror=unreadable):
+                dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+                for d in [d for d in dirs if self._is_output(os.path.join(root, d))]:
+                    self.log("Skipping the output folder %s" % os.path.join(root, d))
+                    dirs.remove(d)
+                for fn in sorted(files):
+                    if self.cancelled.is_set():
+                        return
+                    # M2 packages: alldata.bin is read through its alldata.psb.m index
+                    if fn.lower().endswith(".bin") and (fn[:-4] + ".psb.m") in files:
+                        continue
+                    self._scan_file(os.path.join(root, fn), p)
+        elif os.path.isfile(p):
+            self._scan_file(p, os.path.dirname(p))
+        else:
+            self.log("Not found: %s" % p)
 
     def _scan_file(self, path: str, root: str):
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
@@ -195,7 +241,8 @@ class Scanner:
             return
         self.stats["files"] += 1
         self._current = name
-        self.progress({"file": name, "files": self.stats["files"], "found": len(self.found)})
+        self.progress({"file": name, "files": self.stats["files"], "found": len(self.found),
+                       "input": self.inputs_done + 1, "inputs": self.inputs_total, "saved": self.saved})
         self.log("Scanning %s (%s)" % (name, _human(fb.size)))
         self.ctx.hints = self._hints_for(path)
         before = set(self.found)
@@ -209,6 +256,9 @@ class Scanner:
             for extra in self.ctx.open_files:
                 extra.close()
             self.ctx.open_files = []
+            self.ctx.clear_temp()
+            if self.out_dir:
+                self._save_pending()
 
     def _lock_on(self, blob: Blob, new: List[Found]):
         """Sonic & Knuckles lock-on: emulators join S&K with the cartridge on
@@ -268,6 +318,11 @@ class Scanner:
                 self.releases[self._current] = r
                 self.log("  Release: %s %s" % (releases.label(r), ("· " + r["title"]) if r.get("title") else ""))
         # 1. The whole blob may already be a ROM / BIOS.
+        if depth == 0:
+            self._check_disc(blob)
+        if 0x8000 <= blob.size <= 16 << 20 and (blob.ext in ("rom", "sfc") or getattr(blob, "sound", None)) \
+                and self._split_sound(blob):
+            return
         if blob.size <= WHOLE_LIMIT and self._identify_whole(blob):
             # Big cartridges can carry other ROMs (e.g. Pokemon Stadium holds
             # a Game Boy boot ROM for its emulator), so still look inside.
@@ -333,12 +388,15 @@ class Scanner:
             unpacked = True
             if depth < 3:
                 self.log("  %s → %s: %d item(s)" % (blob.basename or "(data)", u.name, len(children)))
+            containers.pair_sound(children)
             for c in children:
                 if self.cancelled.is_set():
                     return
                 if c.parent is None:
                     c.parent = blob
                 self.process(c, depth + 1)
+                if isinstance(c, TempFileBlob):
+                    c.close()
             if u.exclusive:
                 return
 
@@ -369,6 +427,82 @@ class Scanner:
                        title=os.path.splitext(blob.basename)[0], note="named BIOS (no hash match)")
 
     # ------------------------------------------------------ identification ---
+    def rebuild_sound(self, data: bytes, sound):
+        """(ROM with its samples put back, what was done)."""
+        out, st = snesaudio.restore(data, sound[0], sound[1])
+        what = "Sound put back: %s sample blocks rebuilt from the separate sound data" % format(st["blocks"], ",")
+        if st["missing"]:
+            what += "; %s could not be%s" % (format(st["missing"], ","), "" if sound[1] else
+                                             " (the loop table, a .var file, wasn't with the game)")
+        return out, what
+
+    def _split_sound(self, blob: Blob) -> bool:
+        """SNES games from Nintendo's Virtual Console keep their sound samples in
+        a separate file. Put them back where the switch allows it."""
+        data = blob.data()
+        if not snesaudio.is_stripped(data):
+            return False
+        name = os.path.splitext(blob.basename)[0]
+        title = data[0x7FC0:0x7FD5] if data[0x7FDC] ^ data[0x7FDE] == 0xFF else data[0xFFC0:0xFFD5] \
+            if len(data) > 0xFFDF else b""
+        title = title.decode("ascii", "ignore").strip() if title.isascii() else ""
+        title = title if len(title) > 2 and title.isprintable() else name
+        sound = containers.sound_of(blob)
+        if sound is None:
+            if self.include_unverified:
+                self._emit(data, "snes", "unverified", None, blob, title, changes=[
+                    "Kept as found: its sound samples are stored apart by the Virtual Console, and that file "
+                    "(.pcm) wasn't found next to it"])
+            return True
+        rebuilt, what = self.rebuild_sound(data, sound)
+        fixed, e, changes, _, t = self._normalise(rebuilt, self.db.lookup(rebuilt))
+        if not self.fix["fix_sound"]:
+            target = e.name if e else t
+            if self.include_unverified:
+                self._emit(data, "snes", "unverified", None, blob, target or title, sound=sound, changes=[
+                    "Kept as found: its sound samples are stored apart by the Virtual Console (SNES sound rebuilds are "
+                    "off)" + ("; with them put back it matches %s" % target if target else "")])
+            return True
+        if e is None and not self.include_unverified:
+            return True
+        if e is None and not t:
+            changes.append("No exact match: the collection's copy dropped detail from the quietest samples, "
+                           "or was edited, so some bytes may differ from the cartridge")
+        self._emit(fixed, "snes", "verified" if e else "unverified", e, blob, t or title,
+                   changes=[what] + changes, original=data, sound=sound)
+        return True
+
+    def _set_fixable(self, f: Found):
+        """Note on a result what the switched-off changes would turn it into."""
+        if all(self.fix[k] for k in MATCH_FIXES) or f.size > 64 << 20 or \
+                (f.status != "unverified" and not (f.status == "bios" and f.entry and f.entry.crc is None
+                                                   and "as found" in f.entry.name)):
+            return
+        keep, self.fix = self.fix, dict(self.fix, **{k: True for k in MATCH_FIXES})
+        try:
+            data, e, changes = self.match(f.data, f.sound)
+        finally:
+            self.fix = keep
+        if e is not None and data != f.data:
+            f.fixable = {"name": e.name, "changes": changes}
+
+    def match(self, data: bytes, sound=None):
+        """Every change this scanner's switches allow, for one saved ROM.
+        Returns (data, entry, changes), entry None when nothing matches."""
+        done = []
+        if sound and snesaudio.is_stripped(data):
+            data, what = self.rebuild_sound(data, sound)
+            done.append(what)
+        got = bios_mod.unpatch_at_start(lambda o, n: data[o:o + n]) if bios_mod.PATCHED and len(data) >= 256 else None
+        if got and self.fix["fix_bios"]:
+            b, fixed = got
+            return fixed, Entry(None, len(fixed), None, None, b["name"], b["file"], b["system"], True,
+                                "built-in BIOS list"), [
+                "Restored from the collection's edited BIOS: %d byte(s) put back to the original BIOS values"
+                % _diff_count(data[:len(fixed)], fixed)]
+        data, e, changes, _, _ = self._normalise(data, self.db.lookup(data))
+        return data, (e if e is not None and (is_reference(e) or e.bios) else None), done + changes
+
     def _padded(self, data: bytes):
         """Collections often store cartridge ROMs with the unused end cut off
         (Shining Force in Mega Drive Ultimate Collection). Pad back to the
@@ -388,7 +522,7 @@ class Scanner:
     def _nes_canonical(self, data: bytes, e: Optional[Entry]):
         """Prefer No-Intro's headered NES dump: match the data without its header,
         then rebuild the header No-Intro uses. Only the 16-byte header changes."""
-        hdr = data[:4] == b"NES\x1a"
+        hdr = data[:4] in NES_MAGIC
         body = data[16:] if hdr else data
         eb = self.db.lookup(body) if hdr else e
         if eb is None:
@@ -399,6 +533,8 @@ class Scanner:
             return r[0], r[1], "NES header %s the one No-Intro uses (ROM data unchanged)" % what, eb
         if r:
             return r[0], r[1], "", eb
+        if data[:4] == b"NES\0":
+            return eb, b"NES\x1a" + data[4:], "NES header's marker byte put back (ROM data unchanged)", eb
         if e is None or not is_reference(e):
             return eb, data, "", eb
         return e, data, "", eb
@@ -440,7 +576,7 @@ class Scanner:
                 else:
                     changes.append("Kept as found. Matches %s if %s; padding is off" % (p[0].name, p[2]))
                     title = title or p[0].name
-        if data[:4] == b"NES\x1a" or (e is not None and e.system == "nes"):
+        if data[:4] in NES_MAGIC or (e is not None and e.system == "nes"):
             e2, d2, what, eb = self._nes_canonical(data, e)
             if d2 != data:
                 if self.fix["fix_headers"]:
@@ -454,13 +590,48 @@ class Scanner:
                 e = e2
         return data, e, changes, (orig if data != orig else None), title
 
+    def _check_disc(self, blob: Blob):
+        """Compare a whole disc image with Redump. Only read in full when Redump
+        has a disc of exactly this size."""
+        if not self.options.get("check_discs") or blob.parent is not None or blob.size <= WHOLE_LIMIT \
+                or blob.size not in self.db.disc_sizes:
+            return
+        self.log("  Comparing the whole disc with Redump (%s to read)…" % _human(blob.size))
+        crc, sha, pos, step = 0, hashlib.sha1(), 0, 8 << 20
+        while pos < blob.size:
+            if self.cancelled.is_set():
+                return
+            buf = blob.read(pos, min(step, blob.size - pos))
+            if not buf:
+                return
+            crc = zlib.crc32(buf, crc)
+            sha.update(buf)
+            pos += len(buf)
+            self.progress({"file": "%s (checking the disc, %d%%)" % (self._current, 100 * pos // blob.size)})
+        self.progress({"file": self._current})
+        hit = next((e for e in self.db.by_crc.get(crc & 0xFFFFFFFF, ())
+                    if e.size == blob.size and (e.source or "").startswith("Redump: ")
+                    and (not e.sha1 or e.sha1 == sha.digest())), None)
+        self._disc_result(blob, hit)
+
+    def _disc_result(self, blob: Blob, e: Optional[Entry]):
+        self.discs.append({"input": blob.name, "name": e.name if e else None, "system": e.system if e else None})
+        self.log("  Disc: exact match in Redump · %s" % e.name if e else
+                 "  Disc: no exact match in Redump (a modified, trimmed or undocumented copy). Scanning it anyway")
+
     def _identify_whole(self, blob: Blob) -> bool:
         data = blob.data()
         e = self.db.lookup(data)
+        if e is not None and not data.strip(data[:1]):
+            e = None                    # blank filler matches silent tracks and the like
+        if e is not None and blob.parent is None and (e.source or "").startswith("Redump: "):
+            self._disc_result(blob, e)  # the disc you gave it, not something found in it
+            return False
         data, e, changes, original, title = self._normalise(data, e)
         if e is None and title:
             if self.include_unverified:
-                self._emit(data, None, "unverified", None, blob, title, changes=changes)
+                system = next((x.system for x in self.db.by_name(title) or [] if x.system), None)
+                self._emit(data, system, "unverified", None, blob, title, changes=changes)
             return True
         if e is None:
             b = bios_mod.identify(data)
@@ -630,15 +801,29 @@ class Scanner:
 
     # ------------------------------------------------------------ output ---
     def _emit(self, data: bytes, system, status, entry, blob: Blob, title="", note="",
-              changes=None, original=None):
+              changes=None, original=None, sound=None):
+        if status == "bios" and not self.options.get("save_bios", True):
+            if not self._bios_skipped:
+                self.log("  BIOS files and boot ROMs are not being saved (the switch is off)")
+                self._bios_skipped = True
+            return
         f = Found(bytes(data), system, status, entry, blob.display_path(), title, note)
+        f.sound = sound
         f.changes = [c for c in (changes or []) if c]
         if original is not None:
             self._originals.add(hashlib.sha1(original).hexdigest())
         elif status == "unverified" and f.sha1 in self._originals:
             return      # the as-found bytes of something already fixed: kept with it, not twice
         if original is not None and self.fix["keep_as_found"]:
-            f.original = bytes(original)
+            f.keep_original(original)
+        if entry is not None:
+            f.aka = self.db.other_names(entry, f.data)
+            known = bios_mod.identify(f.data) if status == "bios" else None
+            if known and is_reference(entry):
+                # No-Intro's name, with the file name emulators look for.
+                f.entry = Entry(entry.crc, entry.size, entry.md5, entry.sha1, entry.name, known["file"],
+                                entry.system, True, entry.source)
+                f.aka.append(known["name"])
         old = self.found.get(f.sha1)
         if old:
             src = blob.display_path()
@@ -649,8 +834,14 @@ class Scanner:
                     (old.status == "bios" and status == "verified" and entry is not None and not entry.bios):
                 self.found[f.sha1] = f
                 f.sources = old.sources
+                if f.as_found is None and old.as_found:
+                    f.original, f.as_found, f.changes = old.original, old.as_found, old.changes
+                f.replaces = old.path if old.written else old.replaces
+                self.pending = [x for x in self.pending if x is not old] + [f]
             return
+        self._set_fixable(f)
         self.found[f.sha1] = f
+        self.pending.append(f)
         self.log("  ✓ %s [%s] %s" % (f.display_name(), system_name(system or "bios"), status))
         for c in f.changes:
             self.log("      %s %s" % ("as found:" if c.startswith("Kept as found") else "changed:", c))
@@ -670,47 +861,121 @@ class Scanner:
                                                           system_name(f.system or "zz"),
                                                           f.display_name().lower()))
 
-    def write(self, out_dir: str, dry_run: bool = False) -> dict:
-        out_dir = os.path.expanduser(out_dir)
-        used: Dict[str, str] = {}
-        rows = []
-        for f in self.results():
-            folder = os.path.join(out_dir, f.folder())
-            name = f.filename()
-            target = os.path.join(folder, name)
-            if target in used and used[target] != f.sha1:
-                stem, ext = os.path.splitext(name)
-                target = os.path.join(folder, "%s (%08X)%s" % (stem, f.crc, ext))
-            used[target] = f.sha1
-            f.path = target
+    def _target(self, folder: str, name: str, crc: int, sha1: str, dry_run: bool) -> str:
+        """A path for these bytes that never replaces a different file: one saved
+        earlier in this scan, or one already in the output folder."""
+        stem, ext = os.path.splitext(name)
+        names = [name, "%s (%08X)%s" % (stem, crc, ext)]
+        n = 2
+        while True:
+            if not names:
+                names = ["%s (%08X) %d%s" % (stem, crc, n, ext)]
+                n += 1
+            t = os.path.join(folder, names.pop(0))
+            if self._used.get(t.lower(), sha1) != sha1:
+                continue
+            if not dry_run and os.path.lexists(t) and not _same_file(t, sha1):
+                self.log("  Kept the different file already at %s" % t)
+                continue
+            self._used[t.lower()] = sha1
+            return t
+
+    def _save(self, f: Found, out_dir: str, dry_run: bool):
+        f.path = None
+        target = self._target(os.path.join(out_dir, f.folder()), f.filename(), f.crc, f.sha1, dry_run)
+        if f.original is not None:
+            a = f.as_found
+            a["path"] = None
+            orig = self._target(os.path.join(out_dir, "_As Found", f.folder()), os.path.basename(target),
+                                int(a["crc32"], 16), a["sha1"], dry_run)
             if not dry_run:
-                os.makedirs(folder, exist_ok=True)
-                if not (os.path.exists(target) and _same_file(target, f.sha1)):
-                    tmp = target + ".part"
-                    with open(tmp, "wb") as fh:
-                        fh.write(f.data)
-                    os.replace(tmp, target)
-            if f.original is not None:
-                orig_target = os.path.join(out_dir, "_As Found", f.folder(), name)
-                f.original_path = orig_target
-                if not dry_run:
-                    os.makedirs(os.path.dirname(orig_target), exist_ok=True)
-                    with open(orig_target + ".part", "wb") as fh:
-                        fh.write(f.original)
-                    os.replace(orig_target + ".part", orig_target)
-            rows.append(f.to_dict())
+                _write_file(orig, f.original, a["sha1"])
+                self._save_sound(f, orig)
+            a["path"] = orig
+        if not dry_run:
+            _write_file(target, f.data, f.sha1)
+            if f.original is None and f.as_found is None:
+                self._save_sound(f, target)
+            f.written = True
+            self.saved += 1
+            if f.replaces and f.replaces != target and _same_file(f.replaces, f.sha1):
+                os.remove(f.replaces)       # our own copy under its earlier, less certain name
+        f.path = target
+
+    def _save_sound(self, f: Found, rom_path: str):
+        """The separate sound data belongs with the as-found ROM: without it the
+        samples couldn't be put back later."""
+        if f.sound:
+            stem = os.path.splitext(rom_path)[0]
+            for ext, d in zip((".pcm", ".var"), f.sound):
+                if d:
+                    _write_file(stem + ext, d, hashlib.sha1(d).hexdigest())
+
+    def _save_pending(self, out_dir: Optional[str] = None, dry_run: Optional[bool] = None):
+        out_dir = out_dir or self.out_dir
+        dry_run = self.dry_run if dry_run is None else dry_run
+        if self.save_error or not self.pending:
+            return
+        order = {id(f): i for i, f in enumerate(self.results())}
+        todo = sorted(self.pending, key=lambda f: order[id(f)])
+        n = 0
+        try:
+            for f in todo:
+                self._save(f, out_dir, dry_run)
+                f.free()
+                n += 1
+        except OSError as e:
+            self.save_error = "Couldn't save to %s: %s" % (out_dir, e.strerror or e)
+            self.log("⚠ %s. Stopping; %d ROM(s) saved so far." % (self.save_error, self.saved))
+            self.cancelled.set()
+        self.pending = todo[n:]
+        if n and not dry_run:
+            self.log("  Saved %d ROM(s) to %s" % (n, out_dir))
+            self.progress({"saved": self.saved})
+
+    def write(self, out_dir: str, dry_run: bool = False) -> dict:
+        """Save anything not saved yet, and the report."""
+        out_dir = os.path.abspath(os.path.expanduser(out_dir))
+        self._save_pending(out_dir, dry_run)
+        rows = [f.to_dict() for f in self.results()]
         report = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"),
-                  "output": out_dir, "dry_run": dry_run,
+                  "output": out_dir, "dry_run": dry_run, "saved": self.saved,
+                  "complete": not self.cancelled.is_set(), "error": self.save_error,
+                  "inputs_done": self.inputs_done, "inputs_total": self.inputs_total,
                   "counts": {k: sum(1 for r in rows if r["status"] == k)
                              for k in ("verified", "bios", "unverified")},
                   "warnings": self.ctx.warnings, "results": rows,
+                  "discs": self.discs,
                   "releases": list(self.releases.values()),
                   "databases": self.db.sources[:200]}
         if not dry_run:
-            os.makedirs(out_dir, exist_ok=True)
-            with open(os.path.join(out_dir, "extraction-report.json"), "w", encoding="utf-8") as fh:
-                json.dump(report, fh, indent=2, ensure_ascii=False)
+            try:
+                os.makedirs(out_dir, exist_ok=True)
+                _write_file(os.path.join(out_dir, "extraction-report.json"),
+                            json.dumps(report, indent=2, ensure_ascii=False).encode("utf-8"))
+            except OSError as e:
+                report["error"] = report["error"] or "Couldn't save the report: %s" % (e.strerror or e)
+                self.log("⚠ Couldn't save extraction-report.json: %s" % (e.strerror or e))
         return report
+
+
+def _write_file(path: str, data: bytes, sha1: Optional[str] = None):
+    """Write via a .part file, so a file under its final name is always whole.
+    With sha1, a file that already holds these bytes is left alone."""
+    if sha1 and os.path.exists(path) and _same_file(path, sha1):
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".part"
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def _diff_count(a: bytes, b: bytes) -> int:

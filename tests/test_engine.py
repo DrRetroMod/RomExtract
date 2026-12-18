@@ -5,6 +5,7 @@ Run:  /usr/bin/python3 -m unittest discover -s tests -v
 """
 import io
 import hashlib
+import json
 import os
 import plistlib
 import random
@@ -17,9 +18,9 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from romextractor import app, codecs, crypto, detect, modules  # noqa: E402
+from romextractor import app, codecs, containers, crypto, detect, modules, rework, snesaudio  # noqa: E402
 from romextractor.blob import BytesBlob, FileBlob  # noqa: E402
-from romextractor.db import HashDB  # noqa: E402
+from romextractor.db import Entry, HashDB  # noqa: E402
 from romextractor.scanner import Scanner  # noqa: E402
 
 GAMES = os.path.expanduser("~/Games")
@@ -610,6 +611,287 @@ class Modules(unittest.TestCase):
         self.assertFalse(modules.coverage(c, [dict(row, sources=["x/famicom.arc"])])["active"])
 
 
+class Saving(unittest.TestCase):
+    """Results are saved after each input, then their memory is freed."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = t.name
+        self.out = os.path.join(t.name, "out")
+        self.lines = []
+
+    def rom(self, i, name=None, size=0x20000):
+        d = bytearray(os.urandom(size))
+        d[0x100:0x110] = b"SEGA MEGA DRIVE "
+        d[0x150:0x180] = (b"TEST GAME %d" % i).ljust(0x30)
+        d[0x1A0:0x1A4] = bytes(4)
+        d[0x1A4:0x1A8] = (size - 1).to_bytes(4, "big")
+        p = os.path.join(self.dir, name or "game%d.md0" % i)
+        with open(p, "wb") as f:
+            f.write(d)
+        return p, bytes(d)
+
+    def scanner(self, db=None, **opts):
+        return Scanner(db or HashDB(), crypto.Keyring(), dict({"out_dir": self.out}, **opts), log=self.lines.append)
+
+    def files(self, root=None):
+        return sorted(os.path.relpath(os.path.join(r, f), root or self.out)
+                      for r, _d, fs in os.walk(root or self.out) for f in fs)
+
+    def test_saved_after_each_game(self):
+        paths = [self.rom(i)[0] for i in range(3)]
+        sc = self.scanner()
+        seen, scan_file = [], sc._scan_file
+
+        def spy(*a):
+            scan_file(*a)
+            seen.append(len(self.files()))
+            self.assertTrue(all(f.data is None for f in sc.found.values()))
+        sc._scan_file = spy
+        sc.scan_paths(paths)
+        self.assertEqual(seen, [1, 2, 3])
+        rep = sc.write(self.out)
+        self.assertEqual((rep["saved"], rep["inputs_done"], rep["complete"]), (3, 3, True))
+        for r in rep["results"]:
+            with open(r["path"], "rb") as f:
+                self.assertEqual(hashlib.sha1(f.read()).hexdigest(), r["sha1"])
+
+    def test_stop_keeps_what_was_found(self):
+        paths = [self.rom(i)[0] for i in range(3)]
+        sc = self.scanner()
+        scan_file = sc._scan_file
+        sc._scan_file = lambda *a: (scan_file(*a), sc.cancelled.set())
+        sc.scan_paths(paths)
+        rep = sc.write(self.out)
+        self.assertEqual((rep["saved"], rep["inputs_done"], rep["inputs_total"], rep["complete"]), (1, 0, 3, False))
+
+    def test_preview_writes_nothing(self):
+        sc = self.scanner(dry_run=True)
+        sc.scan_paths([self.rom(1)[0]])
+        rep = sc.write(self.out, dry_run=True)
+        self.assertEqual(rep["counts"]["unverified"], 1)
+        self.assertTrue(rep["results"][0]["path"])
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_never_replaces_a_different_file(self):
+        (p1, d1), (p2, d2) = self.rom(1), self.rom(2)
+        db = HashDB()
+        for d in (d1, d2):
+            db.add([Entry(zlib.crc32(d), len(d), None, None, "Same Name", "Same Name.md", "md", False, "No-Intro")])
+        for p in (p1, p2, p1, p2):      # separate runs into one folder
+            sc = self.scanner(db)
+            sc.scan_paths([p])
+            sc.write(self.out)
+        got = [f for f in self.files() if f.endswith(".md")]
+        self.assertEqual(len(got), 2)
+        self.assertEqual({open(os.path.join(self.out, f), "rb").read() for f in got}, {d1, d2})
+
+    def test_full_disk(self):
+        from unittest import mock
+        from romextractor import scanner as scmod
+        paths = [self.rom(i)[0] for i in range(4)]
+        real, n = scmod._write_file, []
+
+        def full(path, data, sha1=None):
+            n.append(path)
+            if len(n) > 2:
+                raise OSError(28, "No space left on device")
+            return real(path, data, sha1)
+        sc = self.scanner()
+        with mock.patch.object(scmod, "_write_file", full):
+            sc.scan_paths(paths)
+            rep = sc.write(self.out)
+        self.assertIn("No space left", rep["error"])
+        self.assertEqual((rep["saved"], rep["inputs_done"]), (2, 2))
+        self.assertEqual([r["path"] for r in rep["results"] if not r["path"]], [None])
+        self.assertFalse([f for f in self.files() if f.endswith(".part")])
+
+    def test_output_inside_input_is_not_scanned(self):
+        self.rom(1)
+        for _ in range(2):
+            sc = self.scanner()
+            sc.scan_paths([self.dir])
+            rep = sc.write(self.out)
+        self.assertEqual(sc.stats["files"], 1)
+        self.assertEqual(len(rep["results"][0]["sources"]), 1)
+
+    def test_better_identity_moves_the_file(self):
+        p, d = self.rom(1)
+        sc = self.scanner()
+        sc.scan_paths([p])
+        self.assertTrue(self.files()[0].startswith("_Unverified"))
+        from romextractor.blob import BytesBlob
+        sc._emit(d, "md", "verified", Entry(zlib.crc32(d), len(d), None, None, "Good", "Good.md", "md", False,
+                                            "No-Intro"), BytesBlob(d, "x"))
+        rep = sc.write(self.out)
+        self.assertEqual([os.path.basename(f) for f in self.files()], ["Good.md", "extraction-report.json"])
+        self.assertEqual(rep["counts"]["verified"], 1)
+
+    def test_7z_temp_is_in_output_and_removed(self):
+        from unittest import mock
+        from romextractor import containers
+        tool = containers._sevenz_tool()
+        if not tool:
+            self.skipTest("7-Zip not installed")
+        import subprocess
+        p, d = self.rom(1)
+        arc = os.path.join(self.dir, "pack.7z")
+        subprocess.run([tool, "a", arc, p], capture_output=True, check=True)
+        for dry in (False, True):
+            self.out = os.path.join(self.dir, "out-%s" % dry)
+            seen = []
+            sc = self.scanner(dry_run=dry)
+            real = containers.Context.clear_temp
+            with mock.patch.object(containers.Context, "clear_temp", autospec=True,
+                                   side_effect=lambda c: (seen.append(c._tmp), real(c))[1]):
+                sc.scan_paths([arc])
+            rep = sc.write(self.out, dry_run=dry)
+            self.assertEqual(rep["results"][0]["sha1"], hashlib.sha1(d).hexdigest())
+            tmp = [t for t in seen if t]
+            self.assertTrue(tmp and tmp[0].startswith(self.out + os.sep))
+            self.assertFalse(os.path.exists(tmp[0]))
+            self.assertEqual(os.path.exists(self.out), not dry)
+        with mock.patch.object(containers.shutil, "disk_usage", lambda p: mock.Mock(free=1 << 20)):
+            sc = self.scanner()
+            sc.scan_paths([arc])
+        self.assertTrue(any("temporary space" in w for w in sc.ctx.warnings))
+
+    def test_stale_temp(self):
+        dead, live, other = ".romextract-temp-99999999-a", ".romextract-temp-%d-b" % os.getppid(), "mine"
+        for n in (dead, live, other):
+            os.makedirs(os.path.join(self.out, n))
+        self.scanner().scan_paths([])
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([live, other]))
+
+
+class DailyDats(unittest.TestCase):
+    """The updater, against a made-up release (nothing is downloaded)."""
+
+    def setUp(self):
+        from romextractor import dats
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root, self.dats, self.urls = t.name, dats, []
+        self.body = os.urandom(0x4000)
+        self.hdr = bytes.fromhex("4E45531A010002080000070000000001")
+        self.files = {"No-Intro": self.zip(self.nes("Game One (USA)"), "Nintendo - Nintendo Entertainment System "
+                                           "(Headered) (20260101-000000).dat"),
+                      "Redump": self.zip(self.filler(), "Sony - PlayStation - Datfile (1) (2026-01-01 00-00-00).dat")}
+
+    def rom(self, name, data, extra=""):
+        return '<game name="%s"><rom name="%s.nes" size="%d" crc="%08x" sha1="%s" %s/></game>' % (
+            name, name, len(data), zlib.crc32(data), hashlib.sha1(data).hexdigest(), extra)
+
+    def filler(self):
+        return "".join('<game name="F%d"><rom name="F%d.bin" size="%d" crc="%08x"/></game>' % (i, i, 5000 + i, i)
+                       for i in range(1100))
+
+    def nes(self, name):
+        return self.rom(name, self.hdr + self.body, 'header="%s"' % self.hdr.hex(" ")) + \
+            self.rom("[BIOS] Thing (World)", b"b" * 512) + self.filler()
+
+    def zip(self, games, name):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr(name, "<datafile><header><name>x</name></header>%s</datafile>" % games)
+        return b.getvalue()
+
+    def update(self, corrupt=False, offline=False):
+        import json
+        from unittest import mock
+
+        def opener(url, timeout):
+            self.urls.append(url)
+            if offline:
+                raise OSError("offline")
+            if url == self.dats.API:
+                return io.BytesIO(json.dumps({"tag_name": "t", "assets": [
+                    {"name": self.dats.ASSETS[k], "size": len(v), "digest": "sha256:" + hashlib.sha256(v).hexdigest(),
+                     "updated_at": "2026-01-01T00:00:00Z", "browser_download_url": self.dats.DOWNLOADS + k}
+                    for k, v in self.files.items()]}).encode())
+            d = self.files[url.rsplit("/", 1)[1]]
+            return io.BytesIO(b"x" + d[1:] if corrupt else d)
+        d = self.dats.Dats(self.root)
+        self.urls.clear()
+        with mock.patch.object(self.dats, "_open", opener):
+            return d, d.update()
+
+    def test_update_only_downloads_changes(self):
+        d, changed = self.update()
+        self.assertEqual(changed, ["No-Intro", "Redump"])
+        self.assertEqual(self.update()[1], [])
+        self.assertEqual(len(self.urls), 1)
+        self.files["No-Intro"] = self.zip(self.nes("Game One (USA) (Rev 1)"), "Nintendo - Nintendo Entertainment "
+                                          "System (Headered) (20260102-000000).dat")
+        d, changed = self.update()
+        self.assertEqual(changed, ["No-Intro"])
+        names = [e.name for e in dict(d.load())["No-Intro daily DATs (2026-01-01)"]]
+        self.assertIn("Game One (USA) (Rev 1)", names)
+        self.assertFalse([f for f in os.listdir(self.root) if f.endswith(".part")])
+
+    def test_bundled_dats(self):
+        d, _ = self.update()
+        packed, mine = os.path.join(self.root, "packed"), os.path.join(self.root, "mine")
+        d.export(packed)
+        self.assertFalse([f for f in os.listdir(packed) if f.endswith(".zip")])
+        m = self.dats.Dats(mine)
+        m.seed(packed)
+        self.assertEqual(len(m.load()), 2)
+        s = m.state()
+        s["sets"]["Redump"].update(tag="z-newer", date="2030-01-01")
+        m._save_state(s)
+        m.seed(packed)                  # never goes back to older ones
+        self.assertEqual(m.installed()["Redump"]["date"], "2030-01-01")
+        m.seed(os.path.join(self.root, "nowhere"))
+
+    def test_bad_download_keeps_the_old_dats(self):
+        self.update()
+        self.files["No-Intro"] = self.zip(self.nes("New Name (USA)"), "Nintendo - Nintendo Entertainment System "
+                                          "(Headered) (20260102-000000).dat")
+        for kw in ({"corrupt": True}, {"offline": True}):
+            with self.assertRaises(self.dats.DatError):
+                self.update(**kw)
+            got = self.dats.Dats(self.root).load()
+            self.assertEqual(len(got), 2)
+            self.assertIn("Game One (USA)", [e.name for e in got[0][1]])
+        self.assertFalse([f for f in os.listdir(self.root) if f.endswith(".part")])
+
+    def test_names_headers_and_bios(self):
+        from romextractor.db import is_reference
+        d, _ = self.update()
+        db = HashDB()
+        for label, ents in d.load():
+            db.add(ents, label)
+        bios = db.lookup(b"b" * 512)
+        self.assertTrue(bios.bios and is_reference(bios))
+        db.add([Entry(zlib.crc32(self.body), len(self.body), None, None, "Game One (USA)", "Game One (USA).unh",
+                      "nes", False, "No-Intro: x")])
+        bad = b"NES\x1a" + bytes([1, 0, 0xF0, 0xF0]) + bytes(8)
+        rows = scan(bad + self.body, "a.nes", db)
+        self.assertEqual(rows[0]["sha1"], hashlib.sha1(self.hdr + self.body).hexdigest())
+        self.assertEqual(rows[0]["file"], "Game One (USA).nes")
+
+    def test_redump_disc_is_reported_not_copied(self):
+        data = os.urandom(0x8000)
+        db = HashDB()
+        db.add([Entry(zlib.crc32(data), len(data), None, None, "Disc (Europe)", "Disc (Europe).iso", "Nintendo - Wii",
+                      False, "Redump: Nintendo - Wii")])
+        with tempfile.NamedTemporaryFile(suffix=".iso") as f:
+            f.write(data)
+            f.flush()
+            sc = Scanner(db, crypto.Keyring(), {"check_discs": True}, log=lambda m: None)
+            sc.scan_paths([f.name])
+            rep = sc.write("/nonexistent", dry_run=True)
+            self.assertEqual((rep["results"], rep["discs"][0]["name"]), ([], "Disc (Europe)"))
+            from unittest import mock
+            from romextractor import scanner as scmod
+            with mock.patch.object(scmod, "WHOLE_LIMIT", 0x1000):   # a big disc, read in pieces
+                sc = Scanner(db, crypto.Keyring(), {"check_discs": True}, log=lambda m: None)
+                sc.scan_paths([f.name])
+                self.assertEqual(sc.discs[0]["name"], "Disc (Europe)")
+
+
 class Logs(unittest.TestCase):
     def test_scan_log(self):
         import tempfile
@@ -686,3 +968,158 @@ class RealData(unittest.TestCase):
         v64 = codecs.byteswap16(rom)
         rows = scan(os.urandom(0x900) + v64, "main.dol", db=full_db())
         self.assertTrue(any(r["status"] == "verified" and r["system"] == "n64" for r in rows), rows)
+
+
+class SnesSound(unittest.TestCase):
+    """SNES games whose sound samples the Virtual Console stores apart."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir, self.out = t.name, os.path.join(t.name, "out")
+        rnd = random.Random(7)
+        rom = bytearray(rnd.randbytes(0x80000) if hasattr(rnd, "randbytes") else
+                        bytes(rnd.getrandbits(8) for _ in range(0x80000)))
+        rom[0x7FC0:0x7FD5] = b"SOUND TEST GAME      "
+        rom[0x7FD5:0x7FDC] = b"\x20\x00\x09\x00\x01\x01\x00"
+        rom[0x7FDC:0x7FE0] = b"\x34\x12\xcb\xed"
+        pcm, at, p1, p2 = b"", 0x20000, 0, 0
+        stripped, self.loops = bytearray(rom), b""
+        for k in range(40):             # shift 8, filter 0 and 1, odd nibbles: one encoding only
+            f = k & 1
+            nib = [rnd.randrange(16) | 1 for _ in range(16)]
+            out = []
+            for n in nib:
+                v = ((n - 16 if n > 7 else n) << 8) >> 1
+                v = v + (p1 + ((-p1) >> 4) if f else 0)
+                p2, p1 = p1, v
+                out.append(v * 2)
+            end = 1 if k == 39 else 0
+            rom[at:at + 9] = bytes([0x80 | f << 2 | end]) + bytes(nib[i] << 4 | nib[i + 1] for i in range(0, 16, 2))
+            if k == 20:                 # a loop block: its position is in the table
+                self.loops = bytes([rom[at], 0, 0]) + (k * 16).to_bytes(3, "little")
+                stripped[at:at + 9] = b"PCMF" + (0).to_bytes(3, "little") + bytes([0x10 | f << 2 | end, 0])
+            else:
+                stripped[at:at + 9] = b"PCMF" + (k * 16).to_bytes(3, "little") + bytes([f << 2 | end, 0])
+            pcm += struct.pack(">16h", *out)
+            at += 9
+        self.rom, self.stripped, self.pcm = bytes(rom), bytes(stripped), pcm
+        self.db = HashDB()
+        self.db.add([Entry(zlib.crc32(self.rom), len(self.rom), None, hashlib.sha1(self.rom).digest(),
+                          "Sound Test (World)", None, "snes", False, "No-Intro: test")])
+
+    def put(self, folder, **files):
+        os.makedirs(os.path.join(self.dir, folder), exist_ok=True)
+        for ext, d in files.items():
+            with open(os.path.join(self.dir, folder, "SF_test." + ext), "wb") as f:
+                f.write(d)
+        return os.path.join(self.dir, folder)
+
+    def scan(self, path, **opts):
+        sc = Scanner(self.db, crypto.Keyring(), dict({"out_dir": self.out}, **opts), log=lambda m: None)
+        sc.scan_paths([path])
+        return sc.write(self.out)
+
+    def test_restore(self):
+        self.assertTrue(snesaudio.is_stripped(self.stripped))
+        out, st = snesaudio.restore(self.stripped, self.pcm, self.loops)
+        self.assertEqual(out, self.rom)
+        self.assertEqual((st["blocks"], st["missing"]), (40, 0))
+
+    def test_missing_parts_never_crash(self):
+        out, st = snesaudio.restore(self.stripped, self.pcm[:100])
+        self.assertEqual(len(out), len(self.rom))
+        self.assertGreater(st["missing"], 30)
+
+    def test_folder_with_rom_pcm_var(self):
+        rep = self.scan(self.put("in", rom=self.stripped, pcm=self.pcm, var=self.loops))
+        r, = rep["results"]
+        self.assertEqual((r["status"], r["name"]), ("verified", "Sound Test (World)"))
+        self.assertIn("Sound put back", r["changes"][0])
+        kept = r["as_found"]["path"]
+        with open(kept, "rb") as f:
+            self.assertEqual(f.read(), self.stripped)
+        with open(os.path.splitext(kept)[0] + ".pcm", "rb") as f:
+            self.assertEqual(f.read(), self.pcm)
+
+    def test_switched_off_then_made_to_match(self):
+        rep = self.scan(self.put("in", rom=self.stripped, pcm=self.pcm, var=self.loops), fix_sound=False)
+        r, = rep["results"]
+        self.assertEqual(r["status"], "unverified")
+        self.assertEqual(r["fixable"]["name"], "Sound Test (World)")
+        with open(r["path"], "rb") as f:
+            self.assertEqual(f.read(), self.stripped)
+        sc = rework.matcher(self.db, [])
+        item, = rework.check(self.out, sc)["items"]
+        self.assertEqual(item["state"], "fix")
+        before = open(r["path"], "rb").read()
+        res = rework.apply(self.out, sc, [r["path"]])
+        self.assertEqual((len(res["made"]), res["errors"]), (1, []))
+        with open(res["made"][0]["path"], "rb") as f:
+            self.assertEqual(f.read(), self.rom)
+        self.assertEqual(open(r["path"], "rb").read(), before)
+        self.assertEqual(rework.check(self.out, sc)["items"][0]["state"], "done")
+        rework.update_saved_report(self.out, res["made"], [])
+        with open(os.path.join(self.out, "extraction-report.json")) as f:
+            saved = json.load(f)
+        self.assertEqual(saved["counts"]["verified"], 1)
+        self.assertEqual(saved["results"][0]["matched_as"], "Sound Test (World)")
+
+    def test_only_files_in_the_output_folder(self):
+        other = self.put("elsewhere", sfc=self.stripped, pcm=self.pcm, var=self.loops)
+        res = rework.apply(self.out, rework.matcher(self.db, []), [os.path.join(other, "SF_test.sfc")])
+        self.assertEqual((res["made"], len(res["errors"])), ([], 1))
+
+    def test_smash_masterpiece(self):
+        a = 0x30 + len(self.stripped)
+        b, c = a + len(self.pcm), a + len(self.pcm) + len(self.loops)
+        d = b"\0\1\0\0" + struct.pack("<5I", c + 32, 0x30, a, b, c) + bytes(12) + b"JTSE" + bytes(8) \
+            + self.stripped + self.pcm + self.loops + bytes(32)
+        blob = containers._smash_snes(d, "JTSE", BytesBlob(b"", "dt00"))
+        sc = Scanner(self.db, crypto.Keyring(), {}, log=lambda m: None)
+        sc.process(blob, 1)
+        self.assertEqual([f.status for f in sc.found.values()], ["verified"])
+
+    def test_smash_nes_header(self):
+        body = bytes(random.Random(3).getrandbits(8) for _ in range(0x6000))
+        db = HashDB()
+        db.add([Entry(zlib.crc32(body), len(body), None, None, "Altered Header (USA)", "Altered Header (USA).nes", "nes",
+                      False, "No-Intro: test")])
+        rom = b"NES\0\1\1\1" + bytes(9) + body
+        end = 0x30 + len(rom)
+        d = bytes(4) + struct.pack("<5I", end + 32, 0x30, end, end + 32, 0) + bytes(8) + b"FTSE" + bytes(12) + rom + bytes(32)
+        blob, = containers._smash_nes(d, "FTSE", BytesBlob(b"", "dt00"))
+        for on, status in ((True, "verified"), (False, "unverified")):
+            sc = Scanner(db, crypto.Keyring(), {"fix_headers": on}, log=lambda m: None)
+            sc.process(blob, 1)
+            f, = sc.found.values()
+            self.assertEqual((f.status, f.system, f.display_name()), (status, "nes", "Altered Header (USA)"))
+            self.assertEqual(f.data[16:], body)
+
+    def test_bios_switch(self):
+        sc = Scanner(HashDB(), crypto.Keyring(), {"save_bios": False}, log=lambda m: None)
+        sc._emit(b"x" * 256, "gb", "bios", None, BytesBlob(b"", "a"), title="boot")
+        self.assertEqual(sc.found, {})
+        sc = Scanner(HashDB(), crypto.Keyring(), {}, log=lambda m: None)
+        sc._emit(b"x" * 256, "gb", "bios", None, BytesBlob(b"", "a"), title="boot")
+        self.assertEqual(len(sc.found), 1)
+
+    def test_lzh8(self):
+        # Literal tree: root with leaves 'A' and "copy 3"; distance tree: root with leaves 0 and 1.
+        data = b"\x40" + (7).to_bytes(3, "little") + (1).to_bytes(2, "little")
+        data += int("".join(format(v, "09b") for v in (0x180, 0x41, 0x100)).ljust(48, "0"), 2).to_bytes(6, "big")
+        data += b"\0" + int("".join(format(v, "05b") for v in (0x18, 0, 1)).ljust(24, "0"), 2).to_bytes(3, "big")
+        # A, copy 3 from 1 back, copy 3 from 1 back
+        data += int("0" "10" "10".ljust(8, "0"), 2).to_bytes(1, "big") + bytes(8)
+        self.assertEqual(codecs.lzh8_decompress(data), b"A" * 7)
+        for bad in (data[:6], b"\x40\xff\xff\xff" + bytes(40)):
+            with self.assertRaises((ValueError, IndexError, codecs.CodecError)):
+                codecs.lzh8_decompress(bad)
+
+    def test_unreadable_folder_is_reported(self):
+        d = self.put("locked", rom=self.stripped)
+        os.chmod(d, 0)
+        self.addCleanup(os.chmod, d, 0o700)
+        if os.access(d, os.R_OK):
+            self.skipTest("running as root")
+        self.assertIn("Can't read", " ".join(self.scan(d)["warnings"]))
