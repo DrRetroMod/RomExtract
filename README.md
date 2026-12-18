@@ -149,6 +149,32 @@ A collection file looks like this:
 
 A game that needs its own decoder can be added as a `.py` file with `MODULE = {...}` and a `register(api)` function that adds an unpacker. `collections/colecovision_flashback.py` is a working example.
 
+## Game libraries (ES-DE, LaunchBox, No-Intro folders)
+
+Add the root of a game library instead of single games:
+
+- **ES-DE**: `ROMs/gc`, `ROMs/switch`, `ROMs/ps2`… (the short system names)
+- **LaunchBox**: `Games/Nintendo GameCube`, `Games/Sony Playstation 2`…
+- **Maker - System** folders, as No-Intro and Redump name their sets: `Nintendo - GameCube`, `Sony - Sony PlayStation 2`, `Windows`…
+
+RomExtract recognises each system folder, skips cartridge systems (their games are the ROMs themselves), and by default scans only the games whose name points to a collection (Animal Crossing, Kirby's Dream Collection, Pokémon Stadium…). The results list each game with what was found in it and how it compares with its collection's checklist. To scan every game on systems that can hold collections, tick **Scan every game in a library** (`--all-games` on the command line).
+
+## Preservation
+
+Every ROM is available exactly as it was found. Anything RomExtract changes to reach the No-Intro / Redump dump is a switch, is written in the log as it happens, is listed on the result and in `extraction-report.json`, and the original bytes are kept in `_As Found`:
+
+| Switch | Default |
+|---|---|
+| Fix NES headers | on |
+| Pad trimmed ROMs | on |
+| Undo known collection edits | on |
+| Build reconstructions (extra files) | on |
+| Keep as-found copies | on |
+| Restore patched BIOS files | off |
+| Derive BIOS files | off |
+
+`--as-found` turns every change off. Names come from No-Intro and Redump first; TOSEC is only used to recognise files.
+
 ## BIOS and boot ROMs
 
 Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel or the Game Boy Pocket boot ROM in Pokémon Stadium. RomExtract saves any it finds under `BIOS/<System>/`.

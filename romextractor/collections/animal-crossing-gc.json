@@ -7,6 +7,8 @@
   "needs": [],
   "status": "supported",
   "match": [
+    "animal crossing",
+    "doubutsu no mori",
     "gafe01",
     "gafp01",
     "gafu01",
@@ -185,8 +187,8 @@
       "ids": [
         "GAFE01"
       ],
-      "tested": false,
-      "notes": "Not checked against a real disc yet; the list shown is the European one."
+      "tested": true,
+      "notes": "Checked on the USA disc: the same 34 games, the FDS BIOS and the GBA island programs as the European one."
     },
     {
       "label": "Australia",

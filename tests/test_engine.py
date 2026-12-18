@@ -602,10 +602,49 @@ class Modules(unittest.TestCase):
 
     def test_coverage(self):
         c = next(c for c in modules.load_collections() if c.id == "animal-crossing-gc")
-        cov = modules.coverage(c, [{"name": "Excitebike (Japan, USA) (En) (Animal Crossing)",
-                                    "status": "verified", "sources": ["x/famicom.arc"]}])
+        row = {"name": "Excitebike (Japan, USA) (En) (Animal Crossing)", "status": "verified"}
+        cov = modules.coverage(c, [dict(row, sources=["Animal Crossing (USA).iso › famicom.arc"])])
         self.assertTrue(cov["active"])
         self.assertEqual(cov["found"], 1)
+        # One shared title from some other input doesn't make the module show up.
+        self.assertFalse(modules.coverage(c, [dict(row, sources=["x/famicom.arc"])])["active"])
+
+
+class Libraries(unittest.TestCase):
+    def _tree(self, layout):
+        import tempfile
+        root = tempfile.mkdtemp()
+        for folder, files in layout.items():
+            os.makedirs(os.path.join(root, folder), exist_ok=True)
+            for f in files:
+                open(os.path.join(root, folder, f), "wb").write(b"x" * 32)
+        return root
+
+    def _plan(self, root):
+        from romextractor import library
+        return library.plan(root, modules.load_collections(log=lambda m: None), log=lambda m: None)
+
+    def test_esde(self):
+        r = self._plan(self._tree({"roms/gc": ["Animal Crossing (USA, Canada).rvz", "Other Game (USA).rvz"],
+                                   "roms/nes": ["Excitebike (Japan, USA) (En).nes"], "roms/gc/media": []}))
+        self.assertEqual(r["kind"], "es-de")
+        self.assertEqual([g["collections"] for g in r["games"]], [["animal-crossing-gc"]])
+        self.assertEqual(r["skipped"][0]["system"], "nes")
+
+    def test_launchbox(self):
+        r = self._plan(self._tree({"Games/Nintendo Wii": ["Kirby's Dream Collection - Special Edition (USA).iso"],
+                                   "Games/Nintendo GameCube": []}))
+        self.assertEqual(r["kind"], "launchbox")
+        self.assertEqual(r["games"][0]["collections"], ["kirby-dream-collection"])
+
+    def test_maker_system(self):
+        r = self._plan(self._tree({"Nintendo - Nintendo GameCube": ["Legend of Zelda, The - Collector's Edition (Europe).iso"],
+                                   "Sony - PlayStation 2": ["Sonic Mega Collection Plus (Europe).iso"],
+                                   "Nintendo - Nintendo DS": ["Metroid Prime - Hunters (Europe).nds"],
+                                   "Windows": []}))
+        self.assertEqual(r["kind"], "no-intro")
+        got = {g["system"]: g["collections"] for g in r["games"]}
+        self.assertEqual(got, {"gc": ["zelda-collectors-edition"], "ps2": ["sonic-mega-collection-plus"]})
 
 
 @unittest.skipUnless(os.path.exists(EMERALD), "real GBA ROM not present")

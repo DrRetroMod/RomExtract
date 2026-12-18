@@ -7,8 +7,7 @@
   "needs": [],
   "status": "supported",
   "match": [
-    "neogeo pocket color selection",
-    "ngpc"
+    "neogeo pocket color selection"
   ],
   "expected": [
     "Baseball Stars Color",

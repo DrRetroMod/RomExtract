@@ -10,8 +10,7 @@
   "status": "supported",
   "match": [
     "mega collection plus",
-    "slus_210",
-    "sles_52"
+    "sonic mega collection plus"
   ],
   "expected": [
     "Dr. Robotnik's Mean Bean Machine (USA, Europe)",

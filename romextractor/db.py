@@ -38,13 +38,35 @@ class Entry:
 
     def filename(self, default_ext="bin"):
         if self.rom_name:
-            return os.path.basename(self.rom_name.replace("\\", "/"))
+            fn = os.path.basename(self.rom_name.replace("\\", "/"))
+            if fn.lower().endswith(".unh"):        # No-Intro's headerless NES naming
+                fn = fn[:-4] + ".nes"
+            return fn
         return "%s.%s" % (self.name, default_ext)
 
     def to_dict(self):
         return {"name": self.name, "file": self.rom_name, "system": self.system,
                 "size": self.size, "crc": "%08x" % self.crc if self.crc is not None else None,
                 "bios": self.bios, "source": self.source}
+
+
+_TOSEC_DATE = re.compile(r"\((19|20)[0-9x]{2}(-[0-9]{2}){0,2}\)")
+
+
+def is_reference(e: "Entry") -> bool:
+    """A preservation-database dump (No-Intro / Redump, directly or through
+    RetroArch), as opposed to a collection's own names (RED-Project DATs,
+    module tables) or TOSEC/GoodTools entries."""
+    src = (e.source or "").lower()
+    if not (src.startswith("retroarch") or "no-intro" in src or "redump" in src or "nointro" in src):
+        return False
+    return not not_no_intro(e)
+
+
+def not_no_intro(e: "Entry") -> bool:
+    """TOSEC/GoodTools-style entries (dates, [h] flags) that RetroArch mixes in."""
+    rn = e.rom_name or e.name or ""
+    return bool(_TOSEC_DATE.search(rn) or "[" in rn)
 
 
 # ------------------------------------------------------ minimal msgpack ---
@@ -265,6 +287,7 @@ class HashDB:
             if e.system and e.size:
                 self.sizes[e.system].add(e.size)
             self.count += 1
+        self._names = None
         if label:
             self.sources.append("%s (%d)" % (label, len(entries)))
 
@@ -274,6 +297,10 @@ class HashDB:
         if crc is None:
             crc = zlib.crc32(data) & 0xFFFFFFFF
         cands = [e for e in self.by_crc.get(crc, ()) if e.size == size]
+        if len(cands) > 1:
+            # Same dump listed by several databases: No-Intro-style names first.
+            # Module tables only fill gaps: a database entry for the same dump wins.
+            cands.sort(key=lambda e: (not is_reference(e), not_no_intro(e), e.source.startswith("Module:")))
         if cands:
             sha = md5 = None
             best = None
@@ -297,6 +324,17 @@ class HashDB:
             if e and (e.size in (0, None) or e.size == size):
                 return e
         return None
+
+    def by_name(self, name: str) -> List[Entry]:
+        """Entries with this game name (built on first use)."""
+        idx = getattr(self, "_names", None)
+        if idx is None:
+            idx = defaultdict(list)
+            for es in self.by_crc.values():
+                for e in es:
+                    idx[e.name].append(e)
+            self._names = idx
+        return idx.get(name, [])
 
     def sizes_for(self, systems) -> List[int]:
         s = set()
