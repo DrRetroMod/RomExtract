@@ -40,6 +40,24 @@ def _ascii(b: bytes) -> str:
     return " ".join("".join(c if 32 <= ord(c) < 127 else " " for c in s).split())
 
 
+def reorders(data: bytes):
+    """Yield (data in normal order, what was done) for a ROM file stored in
+    another order: by its header, then simply with its bytes swapped."""
+    for magic, tf, note in _N64_MAGICS:
+        if tf and data[:4] == magic:
+            yield tf(data), order_note(note)
+            return
+    if len(data) > 512 and (len(data) - 512) % 16384 == 0 and data[8:10] == b"\xAA\xBB":
+        yield codecs.smd_deinterleave(data), order_note("SMD interleaved")
+        return
+    if len(data) % 2 == 0:
+        yield codecs.byteswap16(data), order_note("word-swapped")
+
+
+def order_note(note: str) -> str:
+    return "Put in normal byte order (it was stored %s)" % (note or "word-swapped")
+
+
 # ------------------------------------------------------------------ NES ---
 def detect_nes(blob: Blob, limit: int) -> Iterator[Candidate]:
     for pos in blob.iter_find(b"NES\x1a", limit=limit):
@@ -391,6 +409,7 @@ _GB_BOOT = (
     (bytes.fromhex("31FEFFAF21FF9F32CB7C20FB"), 0x100),   # DMG / MGB
     (bytes.fromhex("31FEFF3E01E0FF"), 0x100),             # DMG0
     (bytes.fromhex("31FEFF3E02C37C00"), 0x900),           # CGB
+    (bytes.fromhex("31FEFF3E80E0680E69AF0640"), 0x3F0),   # CGB, Pokemon Stadium 2's own
 )
 
 
@@ -399,7 +418,7 @@ def detect_gb_boot(blob: Blob, limit: int) -> Iterator[Candidate]:
     for sig, size in _GB_BOOT:
         for pos in blob.iter_find(sig, limit=limit):
             if pos + size <= blob.size:
-                yield Candidate(["gb"], pos, size, exact=True, strong=False, title="GB boot ROM")
+                yield Candidate(["gb"] if size == 0x100 else ["gbc", "gb"], pos, size, exact=True, strong=False, title="GB boot ROM")
 
 
 _SK2CHIP = bytes.fromhex("4ff8fe0031fc4ef9fff021fc00300106")

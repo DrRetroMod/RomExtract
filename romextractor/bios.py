@@ -14,6 +14,8 @@ KNOWN = {
     "a860e8c0b6d573d191e4ec7db1b1e4f6": ("gba_bios.bin", "gba", "Game Boy Advance BIOS"),
     "32fbbd84168d3482956eb3c5051637f5": ("gb_bios.bin", "gb", "Game Boy boot ROM (DMG)"),
     "dbfce9db9deaa2567f6a84fde55f9680": ("gbc_bios.bin", "gbc", "Game Boy Color boot ROM"),
+    # Only in Pokemon Stadium 2: 1,008 bytes, with no startup animation.
+    "99ef61da48d0d05b5337b237543bc1e8": ("cgb_boot_stadium2.bin", "gbc", "Pokemon Stadium 2 GBC boot ROM"),
     "71a378e71ff30b2d8a1f02bf5c7896aa": ("mgb_boot.bin", "gb", "Game Boy Pocket boot ROM (MGB)"),
     "a8f84a0ac44da5d3f0ee19f9cea80a8c": ("dmg0_boot.bin", "gb", "Game Boy boot ROM (early DMG0)"),
     "d574d4f9c12f305074798f54c091a8b4": ("sgb_boot.bin", "gb", "Super Game Boy boot ROM"),

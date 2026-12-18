@@ -750,6 +750,9 @@ def _scc_games(b: Blob):
     return []
 
 
+_SWAPPED = "Put in normal byte order (the collection stores it word-swapped)"
+
+
 def _scc_open(b, ctx):
     out, blocks = [], {}
     for i, (name, table) in enumerate(_scc_games(b)):
@@ -757,8 +760,10 @@ def _scc_open(b, ctx):
             if (o, s) not in blocks:
                 d = b.read(o, s)
                 blocks[o, s] = d if s == 0x10000 else codecs.nlz_decompress(d, 0x10000)
-        data = codecs.byteswap16(b"".join(blocks[k] for k in table))
-        out.append(_mem(data, "%d %s.bin" % (i + 1, name or "game"), b))
+        raw = b"".join(blocks[k] for k in table)
+        ch = _mem(codecs.byteswap16(raw), "%d %s.bin" % (i + 1, name or "game"), b)
+        ch.stored = (raw, _SWAPPED, None)
+        out.append(ch)
     return out
 
 
@@ -912,10 +917,13 @@ def _splice_open(b, c):
                     break
                 data += b.read(start, length)
             else:
+                raw = bytes(data)
                 if g.get("swap16"):         # stored as byte-swapped 16-bit words
                     data[0::2], data[1::2] = data[1::2], data[0::2]
                 ch = _mem(bytes(data), "%s [%s]" % (b.basename, g["name"]), b)
                 ch.assumed_system = g.get("system")
+                if g.get("swap16"):
+                    ch.stored = (raw, _SWAPPED, None)
                 out.append(ch)
     return out
 
@@ -1038,7 +1046,10 @@ def _pscd_open(b, ctx):
     except codecs.CodecError as e:
         ctx.log("  %s: %s" % (b.basename, e))
         return []
-    return [_mem(rom, "%s [%s]" % (b.basename, name), b)]
+    ch = _mem(rom, "%s [%s]" % (b.basename, name), b)
+    if b.read(24, 1) != b"\0":
+        ch.stored = (codecs.byteswap16(rom), _SWAPPED, None)
+    return [ch]
 
 
 register(Unpacker("pscd", lambda b, c: _head(b, 4) == b"PSCD", _pscd_open,

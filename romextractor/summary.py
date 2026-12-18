@@ -21,6 +21,7 @@ OPTIONS = (
     ("fix_headers", "NES headers were not corrected"),
     ("fix_padding", "Trimmed ROMs were not padded back to full size"),
     ("fix_sound", "SNES sound was not put back"),
+    ("fix_order", "ROMs stored in another byte order were not reordered"),
     ("fix_edits", "Known collection edits were not undone"),
     ("fix_bios", "BIOS files edited by a collection were not restored"),
     ("reconstruct", "Lock-on combinations and converted copies were not made"),

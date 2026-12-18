@@ -40,6 +40,8 @@ def main(argv=None):
                     help="also make BIOS files derived by a known edit, e.g. DMG from Pocket (off by default)")
     sc.add_argument("--no-undo-edits", action="store_true",
                     help="keep game bytes a collection is known to have changed")
+    sc.add_argument("--no-reorder", action="store_true",
+                    help="keep byte-swapped and interleaved ROMs in the order they were found in")
     sc.add_argument("--no-reconstruct", action="store_true",
                     help="don't build extra files (lock-on combinations, disk conversions)")
     sc.add_argument("--no-as-found-copies", action="store_true",
@@ -84,7 +86,7 @@ def main(argv=None):
         s["library_games"] = "all" if a.all_games else "matched"
         for key, off in (("fix_headers", a.no_header_fix), ("fix_padding", a.no_padding),
                          ("fix_edits", a.no_undo_edits), ("reconstruct", a.no_reconstruct),
-                         ("fix_sound", a.no_sound_rebuild)):
+                         ("fix_sound", a.no_sound_rebuild), ("fix_order", a.no_reorder)):
             if off or a.as_found:
                 s[key] = False
         s["fix_bios"] = bool(a.restore_bios and not a.as_found)
