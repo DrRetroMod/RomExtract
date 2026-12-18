@@ -2,11 +2,12 @@
   "title": "Sonic Adventure DX (Game Gear games)",
   "group": "SEGA",
   "platform": "GameCube disc / PC",
-  "source": "Disc image or install folder (*.prs)",
+  "source": "Disc image or install folder (*.prs, or SYSTEM.DAT on the PC disc)",
   "how": "The 12 unlockable Game Gear games are SEGA PRS-compressed .prs files. They are decompressed and verified.",
   "needs": [],
   "status": "supported",
   "match": [
+    "sonic adventure dx",
     "gxse8p",
     "gxsp8p",
     "gxsj8p"

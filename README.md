@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.8).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.9).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -88,7 +88,7 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Intellivision Lives! | PS2 | Best effort |
 | Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
 | NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (plus NGP/NGPC BIOS) |
-| Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`) |
+| Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested: all 46 verified) |
 | Mega Drive & Genesis Classics | Steam | Supported |
 | Sega Genesis Collection | PS2/PSP | Supported |
 | Mega Drive Ultimate Collection | Xbox 360 | Best effort |
@@ -99,7 +99,7 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
 | Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
 | Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
-| Super Smash Bros. Brawl Masterpieces | Wii | Partial (needs the Wii common key; not tested on a whole disc yet) |
+| Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc) |
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version; all SNES games verified with their sound put back) |
 | Kirby's Dream Collection | Wii | Partial (tested on an extracted folder: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro, plus the Pokémon mini BIOS) |
@@ -126,7 +126,7 @@ The Sega Mega Drive Mini is deliberately left out because it's hardware.
 
 **Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (Animal Crossing's GBA island programs, Star Luster), so it's saved rather than thrown away.
 
-**Sonic & Knuckles lock-on.** Collections store S&K and the games that plug into it separately. RomExtract rebuilds every lock-on combination it can from the parts on the same disc and keeps the ones that match a known dump.
+**Sonic & Knuckles lock-on.** Some collections store the joined games (Sonic Mega Collection Plus does), and those are used exactly as they are. Where a disc only has S&K and the other games separately, RomExtract rebuilds the combinations from those parts and keeps the ones that match a known dump. The parts are always saved too.
 
 ### Adding a game
 
@@ -166,7 +166,11 @@ RomExtract recognises each system folder, skips cartridge systems (their games a
 
 ## Preservation
 
-Every ROM is available exactly as it was found. Anything RomExtract changes to reach the No-Intro / Redump dump is a switch, is written in the log as it happens, is listed on the result and in `extraction-report.json`, and the original bytes are kept in `_As Found`. When several games hold differently changed copies of the same ROM, the ROM is saved once and every different original is kept, with the game it came from:
+Every ROM is available exactly as it was found. Anything RomExtract changes to reach the No-Intro / Redump dump is a switch, is written in the log as it happens, is listed on the result and in `extraction-report.json`, and the original bytes are kept in `_As Found`. When several games hold differently changed copies of the same ROM, the ROM is saved once and every different original is kept, with the game it came from. File names say the same: an original is named after the ROM plus its game, such as `Super Mario Bros. 2 (Europe) (Super Smash Bros. Brawl).nes`, and so is anything in `_Unverified`.
+
+If the file you scan is itself a ROM (Pokémon Stadium's cartridge, say), it isn't copied to the output folder. Only what's found inside it is saved.
+
+These are the changes it can make:
 
 | Switch | Default |
 |---|---|
@@ -187,7 +191,7 @@ Every ROM is available exactly as it was found. Anything RomExtract changes to r
 
 ## BIOS and boot ROMs
 
-Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel or the Game Boy Pocket boot ROM in Pokémon Stadium. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
+Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, or the Sonic & Knuckles patch ROM (`sk2chip.bin`) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
 
 - A few well-known ones are recognised on their own.
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.

@@ -25,9 +25,7 @@
       ],
       "tested": true,
       "rev": 1,
-      "expected": [
-        "Pokemon Stadium (Europe) (Rev 1)"
-      ]
+      "expected": []
     },
     {
       "label": "Pokémon Stadium – Europe",
@@ -37,9 +35,7 @@
       "tested": false,
       "rev": 0,
       "notes": "Not checked yet.",
-      "expected": [
-        "Pokemon Stadium (Europe)"
-      ]
+      "expected": []
     },
     {
       "label": "Pokémon Stadium – USA",
@@ -48,9 +44,7 @@
       ],
       "tested": false,
       "notes": "Not checked yet.",
-      "expected": [
-        "Pokemon Stadium (USA)"
-      ]
+      "expected": []
     },
     {
       "label": "Pokémon Stadium 2 – Europe",
@@ -58,9 +52,7 @@
         "NP3P"
       ],
       "tested": true,
-      "expected": [
-        "Pokemon Stadium 2 (Europe)"
-      ]
+      "expected": []
     },
     {
       "label": "Pokémon Stadium 2 – USA",
@@ -69,9 +61,7 @@
       ],
       "tested": false,
       "notes": "Not checked yet.",
-      "expected": [
-        "Pokemon Stadium 2 (USA)"
-      ]
+      "expected": []
     },
     {
       "label": "Japan",
@@ -81,7 +71,8 @@
         "NP3J"
       ],
       "tested": false,
-      "notes": "Japanese releases (Pocket Monsters Stadium 2, Kin Gin) not checked yet."
+      "notes": "Japanese releases (Pocket Monsters Stadium 2, Kin Gin) not checked yet.",
+      "expected": []
     }
   ],
   "source": "N64 ROM (.z64 / .n64 / .zip)",

@@ -23,6 +23,8 @@ KNOWN = {
     "281f20ea4320404ec820fb7ec0693b38": ("5200.rom", "a5200", "Atari 5200 BIOS"),
     "0763f1ffb006ddbe32e52d497ee848ae": ("7800 BIOS (U).rom", "a7800", "Atari 7800 BIOS (USA)"),
     "672e104c3be3a238301aceffc3b23fd6": ("bios.gg", "gg", "Game Gear BIOS"),
+    # Not a console BIOS, but emulators ask for it as one (Genesis Plus GX).
+    "b4e76e416b887f4e7413ba76fa735f16": ("sk2chip.bin", "md", "Sonic & Knuckles Sonic 2 patch ROM"),
 }
 
 

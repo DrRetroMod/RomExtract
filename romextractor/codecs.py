@@ -555,6 +555,43 @@ def zstd_decompress(data: bytes, out_size: int) -> bytes:
     raise CodecError("zstd is needed for this file: install it with 'brew install zstd'")
 
 
+def sadx_decompress(data: bytes, limit: int = 64 << 20) -> bytes:
+    """"compress v1.0" files in Sonic Adventure DX (PC): LZSS with a 4 KB
+    window, every byte XORed with the one at offset 15."""
+    if data[:13] != b"compress v1.0" or len(data) < 20:
+        raise CodecError("not compress v1.0")
+    size = struct.unpack("<I", data[16:20])[0]
+    if size > limit:
+        raise CodecError("too big")
+    src = data[20:].translate(bytes(i ^ data[15] for i in range(256)))
+    win, r, p, out = bytearray(4096), 0xFEE, 0, bytearray()
+    try:
+        while len(out) < size:
+            flags = src[p]
+            p += 1
+            for bit in range(8):
+                if len(out) >= size:
+                    break
+                if flags >> bit & 1:
+                    c = src[p]
+                    p += 1
+                    out.append(c)
+                    win[r] = c
+                    r = (r + 1) & 0xFFF
+                else:
+                    a, b = src[p], src[p + 1]
+                    p += 2
+                    pos = a | (b & 0xF0) << 4
+                    for i in range((b & 0x0F) + 3):
+                        c = win[(pos + i) & 0xFFF]
+                        out.append(c)
+                        win[r] = c
+                        r = (r + 1) & 0xFFF
+    except IndexError:
+        raise CodecError("truncated")
+    return bytes(out[:size])
+
+
 def lz4_block_decompress(src: bytes, size: int) -> bytes:
     """Decode one raw LZ4 block (no frame header) to `size` bytes."""
     out = bytearray()
