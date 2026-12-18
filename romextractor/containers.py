@@ -19,7 +19,7 @@ import zlib
 from typing import Callable, List, Optional
 
 from .blob import Blob, BytesBlob, FileBlob, TransformBlob
-from . import codecs, crypto, discs, switch
+from . import codecs, crypto, discs, marchive, switch
 
 MAX_STREAM = 1 << 30
 
@@ -44,6 +44,7 @@ class Context:
         self.hints = {}     # module hints, e.g. {"smc_dat": True}
         self.splices = []   # splice tables from collection modules
         self.warnings = []
+        self.open_files = []  # extra files an unpacker opened (closed after each input)
 
     def warn(self, msg):
         if msg not in self.warnings:
@@ -259,6 +260,236 @@ def rarc_files(b: Blob) -> List[Blob]:
 
 register(Unpacker("rarc", lambda b, c: _head(b, 4) == b"RARC", lambda b, c: rarc_files(b),
                   description="GameCube RARC (.arc)"))
+
+
+# ------------------------------------------------- Unity UnityFS ---
+def _unityfs_open(b, ctx):
+    """Files inside a Unity asset bundle (UnityFS), uncompressed."""
+    head = b.read(0, 512)
+    p = 8
+    version = struct.unpack(">I", head[p:p + 4])[0]
+    p += 4
+    for _ in range(2):                     # player and engine version strings
+        p = head.index(b"\0", p) + 1
+    size, csize, usize, flags = struct.unpack(">qIII", head[p:p + 20])
+    p += 20
+    if version >= 7:
+        p = (p + 15) & ~15
+    if flags & 0x80:
+        info_raw = b.read(b.size - csize, csize)
+        data_start = p
+    else:
+        info_raw = b.read(p, csize)
+        data_start = p + csize
+    if flags & 0x200:
+        data_start = (data_start + 15) & ~15
+
+    def unpack(raw, comp, n):
+        if comp == 0:
+            return raw
+        if comp == 1:
+            return lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[
+                lzma._decode_filter_properties(lzma.FILTER_LZMA1, raw[:5])]).decompress(raw[5:], n)
+        if comp in (2, 3):
+            return codecs.lz4_block_decompress(raw, n)
+        raise ValueError("unsupported UnityFS compression %d" % comp)
+    info = unpack(info_raw, flags & 0x3F, usize)
+    q = 16
+    nblocks = struct.unpack(">i", info[q:q + 4])[0]
+    q += 4
+    blocks = []
+    for _ in range(nblocks):
+        u, c, f = struct.unpack(">IIH", info[q:q + 10])
+        q += 10
+        blocks.append((u, c, f))
+    if sum(u for u, _, _ in blocks) > MAX_STREAM:
+        return []
+    data = bytearray()
+    pos = data_start
+    for u, c, f in blocks:
+        data += unpack(b.read(pos, c), f & 0x3F, u)
+        pos += c
+    nnodes = struct.unpack(">i", info[q:q + 4])[0]
+    q += 4
+    whole = _mem(bytes(data), b.basename + " [data]", b)
+    out = []
+    for _ in range(nnodes):
+        off, n, _f = struct.unpack(">qqI", info[q:q + 20])
+        q += 20
+        e = info.index(b"\0", q)
+        name = info[q:e].decode("utf-8", "replace")
+        q = e + 1
+        if off + n <= len(data):
+            out.append(whole.slice(off, n, name))
+    return out
+
+
+register(Unpacker("unityfs", lambda b, c: _head(b, 8) == b"UnityFS\0", _unityfs_open,
+                  description="Unity asset bundle (UnityFS, LZ4/LZMA)"))
+
+
+# ------------------------------------------- Activision RPF (PS2) ---
+def _rpf_probe(b, c):
+    if b.size < 64 or b.ext != "rpf":
+        return False
+    size, count = struct.unpack("<II", b.read(0, 8))
+    return size == b.size and 0 < count < 100000 and 64 + count * 84 <= b.size
+
+
+def _rpf_open(b, ctx):
+    count = b.u32le(4)
+    table = b.read(64, count * 84)
+    pos = 64 + count * 84
+    out = []
+    for i in range(count):
+        ent = table[i * 84:(i + 1) * 84]
+        size = struct.unpack("<I", ent[:4])[0]
+        name = ent[0x14:0x54].split(b"\0", 1)[0].decode("latin-1")
+        if pos + size > b.size:
+            break
+        out.append(b.slice(pos, size, name))
+        pos += size
+        # entries may be followed by 0xFD padding up to a 64-byte boundary
+        if i < count - 1 and pos < b.size:
+            nxt = b.read(pos, 4)
+            if nxt == b"\xfd\xfd\xfd\xfd":
+                pos = (pos + 4 + 63) // 64 * 64
+            elif size % 64 and nxt[:1] == b"\xfd":
+                pos = (pos + 63) // 64 * 64
+    return out
+
+
+register(Unpacker("rpf", _rpf_probe, _rpf_open, description="Activision RPF resource pack (Activision Anthology)"))
+
+
+# ------------------------------- Super Bomberman Collection wrapper ---
+def _named_blob_probe(b, c):
+    """u32 name length, name (padded to 4), u32 data length, data to the end."""
+    if b.size < 16 or b.size > 64 << 20:
+        return False
+    n = b.u32le(0)
+    if not 1 <= n <= 200:
+        return False
+    pad = (n + 3) & ~3
+    if 8 + pad > b.size:
+        return False
+    name = b.read(4, n)
+    if not all(32 <= ch < 127 for ch in name.rstrip(b"\0")):
+        return False
+    return b.u32le(4 + pad) == b.size - (8 + pad)
+
+
+def _named_blob_open(b, ctx):
+    n = b.u32le(0)
+    pad = (n + 3) & ~3
+    name = b.read(4, n).rstrip(b"\0").decode("latin-1") or b.basename
+    return [b.slice(8 + pad, b.size - (8 + pad), name)]
+
+
+register(Unpacker("named-blob", _named_blob_probe, _named_blob_open,
+                  description="Single named file wrapper (Super Bomberman Collection)"))
+
+
+# ------------------------------------------------------ M2 MArchive ---
+def _marchive_probe(b, c):
+    return b.size < MAX_STREAM and _head(b, 4) == marchive.MDF
+
+
+def _marchive_open(b, ctx):
+    data = marchive.unpack(b.read(0, b.size), b.basename)
+    if data is None:
+        if b.basename.lower().endswith(".psb.m"):
+            ctx.warn("%s: M2 archive with an unknown key" % b.basename)
+        return []
+    name = b.basename[:-2] if b.basename.lower().endswith(".m") else b.basename + ".out"
+    if not name.lower().endswith(".psb") or data[:4] != b"PSB\0":
+        return [_mem(data, name, b)]
+    # alldata.psb: an index into the alldata.bin next to it
+    try:
+        index = marchive.archive_index(data)
+    except (ValueError, IndexError, struct.error):
+        return []
+    fs = b.fs_path() if b.parent is None or isinstance(b, FileBlob) else None
+    bin_path = os.path.join(os.path.dirname(fs), name[:-4] + ".bin") if fs else None
+    if not index or not bin_path or not os.path.isfile(bin_path):
+        if index:
+            ctx.warn("%s needs %s next to it" % (b.basename, name[:-4] + ".bin"))
+        return []
+    packbin = FileBlob(bin_path, os.path.basename(bin_path))
+    ctx.open_files.append(packbin)
+    out = []
+    for path, (off, length) in sorted(index.items(), key=lambda kv: kv[1][0]):
+        if off + length <= packbin.size:
+            out.append(packbin.slice(off, length, path))
+    return out
+
+
+register(Unpacker("marchive", _marchive_probe, _marchive_open,
+                  description="M2 MArchive (alldata.psb.m + alldata.bin, *.m files)"))
+
+
+# ------------------------------------------------------ Nintendo DS ---
+def _crc16(data: bytes) -> int:
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0xA001 if crc & 1 else crc >> 1
+    return crc
+
+
+def _nds_probe(b, c):
+    if b.size < 0x200:
+        return False
+    h = b.read(0, 0x160)
+    fnt_off, fnt_size, fat_off, fat_size = struct.unpack("<IIII", h[0x40:0x50])
+    if not (fnt_size and fat_size and fnt_off + fnt_size <= b.size and fat_off + fat_size <= b.size):
+        return False
+    return _crc16(h[:0x15E]) == struct.unpack("<H", h[0x15E:0x160])[0]
+
+
+def nds_files(b: Blob) -> List[Blob]:
+    """Files in a DS cartridge's NitroFS, with their folder paths."""
+    h = b.read(0, 0x50)
+    fnt_off, fnt_size, fat_off, fat_size = struct.unpack("<IIII", h[0x40:0x50])
+    fnt = b.read(fnt_off, fnt_size)
+    fat = b.read(fat_off, fat_size)
+    nfiles = fat_size // 8
+    ndirs = struct.unpack("<H", fnt[6:8])[0]
+    if not 0 < ndirs <= 4096 or ndirs * 8 > len(fnt):
+        return []
+    out, seen = [], set()
+
+    def walk(did, path, depth):
+        if depth > 32:
+            return
+        sub, first = struct.unpack("<IH", fnt[(did & 0xFFF) * 8:(did & 0xFFF) * 8 + 6])
+        p, fid = sub, first
+        while p < len(fnt):
+            ln = fnt[p]
+            p += 1
+            if ln == 0:
+                break
+            name = fnt[p:p + (ln & 0x7F)].decode("shift_jis", "replace")
+            p += ln & 0x7F
+            if ln & 0x80:
+                child = struct.unpack("<H", fnt[p:p + 2])[0]
+                p += 2
+                walk(child, path + name + "/", depth + 1)
+            else:
+                if fid < nfiles and fid not in seen:
+                    seen.add(fid)
+                    start, end = struct.unpack("<II", fat[fid * 8:fid * 8 + 8])
+                    if start < end <= b.size:
+                        out.append(b.slice(start, end - start, path + name))
+                fid += 1
+
+    walk(0xF000, "", 0)
+    return out
+
+
+register(Unpacker("nds", _nds_probe, lambda b, c: nds_files(b), exclusive=False,
+                  description="Nintendo DS cartridge files (NitroFS)"))
 
 
 # ------------------------------------------------------------- Wii U8 ---

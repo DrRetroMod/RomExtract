@@ -137,6 +137,9 @@ class Scanner:
                         for fn in sorted(files):
                             if self.cancelled.is_set():
                                 return
+                            # M2 packages: alldata.bin is read through its alldata.psb.m index
+                            if fn.lower().endswith(".bin") and (fn[:-4] + ".psb.m") in files:
+                                continue
                             self._scan_file(os.path.join(root, fn), p)
                 elif os.path.isfile(p):
                     self._scan_file(p, os.path.dirname(p))
@@ -170,6 +173,9 @@ class Scanner:
             self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
         finally:
             fb.close()
+            for extra in self.ctx.open_files:
+                extra.close()
+            self.ctx.open_files = []
 
     def _lock_on(self, blob: Blob, new: List[Found]):
         """Sonic & Knuckles lock-on: emulators join S&K with the cartridge on
@@ -327,6 +333,7 @@ class Scanner:
         data = blob.read(0, blob.size)
         for base, ref in self.bios_lib.search(data):
             chunk = data[base:base + ref["size"]]
+            chunk = bios_mod.restore_patched(chunk) or chunk   # emulator-patched copy
             e = self.db.lookup(chunk)
             known = bios_mod.identify(chunk)
             if e is not None and not e.bios and e.system != "bios" and not known:

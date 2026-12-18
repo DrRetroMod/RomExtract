@@ -553,3 +553,46 @@ def zstd_decompress(data: bytes, out_size: int) -> bytes:
             raise CodecError("zstd: " + r.stderr.decode(errors="replace").strip())
         return r.stdout
     raise CodecError("zstd is needed for this file: install it with 'brew install zstd'")
+
+
+def lz4_block_decompress(src: bytes, size: int) -> bytes:
+    """Decode one raw LZ4 block (no frame header) to `size` bytes."""
+    out = bytearray()
+    p, n = 0, len(src)
+    while p < n:
+        token = src[p]
+        p += 1
+        lit = token >> 4
+        if lit == 15:
+            while True:
+                b = src[p]
+                p += 1
+                lit += b
+                if b != 255:
+                    break
+        out += src[p:p + lit]
+        p += lit
+        if p >= n or len(out) >= size:
+            break
+        off = src[p] | src[p + 1] << 8
+        p += 2
+        if off == 0 or off > len(out):
+            raise ValueError("bad LZ4 offset")
+        ml = token & 15
+        if ml == 15:
+            while True:
+                b = src[p]
+                p += 1
+                ml += b
+                if b != 255:
+                    break
+        ml += 4
+        start = len(out) - off
+        if ml <= off:
+            out += out[start:start + ml]
+        else:
+            for i in range(ml):
+                out.append(out[start + i])
+    if len(out) != size:
+        raise ValueError("LZ4 size mismatch")
+    return bytes(out)

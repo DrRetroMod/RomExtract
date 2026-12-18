@@ -3,6 +3,7 @@ used alongside any BIOS entries in loaded DATs (isbios / resource)."""
 from __future__ import annotations
 
 import hashlib
+import zlib
 
 # md5: (emulator filename, system id, description)
 KNOWN = {
@@ -25,6 +26,20 @@ KNOWN = {
 }
 
 
+# Other known versions, by (CRC32, size). Official re-releases often carry a
+# BIOS that differs from the original chip by a few bytes; these are named so
+# they aren't mistaken for the original or left unidentified.
+KNOWN_CRC = {
+    (0x1C7AE5D5, 8192): ("disksys (older RAM adapter).rom", "fds", "Famicom Disk System BIOS (older RAM adapter)"),
+    (0x5E607DCF, 8192): ("disksys.rom", "fds", "Famicom Disk System BIOS"),
+    (0x4DF24A6C, 8192): ("disksys (Twin Famicom).rom", "fds", "Famicom Disk System BIOS (Sharp Twin Famicom)"),
+    (0x0BA8D953, 8192): ("disksys (Nintendo emulator).rom", "fds", "Famicom Disk System BIOS (Animal Crossing / Wii / Wii U VC version)"),
+    (0x6C1BCC70, 8192): ("disksys (Famicom Mini).rom", "fds", "Famicom Disk System BIOS (Famicom Mini, GBA version)"),
+    (0x17E30673, 8192): ("disksys (3DS VC).rom", "fds", "Famicom Disk System BIOS (3DS Virtual Console version)"),
+    (0x34E2B2C7, 8192): ("disksys (3DS VC Murasame).rom", "fds", "Famicom Disk System BIOS (3DS VC, Nazo no Murasamejou version)"),
+    (0x7D8F0C3C, 8192): ("disksys (Game & Watch).rom", "fds", "Famicom Disk System BIOS (Game & Watch: Super Mario Bros. version)"),
+}
+
 # Emulators sometimes ship a BIOS with a few bytes changed (hooks for the
 # emulator). If a file starts with one of these known patched copies, the
 # original is restored by putting the listed bytes back, then checked by MD5.
@@ -35,8 +50,24 @@ PATCHED = {
     "dbd09385a1c91eca902549fac83e2b8b": (8192, [(0x239, 0x85), (0x406, 0x85), (0x73E, 0xA2), (0x73F, 0xB2),
                                                 (0x740, 0xCA), (0x7A4, 0x4C), (0xEF4, 0xA5)],
                                          "ca30b50f880eb660a320674ed365ef7a"),
+    # Pokemon Box: Ruby & Sapphire (GameCube): main.dol holds the GBA BIOS used
+    # by its GBA emulator, with two instructions (6 bytes) changed.
+    "672ea0bf0ffb91095c7a9ed4ee512aa2": (16384, [(0x340, 0x04), (0x342, 0x00), (0x343, 0x1B),
+                                                 (0x348, 0x02), (0x34A, 0x00), (0x34B, 0xEB)],
+                                         "a860e8c0b6d573d191e4ec7db1b1e4f6"),
 }
 _PATCHED_SIZES = sorted({v[0] for v in PATCHED.values()})
+
+
+def restore_patched(chunk: bytes):
+    """The original BIOS if chunk is a known emulator-patched copy, else None."""
+    ent = PATCHED.get(hashlib.md5(chunk).hexdigest())
+    if not ent or ent[0] != len(chunk):
+        return None
+    fixed = bytearray(chunk)
+    for off, val in ent[1]:
+        fixed[off] = val
+    return bytes(fixed) if hashlib.md5(fixed).hexdigest() == ent[2] else None
 
 
 def unpatch_at_start(read):
@@ -61,7 +92,7 @@ def identify(data: bytes):
     if len(data) > 1 << 20:
         return None
     m = hashlib.md5(data).hexdigest()
-    k = KNOWN.get(m)
+    k = KNOWN.get(m) or KNOWN_CRC.get((zlib.crc32(data) & 0xFFFFFFFF, len(data)))
     if k:
         return {"file": k[0], "system": k[1], "name": k[2]}
     return None
@@ -223,7 +254,8 @@ class BiosLibrary:
                     if data[pos:pos + 16] != e["sig"]:
                         continue
                     chunk = data[base:base + e["size"]]
-                    if hashlib.md5(chunk).hexdigest() == e["md5"]:
+                    if hashlib.md5(chunk).hexdigest() == e["md5"] or \
+                            hashlib.md5(restore_patched(chunk) or b"").hexdigest() == e["md5"]:
                         done.add((base, e["md5"]))
                         yield base, e
                 pos = data.find(word, pos + 1)
