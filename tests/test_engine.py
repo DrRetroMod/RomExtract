@@ -916,6 +916,54 @@ class Saving(unittest.TestCase):
             self.assertEqual(got["as_found"]["size"], len(data))        # the whole file is kept as well
             self.assertIn("after the end of the ROM left out", got["changes"][0])
 
+    @staticmethod
+    def classic_pak(games):
+        """Sonic Classic Collection's Game.pak: 64 KB blocks, plain or LZ11."""
+        mem, cart = 0x23D7000, 0x20B6000
+        blocks, tables = [], []
+        for g in games:
+            g = codecs.byteswap16(g)
+            tables.append([g[i:i + 0x10000] for i in range(0, len(g), 0x10000)])
+        at = 8 + 8 * sum(map(len, tables))
+        names = at + 72 * len(games)
+        pos, table, recs, body = 0x1000, b"", b"", b""
+        for t in tables:
+            recs += struct.pack("<18I", mem + names, 0, 0, len(t) * 0x10000, *([0] * 12), len(t), mem + 8 + len(table))
+            for d in t:
+                if d == d[:1] * 0x10000:    # LZ11: one byte, then a copy of it 0xFFFF times
+                    d = b"\x11\0\0\x01\x40" + d[:1] + b"\x1f\xee\xe0\0"
+                table += struct.pack("<II", cart + pos + len(body), len(d))
+                body += d
+        head = struct.pack("<II", len(games), mem + at) + table + recs + b"SONIC\0"
+        return head.ljust(pos, b"\0") + body + bytes(-len(body) % 16)
+
+    def test_sonic_classic_collection_pak(self):
+        from romextractor import containers
+        games = [os.urandom(0x10000) + b"\xaa" * 0x10000, b"\xbb" * 0x10000 + os.urandom(0x20000)]
+        pak = BytesBlob(self.classic_pak(games), "Game.pak")
+        got = containers._scc_open(pak, None)
+        self.assertEqual([g.data() for g in got], games)
+        self.assertEqual(got[0].name, "1 SONIC.bin")
+        for bad in (os.urandom(0x3000), self.classic_pak(games)[:-64]):
+            self.assertEqual(containers._scc_games(BytesBlob(bad, "Game.pak")), [])
+
+    def test_known_edit_of_a_joined_game_is_undone(self):
+        def rom(size):
+            d = bytearray(os.urandom(size))
+            d[4:8], d[0x100:0x110] = (0x200).to_bytes(4, "big"), b"SEGA MEGA DRIVE "
+            d[0x120:0x180], d[0x1A0:0x1A8] = b"JOINED".ljust(0x60), bytes(4) + (0x1FFFF).to_bytes(4, "big")
+            return bytes(d)
+        whole = rom(0x30000)
+        edited = whole[:0x400] + bytes([whole[0x400] ^ 1]) + whole[0x401:]
+        db = HashDB()
+        db.add([Entry(zlib.crc32(whole), len(whole), None, None, "Joined", "Joined.md", "md", False, "No-Intro")])
+        c = modules.Collection({"id": "x", "title": "X", "repairs": [
+            {"crc": "%08x" % zlib.crc32(edited), "patch": [[0x400, whole[0x400]]], "why": "test"}]}, "x")
+        sc = Scanner(db, crypto.Keyring(), {"unverified": True}, log=lambda m: None, modules=[c])
+        sc.process(BytesBlob(edited + bytes(0x8000), "a.bin"), 1)
+        f, = sc.results()
+        self.assertEqual((f.entry.name, f.data, f.status), ("Joined", whole, "verified"))
+
     def test_lock_on_is_rebuilt_only_when_not_stored(self):
         def rom(name, size):
             d = bytearray(os.urandom(size))

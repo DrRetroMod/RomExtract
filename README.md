@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.9).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.10).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -49,7 +49,7 @@ python3 -m romextractor collections
    - **Switch:** NSP, XCI, NCA and RomFS.
    - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
    - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11, LZH8 (Wii Virtual Console), Wii U RPX and the data packs of Super Smash Bros. for Wii U.
-   - **SEGA formats:** PRS, Sonic Mega Collection `.dat`, Mega Drive Classics PSCD `.pak` and PS2 Genesis Collection `.SR`.
+   - **SEGA formats:** PRS, Sonic Mega Collection `.dat`, Sonic Classic Collection (DS) `Game.pak`, Mega Drive Classics PSCD `.pak` and PS2 Genesis Collection `.SR`.
    - **Digital Eclipse:** `.mbundle` (Apple binary plist) and `assets.pie`.
    - **Embedded streams:** zlib and Yaz0 data hidden inside other files.
 2. **Fingerprint.** It searches every byte for cartridge headers:
@@ -97,6 +97,7 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Sonic Mega Collection | GameCube | Supported (tested: 19 verified incl. rebuilt S&K lock-on combinations; Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
+| Sonic Classic Collection | Nintendo DS | Supported (tested on the European cartridge; SEGA's DS changes are undone and the DS copies kept) |
 | Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
 | Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
 | Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc) |

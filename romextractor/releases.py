@@ -6,6 +6,7 @@ the release from the disc or cartridge header:
 
 - GameCube / Wii: disc ID (e.g. GAFP01; 4th letter = region), revision byte.
 - Nintendo 64: cartridge ID (e.g. NPOP; 4th letter = region), revision byte.
+- Nintendo DS: cartridge ID (e.g. VSOV; 4th letter = region), revision byte.
 - PlayStation 2: boot serial from SYSTEM.CNF (SLES = Europe, SLUS = USA, ...).
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ NINTENDO_REGIONS = {
     "E": "USA", "P": "Europe", "J": "Japan", "U": "Australia", "D": "Germany", "F": "France",
     "S": "Spain", "I": "Italy", "H": "Netherlands", "K": "Korea", "W": "Taiwan", "X": "Europe",
     "Y": "Europe", "Z": "Europe", "L": "Europe", "M": "Europe", "A": "World", "B": "Brazil",
+    "V": "Europe",
 }
 PS_REGIONS = {
     "SLES": "Europe", "SCES": "Europe", "SLUS": "USA", "SCUS": "USA", "SLPM": "Japan",
@@ -48,6 +50,11 @@ def from_blob(blob, verified_name: str = "") -> Optional[dict]:
             if cart:
                 return {"platform": "n64", "id": cart, "region": NINTENDO_REGIONS.get(cart[3], cart[3]),
                         "rev": hh[0x1F], "title": _ascii(hh[:0x14]).strip(), "name": verified_name}
+        if blob.read(0x15C, 2) == b"\x56\xCF":       # Nintendo DS: the logo's checksum
+            cart = _ascii(h[0x0C:0x10])
+            if len(cart) == 4 and cart.isalnum():
+                return {"platform": "nds", "id": cart, "region": NINTENDO_REGIONS.get(cart[3], cart[3]),
+                        "rev": h[0x1E], "title": _ascii(h[:12].rstrip(b"\0")).strip(), "name": verified_name}
     return None
 
 
