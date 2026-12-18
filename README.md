@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.7).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.8).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -71,11 +71,11 @@ python3 -m romextractor collections
 
    Files are saved as soon as each game you added has been scanned, and their memory is freed, so stopping a long scan keeps everything from the games already finished. Nothing is written outside the output folder: only 7-Zip archives need temporary space, in a folder there that's removed after each one.
 
-   `extraction-report.json` records the source of every file.
+   `RomExtract Log.txt` says in plain English what the last scan did. `extraction-report.json` records the source and checksums of every file.
 
 ## Collections
 
-Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing.
+Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing. The checklist follows the output folder: a ROM stays ticked after later scans and restarts for as long as its file is there. Only ROMs that came out of that collection are ticked; when you have the same game from another one, the list says which.
 
 | Collection | Platform | Status |
 |---|---|---|
@@ -166,7 +166,7 @@ RomExtract recognises each system folder, skips cartridge systems (their games a
 
 ## Preservation
 
-Every ROM is available exactly as it was found. Anything RomExtract changes to reach the No-Intro / Redump dump is a switch, is written in the log as it happens, is listed on the result and in `extraction-report.json`, and the original bytes are kept in `_As Found`:
+Every ROM is available exactly as it was found. Anything RomExtract changes to reach the No-Intro / Redump dump is a switch, is written in the log as it happens, is listed on the result and in `extraction-report.json`, and the original bytes are kept in `_As Found`. When several games hold differently changed copies of the same ROM, the ROM is saved once and every different original is kept, with the game it came from:
 
 | Switch | Default |
 |---|---|
@@ -193,6 +193,8 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.
 
 ## Logs
+
+**In the output folder**, `RomExtract Log.txt` is a short, plain-English log of the last scan: what was scanned and saved, what was changed and where the originals are, what isn't verified, and anything that went wrong. A copy of each scan's log, named with its date and time, is kept in `Logs`. Previews don't write one.
 
 **Copy log** in the Extract view copies the whole log of the last scan, ready to paste into a bug report. It starts with the version, the options used and what was scanned, and shows your home folder as `~`. Each scan is also saved to a file in `~/Library/Application Support/RomExtract/logs` (the last 20 are kept; **Show log files** opens the folder). Keys are never written to the log, but it does list your file and folder names.
 

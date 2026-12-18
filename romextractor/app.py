@@ -13,8 +13,8 @@ import traceback
 from . import bios as bios_mod, rework
 from typing import Callable, Optional
 
-from . import crypto, dats as datsmod, db as dbmod, library, modules
-from .scanner import Scanner
+from . import VERSION_LABEL, crypto, dats as datsmod, db as dbmod, library, modules, saved, summary
+from .scanner import Scanner, _write_file
 
 APP_NAME = "RomExtract"
 
@@ -236,7 +236,6 @@ class ScanLog:
 
 
 def _log_header(settings, log):
-    from . import VERSION_LABEL
     log("RomExtract %s · %s · Python %s · %s" % (VERSION_LABEL, platform.platform(),
                                                 platform.python_version(), time.strftime("%Y-%m-%d %H:%M:%S")))
     for p in settings.get("inputs", []):
@@ -304,7 +303,7 @@ def _run_scan(settings: dict, log: Callable[[str], None],
                for k in ("fix_headers", "fix_padding", "fix_bios", "derive_bios", "fix_edits",
                          "reconstruct", "keep_as_found", "fix_sound", "save_bios")},
             "pie_key": settings.get("pie_key") or None, "bios_lib": lib,
-            "out_dir": out, "dry_run": bool(settings.get("dry_run"))}
+            "out_dir": out, "dry_run": bool(settings.get("dry_run")), "earlier": saved.earlier(out, logs_dir())}
     inputs, libs = [], []
     for p in settings.get("inputs", []):
         lp = library.plan(p, colls, every_game=settings.get("library_games") == "all", log=log) \
@@ -322,13 +321,7 @@ def _run_scan(settings: dict, log: Callable[[str], None],
         sc.cancelled.set()
     sc.scan_paths(inputs)
     report = sc.write(out, dry_run=bool(settings.get("dry_run")))
-    cov = [modules.coverage(c, report["results"], report.get("releases")) for c in colls]
-    if any(c.get("claim") in ("release", "name") and c["total"] for c in cov):
-        # Another collection that only shares titles isn't what was scanned.
-        for c in cov:
-            if c.get("claim") == "titles":
-                c["active"] = False
-    report["coverage"] = cov
+    report["coverage"] = modules.checklists(colls, report["results"], report.get("releases"))
     if libs:
         report["library"] = _library_report(libs, colls, report)
     report["cancelled"] = sc.cancelled.is_set()
@@ -339,10 +332,22 @@ def _run_scan(settings: dict, log: Callable[[str], None],
     if report["cancelled"]:
         how = "Stopped early" + (" (%d of %d games finished)" % (sc.inputs_done, sc.inputs_total)
                                  if sc.inputs_total > 1 else "")
+    if not report["dry_run"]:
+        try:
+            report["summary_file"] = summary.save(report, settings, VERSION_LABEL, _write_file)
+            log("Log saved to %s" % report["summary_file"])
+        except OSError as e:
+            log("⚠ Couldn't save the log in the output folder: %s" % (e.strerror or e))
     log("%s, %.1fs: %d verified, %d BIOS, %d unverified found; %s"
         % (how, report["elapsed"], c["verified"], c["bios"], c["unverified"],
            "preview only, nothing saved" if report["dry_run"] else "%d saved to %s" % (sc.saved, out)))
     return report
+
+
+def checklists(settings: dict) -> list:
+    """Every collection's checklist for what is in the output folder."""
+    return saved.checklists(os.path.abspath(os.path.expanduser(settings["output"])),
+                            modules.load_collections(log=lambda m: None), logs_dir())
 
 
 def rework_saved(settings: dict, paths: Optional[list] = None, report: Optional[dict] = None,

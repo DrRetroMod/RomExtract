@@ -12,6 +12,7 @@ so new games can be added without touching the code.
 """
 from __future__ import annotations
 
+import functools
 import importlib.util
 import json
 import os
@@ -127,6 +128,7 @@ def known_tables(colls: List[Collection]):
 
 
 # ------------------------------------------------------------ coverage ---
+@functools.lru_cache(maxsize=1 << 16)       # the same names are compared with every collection
 def norm(s: str) -> str:
     s = unicodedata.normalize("NFKD", s)
     s = s.replace("’", "'").replace("‘", "'")
@@ -150,6 +152,76 @@ def version_for(coll: Collection, rels: List[dict]):
                 if v.get("rev") is None or v.get("rev") == r.get("rev"):
                     return v, r
     return None, None
+
+
+def outer(source: str) -> str:
+    """The scanned file a source names, without the path inside it."""
+    return source.split(" › ")[0]
+
+
+def parents(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None) -> Dict[str, set]:
+    """Which collection each scanned file belongs to: {collection id: files}.
+    By the release read from the disc, then by name (the most specific one, so
+    Sonic Mega Collection Plus isn't also Sonic Mega Collection), then by what
+    is inside."""
+    import fnmatch
+    out: Dict[str, set] = {c.id: set() for c in colls}
+    listed = [c for c in colls if c.expected or c.versions]
+    inside: Dict[str, List[dict]] = {}
+    for r in rows:
+        for s in r.get("sources") or []:
+            got = inside.setdefault(outer(s), [])
+            if not any(x is r for x in got):
+                got.append(r)
+    ids = {r.get("input"): r.get("id") for r in rels or [] if r.get("id")}
+    left = {}
+    for src, got in inside.items():
+        # "SLES-*" only says PlayStation 2, so it doesn't identify a game.
+        hits = [c for c in listed if any(not p.endswith("-*") and fnmatch.fnmatchcase(ids.get(src) or "", p)
+                                         for v in c.versions for p in v.get("ids", []))]
+        for text in (src, " ".join(s for r in got for s in r["sources"] if outer(s) == src)):
+            if not hits:
+                best = {c.id: max([len(m) for m in c.match if m in text.lower()] or [0]) for c in listed}
+                top = max(best.values()) if best else 0
+                hits = [c for c in listed if top and best[c.id] == top]
+        if hits:
+            if len(hits) > 1:           # two volumes with the same name
+                n = {c.id: coverage(c, got)["found"] for c in hits}
+                hits = [c for c in hits if n[c.id] == max(n.values())]
+            for c in hits:
+                out[c.id].add(src)
+        else:
+            # Loose files in one folder are one game; an image is a game of its own.
+            loose = not any(outer(s) == src and s != src for r in got for s in r["sources"])
+            left.setdefault(os.path.dirname(src) + "/" if loose else src, {})[src] = got
+    for files in left.values():
+        got = list({id(r): r for rs in files.values() for r in rs}.values())
+        n = {c.id: (v["found"], v["found"] / v["total"]) for c in listed for v in [coverage(c, got)]
+             if v["found"] >= 3 and v["found"] * 2 >= max(v["total"], len(got))}
+        for cid in [k for k in n if n[k] == max(n.values())]:
+            out[cid].update(files)
+    return out
+
+
+def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None) -> List[dict]:
+    """Every collection's checklist. Only ROMs that came out of the collection
+    itself are ticked; the same game from another one is marked "elsewhere"."""
+    par, out = parents(colls, rows, rels), []
+    for c in colls:
+        if not (c.expected or c.versions):      # the BIOS list: from any game
+            out.append(dict(coverage(c, rows), scanned=[]))
+            continue
+        mine = par[c.id]
+        own = [r for r in rows if any(outer(s) in mine for s in r.get("sources") or [])]
+        rel = [r for r in rels or [] if r.get("input") in mine]
+        cv = coverage(c, own, rel)
+        cv.update(active=bool(mine), scanned=sorted(mine))
+        rest = {i["name"]: i for i in coverage(c, [r for r in rows if not any(r is o for o in own)])["items"] if i["found"]}
+        for i in cv["items"]:
+            if not i["found"] and i["name"] in rest:
+                i["elsewhere"] = rest[i["name"]]["from"]
+        out.append(cv)
+    return out
 
 
 def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]] = None) -> dict:
@@ -178,7 +250,8 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
                 hit = next((r for n, r in pool if norm(r["name"].split(" (")[0].split(" - ")[0]) == t), None)
             items.append({"name": exp, "kind": kind, "found": hit is not None, "exact": exact,
                           "match": hit["name"] if hit else None,
-                          "status": hit["status"] if hit else None})
+                          "status": hit["status"] if hit else None,
+                          "from": outer((hit.get("sources") or [""])[0]) if hit else None})
     sources = " ".join(" ".join(r.get("sources", [])) for r in found_rows).lower()
     # Listed only when this module is about the input: its name is in the path,
     # a release of it was detected, or most of its titles turned up. A few

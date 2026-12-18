@@ -172,6 +172,8 @@ class Handler(BaseHTTPRequestHandler):
             info.update(current=__version__, blocked=update.can_install(),
                         auto=s.get("update_auto", True))
             return self._send(200, info)
+        if u.path == "/api/checklists":
+            return self._send(200, app.checklists(app.load_settings()))
         if u.path == "/api/dats":
             return self._send(200, app.daily_dats().status())
         if u.path == "/api/job":
