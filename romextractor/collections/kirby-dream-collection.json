@@ -9,6 +9,9 @@
     "Kirby's Dream Land 3 comes out unverified: the collection's copy of its sound dropped detail that can't be recovered."
   ],
   "status": "partial",
+  "inexact": {
+    "Kirby's Dream Land 3 (USA)": "the disc's copy of its sound lost detail"
+  },
   "versions": [
     {
       "label": "Extracted folder",

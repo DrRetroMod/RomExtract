@@ -74,6 +74,7 @@ nav{overflow:auto;flex:1;padding:0 8px 12px}
 .group{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:12px 9px 4px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line)}
 .dot.supported{background:var(--ok)}.dot.partial,.dot.best-effort{background:var(--warn)}.dot.not-a-rom{background:var(--muted)}.dot.untested{background:var(--accent)}
+.got{width:14px;height:14px;margin:0 -3px;border-radius:50%;flex:none;background:var(--ok);color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
 .sidefoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -441,7 +442,7 @@ function renderNav(){
   let h=`<button class="navbtn ${VIEW!="collection"?"active":""}" onclick="show('extract')"><span class="t">⌕  Scan &amp; extract</span></button>`;
   Object.keys(groups).sort().forEach(g=>{h+=`<div class="group">${esc(g)}</div>`;groups[g].forEach(c=>{
     const cv=covFor(c.id);const n=c.expected.length||(cv&&cv.active&&cv.total)?(cv&&cv.active?`${cv.found}/${cv.total}`:c.expected.length):"";
-    h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)}"><span class="dot ${c.status}"></span><span class="t">${esc(c.title)}</span><span class="n">${cv&&cv.active&&!cv.preview?"✓ ":""}${n}</span></button>`;});});
+    h+=`<button class="navbtn ${VIEW=="collection"&&CUR==c.id?"active":""}" onclick="openColl('${c.id}')" title="${esc(c.platform)} · ${esc(supportText(c))}${isGot(cv)?" · "+esc(gotText(cv)):""}">${isGot(cv)?`<span class="got" role="img" aria-label="Extracted">✓</span>`:`<span class="dot ${c.status}"></span>`}<span class="t">${esc(c.title)}</span><span class="n">${n}${cv&&cv.active&&(cv.extra||[]).length?` +${cv.extra.length}`:""}</span></button>`;});});
   $("nav").innerHTML=h;
 }
 function show(v){VIEW=v;["extract","results","match","settings","collection"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!=v));
@@ -451,6 +452,11 @@ function show(v){VIEW=v;["extract","results","match","settings","collection"].fo
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>b.dataset.v=="match"?openMatch():show(b.dataset.v));
 
 const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside","untested":"Not tested yet"};
+// Two separate things: how well RomExtract handles a game, and what you have of it.
+function supportText(c){const n=Object.keys(c.inexact||{}).length;
+  return c.status=="partial"&&n?`Works · ${n} not exact`:STATUS[c.status]||c.status;}
+function isGot(cv){return !!(cv&&cv.active&&!cv.preview&&(cv.found||(cv.extra||[]).length));}
+function gotText(cv){const x=(cv.extra||[]).length;return "Extracted"+(cv.total?` · ${cv.found} of ${cv.total}`:"")+(x?` + ${x} more`:"");}
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
   const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
@@ -458,7 +464,7 @@ function openColl(id){
   const pct=cv&&cv.total?Math.round(100*cv.found/cv.total):0;
   $("v-collection").innerHTML=`
    <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px;margin:0">${esc(c.title)}</h2>
-     <div class="muted">${esc(c.platform)}</div></div><span class="badge ${c.status}">${STATUS[c.status]||esc(c.status)}</span></div>
+     <div class="muted">${esc(c.platform)}</div></div><div class="row" style="gap:6px;justify-content:flex-end">${isGot(cv)?`<span class="badge verified">✓ ${esc(gotText(cv))}</span>`:""}<span class="badge ${c.status}">${esc(supportText(c))}</span></div></div>
      <p>${esc(c.how)}</p>
      ${c.source?`<p><b>Give it:</b> ${esc(c.source)}</p>`:""}
      ${c.needs.length?`<p style="margin-bottom:2px"><b>You'll need</b></p><ul class="needs">${c.needs.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
@@ -470,7 +476,10 @@ function openColl(id){
      <div class="row"><button class="btn primary" onclick="show('extract')">Scan this game…</button><span class="hint">Defined in <code>${esc(c.file)}</code>${c.builtin?"":" (your collection)"}</span></div></div>
    ${items.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} ${cv.preview?"found in the preview":"in the output folder"}</span>`:""}</h2>
      ${cv&&cv.active?`<div class="meter"><i style="width:${pct}%"></i></div>`:`<p class="hint">This game hasn't been extracted to the output folder yet.</p>`}
-     <ul class="exp">${items.map(i=>`<li><span class="tick ${i.found?"y":"n"}">${i.found?"✓":"○"}</span><span>${esc(i.name)}${i.found&&!i.exact?` <span class="m">as ${esc(i.match)}</span>`:""}${!i.found&&i.elsewhere!=null?` <span class="m">${i.elsewhere?`you have this from ${esc(gameNames([i.elsewhere])[0])}`:"in the output folder, but not known from which game"}</span>`:""}</span></li>`).join("")}</ul></div>`:""}`;
+     <ul class="exp">${items.map(i=>`<li><span class="tick ${i.found?"y":"n"}">${i.found?"✓":"○"}</span><span>${esc(i.name)}${i.found&&!i.exact?` <span class="m">as ${esc(i.match)}</span>`:""}${!i.found&&i.elsewhere!=null?` <span class="m">${i.elsewhere?`you have this from ${esc(gameNames([i.elsewhere])[0])}`:"in the output folder, but not known from which game"}</span>`:""}${(c.inexact||{})[i.name]?` <span class="m">can't be made exact: ${esc(c.inexact[i.name])}</span>`:i.found&&i.status=="unverified"?` <span class="m">not an exact match</span>`:""}</span></li>`).join("")}</ul></div>`:""}
+   ${cv&&cv.active&&(cv.extra||[]).length?`<div class="card"><h2>${cv.preview?"Also found":"Also extracted"} <span class="muted" style="font-weight:400">· ${cv.extra.length} not on the list above</span></h2>
+     <p class="hint">These came out of this game too.${cv.extra.some(x=>x.status=="unverified")?` The ones marked "no match" aren't in No-Intro or your other databases${cv.preview?"":", so they're in the _Unverified folder"}. They may be versions nobody has catalogued yet.`:""}</p>
+     <ul class="exp">${cv.extra.map(x=>{const k=/\(unverified ([0-9A-F]{8})\)/.exec(x.file||"");return `<li title="${esc(x.file||"")}"><span class="tick y">✓</span><span>${esc(x.name)}${x.status=="unverified"?` <span class="m">no match${k?" · CRC32 "+k[1]:""}</span>`:""}</span></li>`;}).join("")}</ul></div>`:""}`;
   show("collection");
 }
 
