@@ -33,7 +33,7 @@ python3 -m romextractor collections
 ## How it works
 
 1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:
-   - **Disc images:** GameCube (ISO, GCM, CISO, embedded TGC), Wii (encrypted partitions are decrypted on the fly), ISO9660 (PS2/PC) and Xbox/Xbox 360 XDVDFS.
+   - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (encrypted partitions are decrypted on the fly), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
    - **Switch:** NSP, XCI, NCA and RomFS.
    - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
    - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11 and Wii U RPX.
@@ -64,21 +64,21 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 
 | Collection | Platform | Status |
 |---|---|---|
-| Animal Crossing (NES/FDS + GBA e+ multiboot) | GameCube | Supported |
+| Animal Crossing (NES/FDS + GBA e+ multiboot) | GameCube | Supported (tested on the European RVZ) |
 | Atari: 80 Classic Games in One! | PC | Supported |
 | ColecoVision Flashback (`AUTO` file) | Steam | Supported |
 | Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys) |
 | Intellivision Lives! | PS2 | Best effort |
-| Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported |
+| Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
 | NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (plus NGP/NGPC BIOS) |
 | Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`) |
 | Mega Drive & Genesis Classics | Steam | Supported |
 | Sega Genesis Collection | PS2/PSP | Supported |
 | Mega Drive Ultimate Collection | Xbox 360 | Best effort |
 | SNK 40th Anniversary Collection (NES ports) | PC | Supported |
-| Sonic Adventure DX (Game Gear games) | GC / PC | Supported |
-| Sonic Mega Collection | GameCube | Supported |
-| Sonic Mega Collection Plus | PS2 / Xbox / PC | Best effort |
+| Sonic Adventure DX (Game Gear games) | GC / PC | Supported (tested: all 14 verified) |
+| Sonic Mega Collection | GameCube | Supported (tested: 17 verified, Spinball is a modified build) |
+| Sonic Mega Collection Plus | PS2 / Xbox / PC | PS2: save states only (the disc's `.CPT` ROMs are encrypted) |
 | Super Smash Bros. Brawl Masterpieces | Wii | Partial (SNES audio, see below) |
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Best effort |
 | Kirby's Dream Collection | Wii | Partial (SNES audio) |
@@ -126,11 +126,12 @@ A game that needs its own decoder can be added as a `.py` file with `MODULE = {.
 
 ## Limitations
 
-- **Disc formats.** RVZ, WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO or CISO, or extract them to a folder with Dolphin or Cemu first.
+- **Disc formats.** Wii RVZ, WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO, or extract them to a folder with Dolphin or Cemu first. GameCube RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
+- **Encrypted Sega `.CPT` ROMs.** Sonic Mega Collection Plus (PS2) and Sonic Gems Collection keep their ROMs as `.CPT` files, encrypted with a per-file key. They can't be read yet; use emulator save states instead (Sonic Adventure DX already has the Game Gear games Gems shares, as plain `.prs`).
 - **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
 - **SNES Virtual Console audio.** In Brawl and Kirby's Dream Collection, SNES games keep their audio samples in a separate `.pcm` file. These ROMs are saved as unverified until restored with vcromclaim's `snesrestore`.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
-- **Arcade ROMs.** Arcade ROMs in SNK 40th and Cowabunga need MAME set rebuilding and aren't extracted.
+- **Arcade ROMs.** Arcade ROMs (SNK 40th, Cowabunga, Star Fox Assault's Xevious) need MAME set rebuilding and aren't extracted.
 - **Headerless ROMs.** These are saved only when their hash is in a database. Intellivision and ColecoVision ROMs can be found inside larger files; turn on **Deep scan** for very large ones. Atari 2600 ROMs are recognised only as separate files.
 
 ## Logo

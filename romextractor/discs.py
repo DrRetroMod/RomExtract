@@ -288,3 +288,134 @@ class CisoBlob(Blob):
             n -= take
         return parts[0] if len(parts) == 1 else b"".join(parts)
 
+
+
+# ------------------------------------------------------- RVZ (Dolphin) ---
+RVZ_MAGIC = b"RVZ\x01"
+
+
+class RvzError(Exception):
+    pass
+
+
+def _rvz_decompressor(ctype: int, props: bytes):
+    """Return fn(data, out_size) for one RVZ compression method."""
+    import bz2
+    import lzma
+    from . import codecs
+    if ctype == 0:
+        return lambda d, n: d
+    if ctype == 2:
+        return lambda d, n: bz2.decompress(d)
+    if ctype in (3, 4):
+        fid = lzma.FILTER_LZMA1 if ctype == 3 else lzma.FILTER_LZMA2
+        filt = lzma._decode_filter_properties(fid, props)
+
+        def lz(d, n):
+            return lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[filt]).decompress(d, max_length=n)
+        return lz
+    if ctype == 5:
+        return codecs.zstd_decompress
+    raise RvzError("RVZ compression type %d is not supported" % ctype)
+
+
+class RvzBlob(Blob):
+    """A GameCube disc stored as Dolphin RVZ, read without converting it.
+
+    The disc is split into groups (usually 128 KiB), each stored raw,
+    compressed, or "packed" (filler left out). Only the groups a read touches
+    are decoded. Filler is returned as zeros: no game file lives there."""
+
+    def __init__(self, parent: Blob, name: str):
+        self.parent, self.name = parent, name
+        h1 = parent.read(0, 0x48)
+        if h1[:4] != RVZ_MAGIC:
+            raise RvzError("not RVZ")
+        h2_size = struct.unpack(">I", h1[12:16])[0]
+        self.size = struct.unpack(">Q", h1[0x24:0x2C])[0]
+        h2 = parent.read(0x48, h2_size)
+        disc_type, ctype, _lvl, self.chunk = struct.unpack(">IIiI", h2[:16])
+        self.disc_header = h2[16:0x90]
+        n_parts = struct.unpack(">I", h2[0x90:0x94])[0]
+        n_raw, raw_off, raw_size = struct.unpack(">IQI", h2[0xB4:0xC4])
+        n_grp, grp_off, grp_size = struct.unpack(">IQI", h2[0xC4:0xD4])
+        props = h2[0xD5:0xD5 + h2[0xD4]]
+        if disc_type != 1 or n_parts:
+            raise RvzError("Wii RVZ images aren't supported yet: convert to ISO with Dolphin")
+        self.decomp = _rvz_decompressor(ctype, props)
+        raw = self.decomp(parent.read(raw_off, raw_size), n_raw * 24)
+        grp = self.decomp(parent.read(grp_off, grp_size), n_grp * 12)
+        self.raw = []                      # (disc_start, disc_end, first_group)
+        for i in range(n_raw):
+            off, size, g0, _ng = struct.unpack(">QQII", raw[i * 24:i * 24 + 24])
+            skipped = off % 0x8000
+            self.raw.append((off - skipped, off + size, g0))
+        self.groups = [struct.unpack(">III", grp[i * 12:i * 12 + 12]) for i in range(n_grp)]
+        self._cache, self._order = {}, []
+
+    def _group(self, gi: int, length: int) -> bytes:
+        g = self._cache.get(gi)
+        if g is not None:
+            return g
+        off4, size, packed = self.groups[gi]
+        compressed, size = bool(size & 0x80000000), size & 0x7FFFFFFF
+        if size == 0:
+            g = bytes(length)
+        else:
+            d = self.parent.read(off4 << 2, size)
+            if compressed:
+                d = self.decomp(d, packed or length)
+            g = self._unpack(d, length) if packed else d
+        g = g[:length].ljust(length, b"\0")
+        self._cache[gi] = g
+        self._order.append(gi)
+        if len(self._order) > 16:
+            self._cache.pop(self._order.pop(0), None)
+        return g
+
+    @staticmethod
+    def _unpack(d: bytes, length: int) -> bytes:
+        out, p = bytearray(), 0
+        while p + 4 <= len(d) and len(out) < length:
+            n = struct.unpack(">I", d[p:p + 4])[0]
+            p += 4
+            if n & 0x80000000:               # filler: skip the 68-byte seed
+                out += bytes(n & 0x7FFFFFFF)
+                p += 68
+            else:
+                out += d[p:p + n]
+                p += n
+        return bytes(out)
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        out = bytearray()
+        start = off
+        while n > 0:
+            if off < 0x80:
+                take = min(n, 0x80 - off)
+                out += self.disc_header[off:off + take]
+            else:
+                ent = next((r for r in self.raw if r[0] <= off < r[1]), None)
+                if ent is None:                      # not stored: zeros
+                    nxt = min([r[0] for r in self.raw if r[0] > off] or [self.size])
+                    take = min(n, nxt - off)
+                    out += bytes(take)
+                else:
+                    base, end, g0 = ent
+                    k, inner = divmod(off - base, self.chunk)
+                    glen = min(self.chunk, end - (base + k * self.chunk))
+                    take = min(n, glen - inner)
+                    out += self._group(g0 + k, glen)[inner:inner + take]
+            off += take
+            n -= take
+        return bytes(out)
+
+
+def rvz_image(blob: Blob) -> Optional[Blob]:
+    if blob.size < 0x200 or blob.read(0, 4) != RVZ_MAGIC:
+        return None
+    name = (blob.name or "disc").rsplit(".", 1)[0] + " [rvz].iso"
+    return RvzBlob(blob, name)

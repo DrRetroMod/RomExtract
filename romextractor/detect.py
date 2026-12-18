@@ -240,8 +240,17 @@ def detect_gba(blob: Blob, limit: int) -> Iterator[Candidate]:
             continue
         title = _ascii(h[0xA0:0xAC])
         code = _ascii(h[0xAC:0xB0])
-        # Multiboot images start with a branch and are <= 256 KiB.
-        yield Candidate(["gba", "gbamb"], base, None, title=(title + " " + code).strip())
+        systems = ["gba", "gbamb"]
+        size = None
+        if code == "AGBJ" or (base and not title):
+            # The generic code used by multiboot/link programs: these load into
+            # 256 KiB of RAM, so the image ends there or at the next header.
+            systems = ["gbamb", "gba"]
+            nxt = blob.find(GBA_LOGO_START, pos + 0xC0, base + 0x40000)
+            end = min(base + 0x40000, blob.size, (nxt - 4) if nxt and nxt > 0 else blob.size)
+            tail = blob.read(base, end - base).rstrip(b"\0").rstrip(b"\xff")
+            size = max(0xC0, len(tail) + (-len(tail)) % 4)
+        yield Candidate(systems, base, size, title=(title + " " + code).strip())
 
 
 # ----------------------------------------------------------------- N64 ---

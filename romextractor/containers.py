@@ -440,6 +440,29 @@ def _ciso_open(b, ctx):
     return [img] if img is not None else []
 
 
+def _rvz_open(b, ctx):
+    try:
+        img = discs.rvz_image(b)
+    except (discs.RvzError, codecs.CodecError) as e:
+        ctx.warn("%s: %s" % (b.basename, e))
+        return []
+    return [img] if img is not None else []
+
+
+def _chd_open(b, ctx):
+    from . import chd
+    try:
+        img = chd.chd_image(b)
+    except (chd.ChdError, codecs.CodecError) as e:
+        ctx.warn("%s: %s" % (b.basename, e))
+        return []
+    return [img] if img is not None else []
+
+
+register(Unpacker("chd", lambda b, c: _head(b, 8) == b"MComprHD", _chd_open,
+                  exclusive=True, description="MAME CHD disc image"))
+register(Unpacker("rvz", lambda b, c: _head(b, 4) == discs.RVZ_MAGIC, _rvz_open,
+                  exclusive=True, description="Dolphin RVZ disc image"))
 register(Unpacker("ciso", lambda b, c: _head(b, 4) == b"CISO", _ciso_open,
                   exclusive=True, description="Compact ISO (.ciso)"))
 register(Unpacker("tgc", lambda b, c: b.size > 0x40 and b.u32be(0) == discs.TGC_MAGIC,

@@ -451,3 +451,69 @@ def qd_to_fds(qd: bytes) -> bytes:
 
 def fwnes_header(sides: int) -> bytes:
     return b"FDS\x1a" + bytes([sides]) + bytes(11)
+
+
+# ---------------------------------------------------------------- zstd ---
+# Python only gained zstd in 3.14. Otherwise use the system libzstd through
+# ctypes (Homebrew, MacPorts or Linux), and as a last resort the zstd tool.
+_zstd_impl = None
+
+
+def _load_zstd():
+    global _zstd_impl
+    if _zstd_impl is not None:
+        return _zstd_impl
+    try:
+        from compression import zstd as _z  # Python 3.14+
+
+        _zstd_impl = ("py", _z)
+        return _zstd_impl
+    except ImportError:
+        pass
+    import ctypes
+    import ctypes.util
+    names = [ctypes.util.find_library("zstd"), "/opt/homebrew/lib/libzstd.1.dylib",
+             "/usr/local/lib/libzstd.1.dylib", "/opt/local/lib/libzstd.1.dylib",
+             "libzstd.so.1", "libzstd.dll"]
+    for name in names:
+        if not name:
+            continue
+        try:
+            lib = ctypes.CDLL(name)
+            lib.ZSTD_decompress.restype = ctypes.c_size_t
+            lib.ZSTD_decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+            lib.ZSTD_isError.restype = ctypes.c_uint
+            lib.ZSTD_isError.argtypes = [ctypes.c_size_t]
+            _zstd_impl = ("lib", lib)
+            return _zstd_impl
+        except OSError:
+            continue
+    import shutil
+    tool = shutil.which("zstd")
+    _zstd_impl = ("cli", tool) if tool else ("none", None)
+    return _zstd_impl
+
+
+def zstd_available() -> bool:
+    return _load_zstd()[0] != "none"
+
+
+def zstd_decompress(data: bytes, out_size: int) -> bytes:
+    kind, impl = _load_zstd()
+    if kind == "py":
+        return impl.decompress(data)
+    if kind == "lib":
+        import ctypes
+        out = ctypes.create_string_buffer(out_size)
+        src = ctypes.create_string_buffer(bytes(data), len(data))
+        n = impl.ZSTD_decompress(out, out_size, src, len(data))
+        if impl.ZSTD_isError(n):
+            raise CodecError("zstd: corrupt data")
+        return out.raw[:n]
+    if kind == "cli":
+        import subprocess
+        r = subprocess.run([impl, "-d", "-c", "-q"], input=data, capture_output=True)
+        if r.returncode:
+            raise CodecError("zstd: " + r.stderr.decode(errors="replace").strip())
+        return r.stdout
+    raise CodecError("zstd is needed for this file: install it with 'brew install zstd'")
