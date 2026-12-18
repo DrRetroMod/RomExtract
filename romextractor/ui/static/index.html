@@ -223,6 +223,9 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
       </div>
       <div class="progress hidden" id="bar"><i></i></div>
       <div class="stats" id="stats"></div>
+      <div class="row" style="margin:10px 0 6px"><b>Log</b><span style="flex:1"></span>
+        <button class="btn" id="copylog" onclick="copyLog()" disabled>Copy log</button>
+        <button class="btn" onclick="api('/api/logs/folder',{})">Show log files</button></div>
       <pre class="log" id="log"></pre>
     </div>
   </section>
@@ -429,15 +432,23 @@ function openColl(id){
 }
 
 /* ---- scanning ---- */
+async function copyLog(){
+  const t=$("log").textContent,b=$("copylog");let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true;}catch(e){
+    const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";
+    document.body.appendChild(a);a.select();try{ok=document.execCommand("copy");}catch(e2){}a.remove();}
+  if(!ok){try{ok=(await api("/api/logs/copy",{})).ok;}catch(e){}}
+  b.textContent=ok?"Copied":"Couldn't copy";setTimeout(()=>b.textContent="Copy log",1500);
+}
 async function start(){
   collectOpts();if(!S.inputs.length){alert("Add a file or folder to scan first.");return;}
   const r=await api("/api/scan",S);if(r.error){alert(r.error);return;}
-  since=0;$("log").textContent="";startPoll();
+  since=0;$("log").textContent="";$("copylog").disabled=true;startPoll();
 }
 function startPoll(){clearInterval(poll);poll=setInterval(async()=>onJob(await api("/api/job?since="+since)),500);setBusy(true);}
 function setBusy(b){$("go").disabled=b;$("stop").classList.toggle("hidden",!b);$("bar").classList.toggle("hidden",!b);}
 function onJob(j){
-  if(j.logs.length){const L=$("log");const stick=L.scrollTop+L.clientHeight>=L.scrollHeight-8;L.textContent+=j.logs.join("\n")+"\n";if(stick)L.scrollTop=L.scrollHeight;}
+  if(j.logs.length){const L=$("log");const stick=L.scrollTop+L.clientHeight>=L.scrollHeight-8;L.textContent+=j.logs.join("\n")+"\n";$("copylog").disabled=false;if(stick)L.scrollTop=L.scrollHeight;}
   since=j.next;
   const p=j.progress||{};
   $("status").textContent=j.running?`Scanning ${p.file||"…"} · ${p.files||0} file(s) · ${p.found||0} ROM(s) · ${j.elapsed}s`:(j.error?"Stopped with an error":"");

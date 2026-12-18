@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import platform
+import re
+import threading
 import time
+import traceback
 
 from . import bios as bios_mod
 from typing import Callable, Optional
@@ -154,8 +158,91 @@ def _library_report(libs, colls, report) -> list:
     return out
 
 
+LOGS_KEPT = 20
+
+
+def logs_dir():
+    return os.path.join(support_dir(), "logs")
+
+
+class ScanLog:
+    """Passes each log line on and saves it to a file of its own per scan, kept
+    on this computer (never next to the scanned files). The home folder is
+    shown as ~ so a shared log doesn't give away the user name."""
+
+    def __init__(self, out: Callable[[str], None]):
+        self.out, self.path, self.fh = out, None, None
+        self.lock = threading.Lock()
+        home = os.path.expanduser("~")
+        self.home = re.compile(re.escape(home) + r"(?=/|$|[^\w.-])") if len(home) > 1 else None
+        try:
+            d = logs_dir()
+            os.makedirs(d, exist_ok=True)
+            base = os.path.join(d, time.strftime("scan-%Y-%m-%d-%H%M%S"))
+            path, n = base + ".log", 2
+            while os.path.exists(path):
+                path, n = "%s-%d.log" % (base, n), n + 1
+            self.fh = open(path, "w", encoding="utf-8", errors="replace", buffering=1)
+            self.path = path
+            old = sorted((f for f in os.listdir(d) if f.startswith("scan-") and f.endswith(".log")),
+                         key=lambda f: os.path.getmtime(os.path.join(d, f)))
+            for f in old[:-LOGS_KEPT]:
+                os.remove(os.path.join(d, f))
+        except OSError:
+            pass                        # the scan matters more than its log
+
+    def __call__(self, msg):
+        msg = str(msg)
+        if self.home:
+            msg = self.home.sub("~", msg)
+        with self.lock:
+            if self.fh:
+                try:
+                    self.fh.write(msg + "\n")
+                except (OSError, ValueError):
+                    self.fh = None
+        self.out(msg)
+
+    def close(self):
+        if self.fh:
+            try:
+                self.fh.close()
+            except OSError:
+                pass
+            self.fh = None
+
+
+def _log_header(settings, log):
+    from . import VERSION_LABEL
+    log("RomExtract %s · %s · Python %s · %s" % (VERSION_LABEL, platform.platform(),
+                                                platform.python_version(), time.strftime("%Y-%m-%d %H:%M:%S")))
+    for p in settings.get("inputs", []):
+        log("Input: %s" % p)
+    log("Output: %s%s" % (settings.get("output"), " (preview only)" if settings.get("dry_run") else ""))
+    names = ("deep", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
+             "keep_as_found", "fix_bios", "derive_bios")
+    show = lambda v: "on" if v is True else "off" if v in (False, None) else v
+    log("Options: " + ", ".join("%s %s" % (k, show(settings.get(k, DEFAULTS.get(k)))) for k in names))
+
+
 def run_scan(settings: dict, log: Callable[[str], None] = print,
              progress: Optional[Callable[[dict], None]] = None, scanner_holder=None) -> dict:
+    slog = ScanLog(log)
+    try:
+        _log_header(settings, slog)
+        report = _run_scan(settings, slog, progress, scanner_holder)
+        report["log_file"] = slog.path
+        return report
+    except Exception as e:
+        slog("Error: %s" % e)
+        slog(traceback.format_exc())
+        raise
+    finally:
+        slog.close()
+
+
+def _run_scan(settings: dict, log: Callable[[str], None],
+              progress: Optional[Callable[[dict], None]] = None, scanner_holder=None) -> dict:
     t0 = time.time()
     colls = modules.load_collections(log=log)
     log("Loading hash databases…")

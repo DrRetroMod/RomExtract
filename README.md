@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.5).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.6).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
 
@@ -181,6 +181,10 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 
 - A few well-known ones are recognised on their own.
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.
+
+## Logs
+
+**Copy log** in the Extract view copies the whole log of the last scan, ready to paste into a bug report. It starts with the version, the options used and what was scanned, and shows your home folder as `~`. Each scan is also saved to a file in `~/Library/Application Support/RomExtract/logs` (the last 20 are kept; **Show log files** opens the folder). Keys are never written to the log, but it does list your file and folder names.
 
 ## Appearance and updates
 

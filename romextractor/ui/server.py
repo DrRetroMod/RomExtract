@@ -58,10 +58,7 @@ def _run(settings):
                                   progress=lambda p: JOB.progress.update(p),
                                   scanner_holder=JOB.scanner)
     except Exception as e:  # report, don't crash the server
-        import traceback
-        JOB.error = str(e)
-        JOB.log("Error: %s" % e)
-        JOB.log(traceback.format_exc())
+        JOB.error = str(e)          # run_scan has already logged it
     finally:
         JOB.running = False
 
@@ -72,6 +69,18 @@ def _osascript(script):
         return out.stdout.strip() if out.returncode == 0 else None
     except (OSError, subprocess.TimeoutExpired):
         return None
+
+
+def copy_text(text, board="general"):
+    """Put text on the macOS clipboard. True if it worked."""
+    if sys.platform != "darwin":
+        return False
+    try:
+        r = subprocess.run(["/usr/bin/pbcopy", "-pboard", board], input=text.encode("utf-8"),
+                           env=dict(os.environ, LC_CTYPE="UTF-8"), timeout=10)
+        return r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def pick(kind, prompt):
@@ -215,6 +224,13 @@ class Handler(BaseHTTPRequestHandler):
             if path and os.path.exists(path):
                 subprocess.run(["open", "-R", path] if os.path.isfile(path) else ["open", path])
             return self._send(200, {"ok": True})
+        if p == "/api/logs/copy":       # when the page itself isn't allowed to copy
+            return self._send(200, {"ok": copy_text("\n".join(JOB.snapshot(0)["logs"]) + "\n")})
+        if p == "/api/logs/folder":
+            folder = app.logs_dir()
+            os.makedirs(folder, exist_ok=True)
+            subprocess.run(["open", folder])
+            return self._send(200, {"path": folder})
         if p == "/api/collections/folder":
             folder = modules.user_dir()
             os.makedirs(folder, exist_ok=True)
