@@ -262,6 +262,70 @@ register(Unpacker("rarc", lambda b, c: _head(b, 4) == b"RARC", lambda b, c: rarc
                   description="GameCube RARC (.arc)"))
 
 
+# ------------------------------------------- Sega "30GF" .fpg (X360/PS3) ---
+def _rez_table(b):
+    """Intellivision Lives (PS2/GameCube) .REZ: files packed one after another
+    from offset 0, then a table of 108-byte entries: name (80 bytes, e.g.
+    'NTV Games\\Arcade\\Bomb Squad.itv'), u32 size, file time, flags."""
+    if b.size > 64 << 20:
+        return None
+    tail = b.read(0, b.size)
+    pos = 0
+    while True:
+        pos = tail.find(b"NTV ", pos)
+        if pos < 0 or pos + 216 > len(tail):
+            return None
+        if tail[pos + 108:pos + 112] == b"NTV ":
+            break
+        pos += 1
+    out, off = [], 0
+    while pos + 108 <= len(tail) and tail[pos:pos + 4] == b"NTV ":
+        name = tail[pos:pos + 80].split(b"\0", 1)[0].decode("latin-1")
+        size = struct.unpack_from("<I", tail, pos + 80)[0]
+        if size == 0 or off + size > pos:
+            return None
+        out.append((name.replace("\\", "/"), off, size))
+        off += size
+        pos += 108
+    return out if len(out) >= 2 else None
+
+
+def _rez_open(b, ctx):
+    return [b.slice(off, size, name) for name, off, size in _rez_table(b) or []]
+
+
+register(Unpacker("ntv-rez", lambda b, c: b.basename.lower().endswith(".rez") and bool(_rez_table(b)),
+                  _rez_open, description="Intellivision Lives .REZ archive"))
+
+
+def _fpg_open(b, ctx):
+    """Sega Mega Drive Ultimate Collection's flog_*.fpg: a table at 0x800 of
+    (name CRC, offset, stored size, full size); zlib when the sizes differ."""
+    n = struct.unpack("<I", b.read(4, 4))[0]
+    if not 0 < n < 100000:
+        return []
+    tab = b.read(0x800, n * 16)
+    out = []
+    for i in range(n):
+        crc, off, csize, usize = struct.unpack("<IIII", tab[i * 16:i * 16 + 16])
+        if not csize or off + csize > b.size:
+            continue
+        name = "%08x" % crc
+        if csize == usize:
+            out.append(b.slice(off, csize, name))
+            continue
+        try:
+            data = zlib.decompressobj().decompress(b.read(off, csize), usize)
+        except zlib.error:
+            continue
+        out.append(_mem(data, name, b))
+    return out
+
+
+register(Unpacker("fpg", lambda b, c: _head(b, 4) == b"30GF", _fpg_open,
+                  description="Sega 30GF .fpg archive (Mega Drive Ultimate Collection)"))
+
+
 # ------------------------------------------------- Unity UnityFS ---
 def _unityfs_open(b, ctx):
     """Files inside a Unity asset bundle (UnityFS), uncompressed."""
@@ -577,6 +641,8 @@ def _splice_open(b, c):
                     break
                 data += b.read(start, length)
             else:
+                if g.get("swap16"):         # stored as byte-swapped 16-bit words
+                    data[0::2], data[1::2] = data[1::2], data[0::2]
                 ch = _mem(bytes(data), "%s [%s]" % (b.basename, g["name"]), b)
                 ch.assumed_system = g.get("system")
                 out.append(ch)
@@ -826,11 +892,16 @@ def _wii_open(b, ctx):
 
 register(Unpacker("wii-disc", lambda b, c: b.size > 0x50000 and b.u32be(0x18) == discs.WII_MAGIC,
                   _wii_open, description="Wii disc (decrypted on the fly)"))
-register(Unpacker("iso9660", lambda b, c: b.read(0x8001, 5) == b"CD001",
-                  lambda b, c: discs.iso9660_files(b), description="ISO9660 (PS2/PC discs)"))
+# Raw CD images (.bin with 2352-byte sectors): read the 2048-byte user data.
+register(Unpacker("raw-cd", lambda b, c: b.size >= 2352 * 32 and b.size % 2352 == 0
+                  and b.read(0, 12) == discs.CD_SYNC,
+                  lambda b, c: [discs.RawCdBlob(b)], description="Raw CD image (2352-byte sectors)"))
+# Xbox 360 discs also carry a small ISO9660 video partition; the game is XDVDFS.
 register(Unpacker("xdvdfs", lambda b, c: b.size > 0x10000 and any(
     b.read(o + 0x10000, 20) == discs.XDVD_MAGIC for o in discs.XDVD_OFFSETS if o + 0x10014 < b.size),
     lambda b, c: discs.xdvdfs_files(b), description="Xbox / Xbox 360 disc"))
+register(Unpacker("iso9660", lambda b, c: b.read(0x8001, 5) == b"CD001",
+                  lambda b, c: discs.iso9660_files(b), description="ISO9660 (PS2/PC discs)"))
 
 
 # --------------------------------------------------------------- Switch ---

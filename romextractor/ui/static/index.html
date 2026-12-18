@@ -139,6 +139,8 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog label{display:block;margin:10px 0 4px;font-weight:600;font-size:12px}
 .hint{font-size:12px;color:var(--muted)}
+.changed{font-size:12px;color:var(--accent);margin-top:2px}
+details.fixes summary{cursor:pointer;padding:4px 0}
 .hidden{display:none!important}
 .filter{display:flex;gap:8px;margin-bottom:10px}
 .filter input{max-width:320px}
@@ -188,6 +190,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
           <button class="btn" onclick="pickInto('inputs','files','Choose files to scan')">Add files…</button>
           <button class="btn" onclick="pastePath('inputs')">Paste a path…</button>
         </div>
+        <p class="hint" style="margin-top:10px"><b>Game libraries:</b> add the root of an ES-DE (<code>ROMs/gc</code>, <code>ROMs/switch</code>…), LaunchBox (<code>Games/Nintendo GameCube</code>…) or No-Intro-style (<code>Nintendo - GameCube</code>) folder. Each system folder is recognised, cartridge systems are skipped, and each game is matched to its collection.</p>
+        <label class="opt"><input type="checkbox" id="o-allgames"><span>Scan every game in a library<small>Off: only games whose name matches a collection (fast). On: every game on systems that can hold collections (discs, digital, PC) — slow on big libraries.</small></span></label>
       </div>
       <div class="card">
         <h2>2 · Where to save</h2>
@@ -199,6 +203,16 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
           <label class="opt"><input type="checkbox" id="o-deep"><span>Deep scan<small>Slower. Also searches inside very large files, including for headerless Intellivision and ColecoVision ROMs.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-dry"><span>Preview only<small>Identify everything but write no files.</small></span></label>
         </div>
+        <details class="fixes" style="margin-top:10px"><summary><b>Preservation</b> · what RomExtract may change <span class="muted" id="fix-sum"></span></summary>
+          <p class="hint">Collections often store ROMs a little differently from the reference dumps (No-Intro, Redump). RomExtract can bring them in line; every change is listed on the result, and the original bytes are kept.</p>
+          <label class="opt"><input type="checkbox" id="o-fix_headers"><span>Fix NES headers<small>Rebuild the 16-byte header the way No-Intro has it. The ROM data itself isn't touched.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-fix_padding"><span>Pad trimmed ROMs<small>Some collections cut the unused end off a cartridge ROM. Pad it back (with FF or 00) to the full cartridge size.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-fix_bios"><span>Restore patched BIOS files<small>Off by default. Put back the few bytes a collection changed (Intellivision Lives, Animal Crossing's FDS BIOS, Pokémon Box), so the BIOS matches the console's own.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-derive_bios"><span>Derive BIOS files<small>Off by default. Make another console's BIOS by a known edit, kept only if it matches exactly: e.g. the original Game Boy boot ROM from the Game Boy Pocket one in Pokémon Stadium (one byte).</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-fix_edits"><span>Undo known collection edits<small>A few collections change bytes in a game (for example ColecoVision Flashback). Where a collection module knows the original values, put them back.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-reconstruct"><span>Build reconstructions<small>Extra files that never existed on the disc as such: Sonic &amp; Knuckles lock-on combinations, Quick Disk to FDS conversions. The parts are always saved too.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-keep_as_found"><span>Keep as-found copies<small>Also save the original bytes of anything changed, in <code>_As Found</code>.</small></span></label>
+        </details>
       </div>
     </div>
     <div class="card">
@@ -217,9 +231,10 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
   <section id="v-results" class="hidden">
     <div class="card">
       <div class="filter"><input type="text" id="rq" placeholder="Filter by name, system or source" oninput="renderResults()">
-        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option>bios</option><option>unverified</option></select></div>
+        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option></select></div>
       <div id="results"><p class="muted">Run a scan to see what was found.</p></div>
     </div>
+    <div class="card hidden" id="libcard"><h2>Games in your library</h2><div id="library"></div></div>
   </section>
 
   <!-- COLLECTION -->
@@ -332,7 +347,8 @@ async function installUpdate(){
 }
 async function load(){
   const st=await api("/api/state");S=st.settings;ENV=st.env;
-  $("o-unverified").checked=S.unverified;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;
+  $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;
+  FIXES.forEach(k=>$("o-"+k).checked=FIX_OFF.includes(k)?S[k]===true:S[k]!==false);fixSummary();
   $("s-retroarch").checked=S.use_retroarch;$("s-autokeys").checked=S.auto_keys;
   ["inputs","dat_paths","key_files","bios_dirs"].forEach(renderPaths);applyLook();renderOutput();renderNav();renderEnv();
   $("s-updcheck").checked=S.update_check!==false;$("s-updauto").checked=S.update_auto!==false;$("upd-auto-row").classList.toggle("hidden",S.update_check===false);
@@ -352,7 +368,12 @@ async function pickInto(k,kind,prompt){const r=await pick(kind,prompt);(r.paths|
 async function pickOutput(){const r=await pick("folder","Choose where to save ROMs");if(r.paths&&r.paths[0]){S.output=r.paths[0];renderOutput();saveSettings();}}
 function pastePath(k){const p=prompt("Full path to a file or folder:");if(p&&p.trim()){S[k].push(p.trim());renderPaths(k);saveSettings();}}
 function reveal(p){api("/api/reveal",{path:p});}
-function collectOpts(){S.unverified=$("o-unverified").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.auto_keys=$("s-autokeys").checked;}
+const FIXES=["fix_headers","fix_padding","fix_bios","derive_bios","fix_edits","reconstruct","keep_as_found"];
+const FIX_OFF=["fix_bios","derive_bios"];   // BIOS edits are opt-in
+function fixSummary(){const on=FIXES.slice(0,6).filter(k=>$("o-"+k).checked).length;
+  $("fix-sum").textContent=on==0?"· everything kept as found":"· "+on+" of 6 changes on";}
+document.addEventListener("change",e=>{if(FIXES.includes((e.target.id||"").slice(2)))fixSummary();});
+function collectOpts(){S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.auto_keys=$("s-autokeys").checked;}
 async function saveSettings(show){collectOpts();await api("/api/settings",S);if(show){$("saved").textContent="Saved";setTimeout(()=>$("saved").textContent="",1500);const st=await api("/api/state");ENV=st.env;renderEnv();}}
 
 function renderEnv(){
@@ -430,11 +451,17 @@ function renderReport(){
   $("status").textContent=REPORT.cancelled?"Stopped":"Finished";
   renderResults();renderNav();
 }
-function renderResults(){
+function renderLibrary(){
+  const L=REPORT&&REPORT.library;$("libcard").classList.toggle("hidden",!(L&&L.length));if(!L||!L.length)return;
+  $("library").innerHTML=`<table><thead><tr><th>Game</th><th>System</th><th>Found</th><th>Collection</th></tr></thead><tbody>${L.map(g=>
+    `<tr><td><b>${esc(g.game)}</b></td><td>${esc(g.system_name)}</td><td class="mono">${g.verified} ROMs${g.bios?" · "+g.bios+" BIOS":""}</td>
+     <td>${g.collections.map(c=>`${esc(c.title)} <span class="mono">${c.found}/${c.total}</span>${c.release?` <span class="muted">${esc(c.release)}</span>`:""}${c.missing.length?`<div class="hint">Missing: ${esc(c.missing.join(", "))}</div>`:""}`).join("<br>")||'<span class="muted">no collection</span>'}</td></tr>`).join("")}</tbody></table>`;
+}
+function renderResults(){renderLibrary();
   if(!REPORT)return;const q=$("rq").value.toLowerCase(),s=$("rs").value;
-  const rows=REPORT.results.filter(r=>(!s||r.status==s)&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
+  const rows=REPORT.results.filter(r=>(!s||r.status==s||(s=="changed"&&(r.changes||[]).length))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
   $("results").innerHTML=rows.length?`<table><thead><tr><th>Status</th><th>Name</th><th>System</th><th>Size</th><th>CRC32</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td><span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}</td>
+    `<tr><td><span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${r.as_found?`<div class="src">As found: ${human(r.as_found.size)} · CRC ${esc(r.as_found.crc32)}${r.as_found.path?" · kept in _As Found":""}</div>`:""}</td>
      <td>${esc(r.system_name)}</td><td class="mono">${human(r.size)}</td><td class="mono">${esc(r.crc32)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nothing matches.</p>`;
 }
 

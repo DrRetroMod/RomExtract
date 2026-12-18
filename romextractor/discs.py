@@ -3,6 +3,7 @@ partitions, decrypted on the fly), ISO9660 (PS2/PC discs) and XDVDFS
 (original Xbox / Xbox 360 game partitions)."""
 from __future__ import annotations
 
+import os
 import struct
 from typing import List, Optional
 
@@ -187,6 +188,34 @@ def iso9660_files(blob: Blob) -> List[Blob]:
 
     walk(struct.unpack("<I", root[2:6])[0], struct.unpack("<I", root[10:14])[0], "", 0)
     return out
+
+
+# ------------------------------------------------------------ raw CD ---
+CD_SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
+
+
+class RawCdBlob(Blob):
+    """The 2048-byte user data of a raw (2352-byte sector) CD image."""
+
+    def __init__(self, raw: Blob):
+        self.parent, self.raw = raw, raw
+        self.name = os.path.splitext(raw.basename)[0] + " [2048].iso"
+        self.size = raw.size // 2352 * 2048
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        if n == 0:
+            return b""
+        first, last = off // 2048, (off + n - 1) // 2048
+        raw = self.raw.read(first * 2352, (last - first + 1) * 2352)
+        buf = bytearray()
+        for i in range(0, len(raw), 2352):
+            s = raw[i:i + 2352]
+            buf += s[24:2072] if s[15] == 2 else s[16:2064]
+        st = off - first * 2048
+        return bytes(buf[st:st + n])
 
 
 # ------------------------------------------------------------- XDVDFS ---

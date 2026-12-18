@@ -192,7 +192,15 @@ class FileBlob(Blob):
 
 class SliceBlob(Blob):
     def __init__(self, parent: Blob, off: int, size: int, name: str = ""):
-        # Collapse slices of slices so reads hit the root directly.
+        # Reads go straight to the blob that holds the bytes. Taken from the
+        # parent's own root, not by walking .parent: containers re-point .parent
+        # afterwards to show where a blob came from (an NCA section's parent is
+        # the encrypted NCA, but its bytes come from the decrypted view).
+        if isinstance(parent, SliceBlob):
+            self._root, self._root_off = parent._root, parent._root_off + off
+        else:
+            self._root, self._root_off = parent, off
+        # Collapse unnamed slices of slices for the provenance chain.
         while isinstance(parent, SliceBlob) and not name:
             off += parent.off
             parent = parent.parent
@@ -200,10 +208,6 @@ class SliceBlob(Blob):
         self.off = off
         self.size = size
         self.name = name
-        self._root, self._root_off = parent, off
-        while isinstance(self._root, SliceBlob):
-            self._root_off += self._root.off
-            self._root = self._root.parent
 
     def read(self, off=0, n=None):
         if n is None:

@@ -24,6 +24,23 @@ def main(argv=None):
     sc.add_argument("--dry-run", action="store_true", help="identify only, write nothing")
     sc.add_argument("--deep", action="store_true", help="slower: hash-search headerless ROMs everywhere")
     sc.add_argument("--no-unverified", action="store_true", help="only save hash-verified ROMs")
+    sc.add_argument("--all-games", action="store_true",
+                    help="in an ES-DE / LaunchBox / 'Maker - System' library, scan every game on systems that "
+                         "can hold collections, not only the ones whose name matches a collection")
+    sc.add_argument("--as-found", action="store_true",
+                    help="change nothing: no header fixes, padding, BIOS restores or reconstructions")
+    sc.add_argument("--no-header-fix", action="store_true", help="keep NES headers as found")
+    sc.add_argument("--no-padding", action="store_true", help="keep trimmed ROMs at their stored size")
+    sc.add_argument("--restore-bios", action="store_true",
+                    help="put back BIOS bytes a collection changed (off by default)")
+    sc.add_argument("--derive-bios", action="store_true",
+                    help="also make BIOS files derived by a known edit, e.g. DMG from Pocket (off by default)")
+    sc.add_argument("--no-undo-edits", action="store_true",
+                    help="keep game bytes a collection is known to have changed")
+    sc.add_argument("--no-reconstruct", action="store_true",
+                    help="don't build extra files (lock-on combinations, disk conversions)")
+    sc.add_argument("--no-as-found-copies", action="store_true",
+                    help="don't also save the original bytes of changed ROMs (_As Found)")
     sc.add_argument("--dat", action="append", default=[], help="extra DAT file or folder (repeatable)")
     sc.add_argument("--keys", action="append", default=[], help="key file: prod.keys, title.keys, keys.txt, otp.bin")
     sc.add_argument("--bios-dir", action="append", default=[],
@@ -46,6 +63,15 @@ def main(argv=None):
         s["dry_run"] = a.dry_run
         s["deep"] = a.deep
         s["unverified"] = not a.no_unverified
+        s["library_games"] = "all" if a.all_games else "matched"
+        for key, off in (("fix_headers", a.no_header_fix), ("fix_padding", a.no_padding),
+                         ("fix_edits", a.no_undo_edits), ("reconstruct", a.no_reconstruct)):
+            if off or a.as_found:
+                s[key] = False
+        s["fix_bios"] = bool(a.restore_bios and not a.as_found)
+        s["derive_bios"] = bool(a.derive_bios and not a.as_found)
+        if a.no_as_found_copies:
+            s["keep_as_found"] = False
         s["dat_paths"] = list(s.get("dat_paths", [])) + a.dat
         s["key_files"] = list(s.get("key_files", [])) + a.keys
         s["bios_dirs"] = list(s.get("bios_dirs", [])) + a.bios_dir
@@ -57,6 +83,9 @@ def main(argv=None):
         rep = run_scan(s, log=log)
         for r in rep["results"]:
             print("%-10s %-38s %s" % (r["status"], r["system_name"][:38], r["file"]))
+        for g in rep.get("library", []):
+            cs = "; ".join("%s %d/%d" % (c["title"], c["found"], c["total"]) for c in g["collections"]) or "no collection"
+            print("Game %-60s %-12s %3d ROMs, %d BIOS · %s" % (g["game"][:60], g["system"], g["roms"], g["bios"], cs))
         for c in rep["coverage"]:
             if c["active"] and c["total"]:
                 print("Collection %s%s: %d/%d expected titles found%s" % (

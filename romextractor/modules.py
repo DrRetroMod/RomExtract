@@ -56,6 +56,11 @@ class Collection:
                 if g.get("crc"):
                     self.known.append({"name": g["name"], "crc": g["crc"], "system": g.get("system"),
                                        "size": g.get("size")})
+        # Repairs: known edits a collection made to a game, to undo when the
+        # result is the reference dump. [{"crc": as-found CRC32 hex,
+        #   "patch": [[offset, original byte], ...],
+        #   "fill": [[start, end (inclusive), byte], ...], "why": "..."}]
+        self.repairs = d.get("repairs", [])
         self.hints = d.get("hints", {})
         self.notes = d.get("notes", "")
         self.group = d.get("group", "Other")
@@ -149,6 +154,11 @@ def version_for(coll: Collection, rels: List[dict]):
 
 def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]] = None) -> dict:
     version, rel = version_for(coll, rels)
+    if version is not None and any(any(ch in p for ch in "*?[") for p in version.get("ids", [])):
+        # A pattern such as SLES-* fits many discs: trust it only when the
+        # input is this collection by name or by most of its titles.
+        if not coverage(coll, found_rows, None).get("claim"):
+            version, rel = None, None
     expected = version.get("expected", coll.expected) if version else coll.expected
     bios = version.get("bios", coll.bios) if version else coll.bios
     names = [(norm(r["name"]), r) for r in found_rows]
@@ -162,15 +172,24 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
             if hit is None:
                 t = _title(exp)
                 hit = next((r for n, r in pool if t and _title(n) == t), None)
+            if hit is None and t:
+                # A series subtitle in the full name: "Baseball Stars Color - Pocket Sports Series"
+                hit = next((r for n, r in pool if norm(r["name"].split(" (")[0].split(" - ")[0]) == t), None)
             items.append({"name": exp, "kind": kind, "found": hit is not None, "exact": exact,
                           "match": hit["name"] if hit else None,
                           "status": hit["status"] if hit else None})
     sources = " ".join(" ".join(r.get("sources", [])) for r in found_rows).lower()
-    touched = version is not None or any(i["exact"] for i in items) or any(m in sources for m in coll.match)
+    # Listed only when this module is about the input: its name is in the path,
+    # a release of it was detected, or most of its titles turned up. A few
+    # shared titles (Space Fury is in two collections) aren't enough.
+    got = sum(1 for i in items if i["found"])
+    claim = "release" if version is not None else "name" if any(m in sources for m in coll.match) else \
+        "titles" if (got >= 3 and got * 2 >= len(items)) else None
+    touched = claim is not None
     if not rel and touched:          # a release of this collection we have no version entry for
         rel = next((r for r in rels or [] if any(m in (r.get("input") or "").lower() for m in coll.match)), None)
     out = {"id": coll.id, "items": items, "found": sum(1 for i in items if i["found"]),
-           "total": len(items), "active": touched}
+           "total": len(items), "active": touched, "claim": claim}
     if rel:
         from .releases import label
         out["release"] = label(rel)

@@ -7,7 +7,7 @@ import zlib
 
 # md5: (emulator filename, system id, description)
 KNOWN = {
-    "2c66f5911e5b42b8ebe113403548eee7": ("coleco.rom", "coleco", "ColecoVision BIOS"),
+    "2c66f5911e5b42b8ebe113403548eee7": ("coleco.rom", "coleco", "[BIOS] ColecoVision (USA, Europe)"),
     "62e761035cb657903761800f4437b8af": ("exec.bin", "intv", "Intellivision Executive ROM"),
     "0cd5946c6473e42e8e4c2137785e427f": ("grom.bin", "intv", "Intellivision Graphics ROM"),
     "2e72a9a2b897d330a35c8b07a6146c52": ("ecs.bin", "intv", "Intellivision ECS ROM"),
@@ -55,8 +55,38 @@ PATCHED = {
     "672ea0bf0ffb91095c7a9ed4ee512aa2": (16384, [(0x340, 0x04), (0x342, 0x00), (0x343, 0x1B),
                                                  (0x348, 0x02), (0x34A, 0x00), (0x34B, 0xEB)],
                                          "a860e8c0b6d573d191e4ec7db1b1e4f6"),
+    # Intellivision Lives! (PS2/GameCube): the Executive ROM has one byte changed
+    # and the GROM's title screen text reads "Intellivision presents / Copyright 1997".
+    "833011704a9c05812309de8443780866": (8192, [(0x1CD3, 0xD2)], "62e761035cb657903761800f4437b8af"),
+    "a4f5ef21e563c0a63bf9306e691459db": (2048, list(zip(range(0x6A8, 0x6BA), b"Mattel Electronics"))
+                                         + list(zip(range(0x6CD, 0x6DC), b"r @ 1984 Mattel")),
+                                         "0cd5946c6473e42e8e4c2137785e427f"),
 }
 _PATCHED_SIZES = sorted({v[0] for v in PATCHED.values()})
+
+# Derived BIOS files: another console's BIOS made by editing one that was found.
+# Only made when "Derive BIOS files" is switched on (off by default), and kept
+# only when the result is exactly the known BIOS.
+# as-found md5 -> [(patches, result md5, how)]
+DERIVED = {
+    # Pokemon Stadium 1/2 carry the Game Boy Pocket boot ROM; the original Game
+    # Boy's differs in one byte (the value it leaves in register A: 01, not FF).
+    "71a378e71ff30b2d8a1f02bf5c7896aa": [([(0xFD, 0x01)], "32fbbd84168d3482956eb3c5051637f5",
+                                          "byte 0xFD changed from FF to 01, which turns the Game Boy Pocket "
+                                          "boot ROM into the original Game Boy's")],
+}
+
+
+def derive(data: bytes):
+    """[(derived bytes, how)] for a BIOS DERIVED knows."""
+    out = []
+    for patches, target, how in DERIVED.get(hashlib.md5(data).hexdigest(), []):
+        d = bytearray(data)
+        for off, val in patches:
+            d[off] = val
+        if hashlib.md5(d).hexdigest() == target:
+            out.append((bytes(d), how))
+    return out
 
 
 def restore_patched(chunk: bytes):
@@ -117,7 +147,7 @@ def guess_system(name: str, data: bytes = b""):
     for key, sid in _FOLDER_SYSTEMS:
         if key in n:
             return sid
-    for key, sid in (("ngp", "ngp"), ("ngc", "ngpc"), ("neopop", "ngpc"), ("coleco", "coleco"),
+    for key, sid in (("ngpc", "ngpc"), ("ngp", "ngp"), ("ngc", "ngpc"), ("neopop", "ngpc"), ("coleco", "coleco"),
                      ("exec", "intv"), ("grom", "intv"), ("cgb", "gbc"), ("dmg", "gb"),
                      ("agb", "gba"), ("gba", "gba"), ("sgb", "gb"), ("disksys", "fds"),
                      ("mini", "pokemini"), ("5200", "a5200"), ("7800", "a7800")):

@@ -49,6 +49,8 @@ def xci_files(blob: Blob) -> List[Blob]:
     root = blob.slice(root_off, blob.size - root_off, "")
     out = []
     for name, off, size in pfs0_entries(root, b"HFS0", 0x40):
+        if name == "update":   # Nintendo system firmware that ships on carts; no games in it
+            continue
         part = root.slice(off, size, name)
         for pn, po, ps in pfs0_entries(part, b"HFS0", 0x40):
             out.append(part.slice(po, ps, pn))

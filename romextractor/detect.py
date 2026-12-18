@@ -9,6 +9,7 @@ false positive unless the system has a strong, self-checking header.
 from __future__ import annotations
 
 import re
+import zlib
 import struct
 from typing import Callable, Iterator, List, Optional
 
@@ -115,31 +116,58 @@ _SNES_RE = re.compile(
     rb"[\x00-\xff]{4}", re.S)
 
 
+_PIECE = 256 << 10
+
+
+def _looks_random(piece: bytes) -> bool:
+    """Compressed or encrypted data (video, audio, packed archives). ROM data
+    always compresses at least a little, so such pieces can't hold a raw ROM."""
+    return len(zlib.compress(piece, 1)) > len(piece) * 0.985
+
+
+def _plain_spans(chunk: bytes):
+    """(start, end) spans of chunk worth pattern-matching, skipping random pieces."""
+    if len(chunk) <= _PIECE:
+        yield 0, len(chunk)
+        return
+    start = None
+    for p in range(0, len(chunk), _PIECE):
+        if _looks_random(chunk[p:p + _PIECE]):
+            if start is not None:
+                yield start, p
+                start = None
+        elif start is None:
+            start = p
+    if start is not None:
+        yield start, len(chunk)
+
+
 def detect_snes(blob: Blob, limit: int) -> Iterator[Candidate]:
     found = 0
     seen = set()
     for coff, chunk in blob.chunks(overlap=32):
-        for m in _SNES_RE.finditer(chunk):
-            p = m.start()
-            if p >= len(chunk) - 32 + 1 and coff + len(chunk) < blob.size:
-                continue  # will be seen in next chunk
-            comp, chk = struct.unpack("<HH", chunk[p + 0x1C:p + 0x20])
-            if comp ^ chk != 0xFFFF or comp in (0, 0xFFFF):
-                continue
-            hpos = coff + p
-            mode = chunk[p + 0x15]
-            rom_size = 1024 << chunk[p + 0x17]
-            title = _ascii(chunk[p:p + 21])
-            offs = (0x7FC0,) if (mode & 0x0F) in (0, 2) else (0xFFC0, 0x40FFC0)
-            for o in offs + (0x7FC0, 0xFFC0):
-                base = hpos - o
-                if base < 0 or base in seen:
+        for s0, s1 in _plain_spans(chunk):
+            for m in _SNES_RE.finditer(chunk, s0, min(s1 + 32, len(chunk))):
+                p = m.start()
+                if p >= len(chunk) - 32 + 1 and coff + len(chunk) < blob.size:
+                    continue  # will be seen in next chunk
+                comp, chk = struct.unpack("<HH", chunk[p + 0x1C:p + 0x20])
+                if comp ^ chk != 0xFFFF or comp in (0, 0xFFFF):
                     continue
-                seen.add(base)
-                yield Candidate("snes", base, rom_size, title=title, strong=(o in offs))
-                found += 1
-            if found >= limit:
-                return
+                hpos = coff + p
+                mode = chunk[p + 0x15]
+                rom_size = 1024 << chunk[p + 0x17]
+                title = _ascii(chunk[p:p + 21])
+                offs = (0x7FC0,) if (mode & 0x0F) in (0, 2) else (0xFFC0, 0x40FFC0)
+                for o in offs + (0x7FC0, 0xFFC0):
+                    base = hpos - o
+                    if base < 0 or base in seen:
+                        continue
+                    seen.add(base)
+                    yield Candidate("snes", base, rom_size, title=title, strong=(o in offs))
+                    found += 1
+                if found >= limit:
+                    return
 
 
 # ------------------------------------------------------------ Mega Drive ---

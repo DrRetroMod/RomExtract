@@ -93,5 +93,85 @@
   "id": "intellivision-lives-ps2",
   "hints": {
     "weak_scan": true
-  }
+  },
+  "splices": [
+    {
+      "file": "SLES_526.80",
+      "games": [
+        {
+          "name": "exec",
+          "system": "intv",
+          "sections": [
+            [
+              "0x6D990",
+              "0x2000"
+            ]
+          ],
+          "swap16": true
+        },
+        {
+          "name": "grom",
+          "system": "intv",
+          "sections": [
+            [
+              "0x6F990",
+              "0x800"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "file": "SLUS_208.30",
+      "games": [
+        {
+          "name": "exec",
+          "system": "intv",
+          "sections": [
+            [
+              "0x6EA80",
+              "0x2000"
+            ]
+          ],
+          "swap16": true
+        },
+        {
+          "name": "grom",
+          "system": "intv",
+          "sections": [
+            [
+              "0x70A80",
+              "0x800"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "file": "GCNDefault.elf",
+      "games": [
+        {
+          "name": "exec",
+          "system": "intv",
+          "sections": [
+            [
+              "0x9EDC8",
+              "0x2000"
+            ]
+          ]
+        },
+        {
+          "name": "grom",
+          "system": "intv",
+          "sections": [
+            [
+              "0xA0DC8",
+              "0x800"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The Exec and GROM BIOS are inside the game's executable (the PS2 copy of Exec is stored byte-swapped). Both have a few bytes changed by the collection; with 'Restore patched BIOS files' on they are put back to the console's own BIOS. BIOS offsets are from the user-supplied community notes."
 }
