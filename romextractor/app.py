@@ -107,7 +107,7 @@ def environment(settings, log=print) -> dict:
         "project_dats": PROJECT_DATS if os.path.isdir(PROJECT_DATS) else None,
         "keys": kr.summary(),
         "crypto": crypto.available(),
-        "sevenzip": bool(__import__("shutil").which("7zz") or __import__("shutil").which("7z")),
+        "sevenzip": bool(__import__("romextractor.tools", fromlist=["which"]).which("7zz", "7z", "7za")),
         "collections": [c.to_dict() for c in colls],
         "user_collections_dir": modules.user_dir(),
         "settings_path": settings_path(),

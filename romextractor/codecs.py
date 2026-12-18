@@ -524,8 +524,8 @@ def _load_zstd():
             return _zstd_impl
         except OSError:
             continue
-    import shutil
-    tool = shutil.which("zstd")
+    from .tools import which
+    tool = which("zstd")
     _zstd_impl = ("cli", tool) if tool else ("none", None)
     return _zstd_impl
 

@@ -24,7 +24,13 @@ The app isn't notarised by Apple yet, so the first time macOS will say it can't 
 /usr/bin/python3 -m romextractor
 ```
 
-Nothing has to be installed. macOS's built-in Python includes everything, including the decryption library used for Switch and Wii images.
+Nothing else has to be installed for most collections. Switch and Wii images also need the `cryptography` library, once:
+
+```bash
+/usr/bin/python3 -m pip install --user cryptography
+```
+
+Optional tools are found in Homebrew's folders too, even when RomExtract is opened from Finder: `7zz` (`brew install sevenzip`) for 7-Zip archives and installers, and `zstd` for some RVZ images.
 
 To use it from the command line instead:
 

@@ -121,11 +121,8 @@ _stream("bzip2", b"BZh", bz2.decompress)
 
 
 def _sevenz_tool():
-    for t in ("7zz", "7z", "7za"):
-        p = shutil.which(t)
-        if p:
-            return p
-    return None
+    from .tools import which
+    return which("7zz", "7z", "7za")
 
 
 def _7z_probe(b, ctx):
