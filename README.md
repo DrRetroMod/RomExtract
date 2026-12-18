@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.3).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.4).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
 
@@ -14,7 +14,11 @@ It isn't limited to the collections listed below. It also works on games nobody 
 
 ## Start it
 
-Double-click **`RomExtract.command`**, or from a terminal:
+**Mac app.** Download `RomExtract-<version>-mac.zip` from the [latest release](https://github.com/DrRetroMod/RomExtract/releases), unzip it and move **RomExtract** to Applications. It opens in its own window; no browser is involved. It runs on Apple silicon and Intel Macs with macOS 11 or later, and uses macOS's own Python (if macOS offers to install the Command Line Tools the first time, accept).
+
+The app isn't notarised by Apple yet, so the first time macOS will say it can't check it. Click **Done**, then open System Settings → Privacy & Security, scroll down and click **Open Anyway** next to RomExtract. You only need to do this once.
+
+**From the source.** Double-click **`RomExtract.command`**, or from a terminal:
 
 ```bash
 /usr/bin/python3 -m romextractor
@@ -140,7 +144,7 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 ## Appearance and updates
 
 - **Theme and colour.** Settings → Appearance: Auto, Light or Dark, and an accent colour.
-- **Updates.** Once a day, when the app opens, it asks GitHub for the newest release number and sends nothing else. A newer version is downloaded from this repository, checked, and installed, then the app restarts. You can turn off either step in Settings → Updates. Your settings, collections folder, DATs and keys are never touched. A git checkout is not updated this way; use `git pull`.
+- **Updates.** Once a day, when the app opens, it asks GitHub for the newest release number and sends nothing else. A newer version is downloaded from this repository, checked, and installed, then the app restarts. You can turn off either step in Settings → Updates. Your settings, collections folder, DATs and keys are never touched. A git checkout is not updated this way; use `git pull`. In the Mac app, updates are installed into `~/Library/Application Support/RomExtract/app`, so the app itself never changes; downloading a newer app replaces that copy.
 
 ## Hash databases and keys
 
@@ -163,6 +167,14 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 ## Logo
 
 The logo is made by `docs/make_logo.py`, which writes `docs/logo.svg`, the light and dark titles and the app's copy. Change sizes or colours there and run it again.
+
+## Building the Mac app
+
+```bash
+macos/build.sh
+```
+
+This makes `dist/RomExtract.app` and `dist/RomExtract-<version>-mac.zip`. It needs Xcode's Command Line Tools. The app is a small native window (`macos/Launcher.swift`) around the same Python engine and interface.
 
 ## Tests
 

@@ -345,8 +345,11 @@ function renderPaths(k){
    :`<li class="empty">${k=="inputs"?"Nothing added yet":"None"}</li>`;
 }
 function renderOutput(){$("output").innerHTML=`<li><span title="${esc(S.output)}"><bdo dir="ltr">${esc(S.output)}</bdo></span></li>`;}
-async function pickInto(k,kind,prompt){const r=await api("/api/pick",{kind,prompt});(r.paths||[]).forEach(p=>{if(!S[k].includes(p))S[k].push(p)});renderPaths(k);saveSettings();}
-async function pickOutput(){const r=await api("/api/pick",{kind:"folder",prompt:"Choose where to save ROMs"});if(r.paths&&r.paths[0]){S.output=r.paths[0];renderOutput();saveSettings();}}
+// In the Mac app the choosers are native panels; elsewhere the server shows them.
+async function pick(kind,prompt){if(window.ROMEXTRACT_NATIVE&&window.webkit){try{return{paths:await window.webkit.messageHandlers.romextract.postMessage({op:"pick",kind,prompt})}}catch(e){}}return api("/api/pick",{kind,prompt});}
+window.nativeAddInputs=function(paths){(paths||[]).forEach(p=>{if(!S.inputs.includes(p))S.inputs.push(p)});renderPaths("inputs");saveSettings();};
+async function pickInto(k,kind,prompt){const r=await pick(kind,prompt);(r.paths||[]).forEach(p=>{if(!S[k].includes(p))S[k].push(p)});renderPaths(k);saveSettings();}
+async function pickOutput(){const r=await pick("folder","Choose where to save ROMs");if(r.paths&&r.paths[0]){S.output=r.paths[0];renderOutput();saveSettings();}}
 function pastePath(k){const p=prompt("Full path to a file or folder:");if(p&&p.trim()){S[k].push(p.trim());renderPaths(k);saveSettings();}}
 function reveal(p){api("/api/reveal",{path:p});}
 function collectOpts(){S.unverified=$("o-unverified").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.auto_keys=$("s-autokeys").checked;}

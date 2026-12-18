@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlparse
 from .. import VERSION_LABEL, __version__, app, modules, update
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
+INSTALL_LOCK = threading.Lock()   # held from install until restart
 TOKEN = os.environ.get("ROMEXTRACTOR_TOKEN") or secrets.token_urlsafe(18)
 HTTPD = None
 DAY = 24 * 3600
@@ -196,9 +197,12 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/update/install":
             if JOB.running:
                 return self._send(409, {"error": "Wait for the scan to finish first."})
+            if RESTART or not INSTALL_LOCK.acquire(blocking=False):
+                return self._send(409, {"error": "An update is already being installed."})
             try:
                 ver = update.install(str(d.get("tag", "")), log=lambda m: None)
             except update.UpdateError as e:
+                INSTALL_LOCK.release()
                 return self._send(200, {"error": str(e)})
             threading.Thread(target=_restart, daemon=True).start()
             return self._send(200, {"ok": True, "version": ver})
@@ -235,6 +239,13 @@ def _restart():
 
 def _spawn_new_version(port):
     env = dict(os.environ, ROMEXTRACTOR_TOKEN=TOKEN, ROMEXTRACTOR_RESTARTED="1")
+    if os.environ.get("ROMEXTRACTOR_APP"):
+        # Inside RomExtract.app: replace this process so the app keeps
+        # watching the same one (and can stop it on Quit).
+        sys.stdout.flush()
+        os.chdir(update.ROOT)
+        os.execve(sys.executable, [sys.executable, "-m", "romextractor", "ui", "--port", str(port),
+                                   "--no-browser"], env)
     subprocess.Popen([sys.executable, "-m", "romextractor", "ui", "--port", str(port), "--no-browser"],
                      cwd=update.ROOT, env=env, start_new_session=True)
 
