@@ -509,6 +509,32 @@ class Detection(unittest.TestCase):
         finally:
             del bios.PATCHED[pm]
 
+    def test_gba_bios_inside_a_program_file(self):
+        """Pokemon Box: the GBA BIOS is in the middle of main.dol, patched. It's
+        found without a BIOS folder, kept as found or restored."""
+        from unittest import mock
+        from romextractor import bios
+        rnd = random.Random(5)
+        orig = bios.SIGNATURES[0][0] + bytes(rnd.getrandbits(8) for _ in range(16384 - 16))
+        patched = orig[:0x340] + bytes([orig[0x340] ^ 1]) + orig[0x341:]
+        md5 = lambda b: hashlib.md5(b).hexdigest()
+        dol = os.urandom(0x1234) + patched + os.urandom(5000)
+        with mock.patch.dict(bios.PATCHED, {md5(patched): (16384, [(0x340, orig[0x340])], md5(orig))}), \
+                mock.patch.dict(bios.KNOWN, {md5(orig): ("gba_bios.bin", "gba", "Game Boy Advance BIOS")}):
+            for on, want in ((False, patched), (True, orig)):
+                sc = Scanner(HashDB(), crypto.Keyring(), {"fix_bios": on}, log=lambda m: None)
+                sc.process(BytesBlob(dol, "main.dol"), 1)
+                f, = sc.found.values()
+                self.assertEqual((f.status, f.system, f.filename(), f.data == want), ("bios", "gba", "gba_bios.bin", True))
+                self.assertEqual((bool(f.originals), bool(f.fixable)), (on, not on))
+                self.assertIn("Game Boy Advance BIOS", f.to_dict()["aka"] + [f.display_name()])
+                coll = modules.Collection({"id": "box", "bios": ["Game Boy Advance BIOS"]}, "")
+                self.assertEqual(modules.coverage(coll, [f.to_dict()])["found"], 1)
+        # The signature alone isn't enough.
+        sc = Scanner(HashDB(), crypto.Keyring(), {}, log=lambda m: None)
+        sc.process(BytesBlob(dol, "main.dol"), 1)
+        self.assertEqual(sc.found, {})
+
     def test_rpf_and_named_blob(self):
         nes = fake_nes(seed=9)
         ent = struct.pack("<I", len(nes)) + bytes(16) + b"game.nes".ljust(64, b"\0")
@@ -1298,6 +1324,30 @@ class Checklists(unittest.TestCase):
         cv, = modules.checklists([c], rows)
         self.assertEqual([(x["name"], x["status"], x["file"]) for x in cv["extra"]], [
             ("Pinball (World)", "verified", ""), ("Party Mini", "unverified", "3.min"), ("Party Mini", "unverified", "4.min")])
+
+    def test_one_rule_for_a_tick(self):
+        from romextractor import bios, saved
+        for status, name, want in (("verified", "A", True), ("unverified", "A", False), ("bios", "A", True),
+                                   ("bios", "A" + bios.EDITED, False)):
+            self.assertEqual(bios.is_match({"status": status, "name": name}), want)
+        c = self.coll("g", ["One (USA)", "Two (USA)", "Three (USA)"], "game")
+        rows = [dict(self.row("One (USA)", "Game/g.iso › a"), status="verified"),
+                dict(self.row("Two (USA)", "Game/g.iso › b"), status="unverified"),
+                dict(self.row("Other (Japan)", "Game/g.iso › c"), status="verified")]
+        cv, = modules.checklists([c], rows)
+        self.assertEqual([(i["found"], i["matched"]) for i in cv["items"]], [(True, True), (True, False), (False, False)])
+        self.assertEqual([x["matched"] for x in cv["extra"]], [True])
+        # The log says the same, and marks from older and newer logs are both read.
+        log = []
+        sc = Scanner(HashDB(), crypto.Keyring(), {}, log=log.append)
+        sc.process(BytesBlob(fake_nes(seed=77), "x.nes"), 1)
+        self.assertTrue([l for l in log if l.startswith("  ≈ ")], log)
+        self.assertFalse([l for l in log if l.startswith("  ✓ ")], log)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "scan-1.log"), "w", encoding="utf-8") as f:
+                f.write("Output: /o\nScanning g.iso (1 GB)\n  ✓ A [S] unverified\n  ≈ B [S] unverified\n")
+            self.assertEqual(sorted(n for _, n in saved._logged("/o", d)), ["a", "b"])
 
     def test_piece_named_by_its_module(self):
         c = self.coll("cv", ["Ms. Space Fury"], "colecovision")

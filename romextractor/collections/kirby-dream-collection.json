@@ -5,12 +5,12 @@
   "source": "Wii disc image (.iso) or Dolphin-extracted folder",
   "how": "The disc is decrypted and the Game Boy, NES, SNES and N64 games are found inside it. The Game Boy Color boot ROM is collected as BIOS. The SNES games' separate sound samples are put back.",
   "needs": [
-    "The Wii common key (keys file or Wii/Wii U otp.bin) unless you point at an extracted folder.",
-    "Kirby's Dream Land 3 comes out unverified: the collection's copy of its sound dropped detail that can't be recovered."
+    "The Wii common key (keys file or Wii/Wii U otp.bin) unless you point at an extracted folder."
   ],
+  "notes": "Kirby's Dream Land 3 is a near-exact copy (≈). The disc stores its sound in a simplified form, so a few very quiet sounds differ from the cartridge. It's saved in _Unverified, because No-Intro only lists exact copies.",
   "status": "partial",
   "inexact": {
-    "Kirby's Dream Land 3 (USA)": "the disc's copy of its sound lost detail"
+    "Kirby's Dream Land 3 (USA)": "a few very quiet sounds differ from the cartridge"
   },
   "versions": [
     {

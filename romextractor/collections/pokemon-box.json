@@ -4,10 +4,8 @@
   "group": "Nintendo",
   "platform": "GameCube",
   "source": "Disc image (.iso, .ciso, .rvz)",
-  "how": "The disc carries full Pokémon Ruby and Sapphire ROMs (*.srl) for every language it supports, used to play them on the TV. The GBA BIOS for its built-in GBA emulator sits inside main.dol with two instructions changed; RomExtract puts the original bytes back, so it matches the real BIOS.",
-  "needs": [
-    "Add your BIOS folder in Settings: the GBA BIOS is found by comparing against your own copy."
-  ],
+  "how": "The disc carries full Pokémon Ruby and Sapphire ROMs (*.srl) for every language it supports, used to play them on the TV. The GBA BIOS for its built-in GBA emulator sits inside main.dol with two instructions changed. It's saved as found, which No-Intro lists as the GameCube version; with \"Restore patched BIOS files\" on, the original bytes are put back so it matches the real BIOS.",
+  "needs": [],
   "status": "supported",
   "match": [
     "gpxp01",
@@ -72,7 +70,7 @@
         "Game Boy Advance BIOS"
       ],
       "tested": true,
-      "found": "20/20",
+      "found": "20/20 + GBA BIOS",
       "notes": "20 ROMs: Ruby and Sapphire in English, French, German, Italian and Spanish, two revisions each."
     },
     {

@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.12).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.13).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -77,7 +77,9 @@ python3 -m romextractor collections
 
 ## Collections
 
-Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing. The checklist follows the output folder: a ROM stays ticked after later scans and restarts for as long as its file is there. Only ROMs that came out of that collection are ticked; when you have the same game from another one, the list says which. Games you've extracted have a green tick in the sidebar, separate from how well RomExtract supports them. Anything else that came out, including ROMs No-Intro doesn't list, is under **Also extracted** on the game's page.
+Each collection is a small file in `romextractor/collections/`. It holds the instructions shown in the app, what's needed, and a checklist of expected ROMs, so you can see what was found and what's missing. The checklist follows the output folder: a ROM stays ticked after later scans and restarts for as long as its file is there. Only ROMs that came out of that collection are ticked; when you have the same game from another one, the list says which. Games you've extracted have a green ↓ in the sidebar, separate from how well RomExtract supports them.
+
+The marks mean the same everywhere, in the app and in the log: **✓** is an exact match for a known dump, **≈** was extracted but isn't an exact match, and **○** hasn't been extracted. Verified ROMs that aren't on a game's checklist are listed with the rest as "also in this game", and don't count towards its total. ROMs no database lists are under **No exact match**.
 
 The table is a summary. The [RomExtract Compatibility Tracker](https://github.com/DrRetroMod/RomExtract-Compatibility) has the result for each region and revision, plus the games without a module, and it's where to [send a test report](https://github.com/DrRetroMod/RomExtract-Compatibility/issues/new?template=test-report.yml) or [ask for a game](https://github.com/DrRetroMod/RomExtract-Compatibility/issues/new?template=game-request.yml).
 

@@ -147,6 +147,7 @@ class Found:
     def to_dict(self):
         return {"name": self.display_name(), "file": self.filename(), "system": self.system,
                 "system_name": system_name(self.system or "bios"), "status": self.status, "aka": self.aka,
+                "matched": bios_mod.is_match({"status": self.status, "name": self.display_name()}),
                 "size": self.size, "crc32": "%08x" % self.crc, "md5": self.md5, "sha1": self.sha1,
                 "sources": self.sources, "notes": self.notes, "path": self.path,
                 "db": self.entry.source if self.entry else None, "module": self.module,
@@ -396,7 +397,7 @@ class Scanner:
                 b = bios_mod.identify(fixed)
                 as_found = blob.read(0, len(fixed))
                 self._emit(as_found, b["system"], "bios",
-                           Entry(None, len(as_found), None, None, b["name"] + " (as found, edited by the collection)",
+                           Entry(None, len(as_found), None, None, b["name"] + bios_mod.EDITED,
                                  b["file"], b["system"], True, "built-in BIOS list"), blob,
                            changes=["Kept as found: %d byte(s) differ from the console's %s, changed by the "
                                     "collection (Restore patched BIOS files is off)" % (_diff_count(as_found, fixed), b["name"])])
@@ -723,12 +724,14 @@ class Scanner:
         return True
 
     def _bios_search(self, blob: Blob):
-        """Reference BIOS files (from the BIOS folders) embedded in this blob."""
-        if not self.bios_lib or not self.bios_lib.count or blob.size > BIOS_SEARCH_LIMIT:
-            return
-        data = blob.read(0, blob.size)
-        for base, ref in self.bios_lib.search(data):
-            chunk = data[base:base + ref["size"]]
+        """BIOS files embedded in this blob: ones RomExtract knows, and those
+        in the BIOS folders."""
+        hits = list(bios_mod.embedded(blob))
+        if self.bios_lib and self.bios_lib.count and blob.size <= BIOS_SEARCH_LIMIT:
+            have = {(base, ref["size"]) for base, ref in hits}
+            hits += [h for h in self.bios_lib.search(blob.read(0, blob.size)) if (h[0], h[1]["size"]) not in have]
+        for base, ref in hits:
+            chunk = blob.read(base, ref["size"])
             as_found, changes = chunk, []
             fixed = bios_mod.restore_patched(chunk)            # emulator-patched copy
             if fixed:
@@ -746,10 +749,12 @@ class Scanner:
                 self._emit(chunk, e.system, "verified", e, blob)
                 continue
             if e is None:
-                stem = ref["name"].rsplit(".", 1)[0]
+                stem = ref.get("title") or ref["name"].rsplit(".", 1)[0]
+                if fixed and chunk is as_found:
+                    stem += bios_mod.EDITED
                 e = Entry(None, len(chunk), None, None, known["name"] if known else stem,
                           known["file"] if known else ref["name"], known["system"] if known else ref["system"],
-                          True, "your BIOS folder")
+                          True, "built-in BIOS list" if ref.get("title") else "your BIOS folder")
             system = (known or {}).get("system") or (e.system if e.system and e.system != "bios" else ref["system"])
             self._emit(chunk, system, "bios", e, blob, changes=changes,
                        original=as_found if chunk is not as_found else None)
@@ -917,6 +922,12 @@ class Scanner:
                 f.entry = Entry(entry.crc, entry.size, entry.md5, entry.sha1, entry.name, known["file"],
                                 entry.system, True, entry.source)
                 f.aka.append(known["name"])
+            if status == "bios" and not known:
+                # A collection's edited copy still counts as that BIOS on a checklist.
+                whole = bios_mod.restore_patched(f.data)
+                orig = bios_mod.identify(whole) if whole else None
+                if orig:
+                    f.aka.append(orig["name"])
         old = self.found.get(f.sha1)
         if old:
             src = blob.display_path()
@@ -942,14 +953,14 @@ class Scanner:
                 if old.keep_original(d, src, a["changes"], snd):
                     if old not in self.pending:
                         self.pending.append(old)
-                    self.log("  ✓ %s: a different as-found copy, kept too" % old.display_name())
+                    self.log("  + %s: a different as-found copy, kept too" % old.display_name())
                     for c in a["changes"]:
                         self.log("      changed: %s" % c)
             return
         self._set_fixable(f)
         self.found[f.sha1] = f
         self.pending.append(f)
-        self.log("  ✓ %s [%s] %s" % (f.display_name(), system_name(system or "bios"), status))
+        self.log("  %s %s [%s] %s" % ("✓" if f.to_dict()["matched"] else "≈", f.display_name(), system_name(system or "bios"), status))
         for c in f.changes:
             self.log("      %s %s" % ("as found:" if c.startswith("Kept as found") else "changed:", c))
         if status == "bios" and self.fix["derive_bios"]:
