@@ -340,9 +340,20 @@ class RvzBlob(Blob):
         n_raw, raw_off, raw_size = struct.unpack(">IQI", h2[0xB4:0xC4])
         n_grp, grp_off, grp_size = struct.unpack(">IQI", h2[0xC4:0xD4])
         props = h2[0xD5:0xD5 + h2[0xD4]]
-        if disc_type != 1 or n_parts:
-            raise RvzError("Wii RVZ images aren't supported yet: convert to ISO with Dolphin")
+        if disc_type not in (1, 2):
+            raise RvzError("unknown RVZ disc type %d" % disc_type)
+        self.wii = disc_type == 2
         self.decomp = _rvz_decompressor(ctype, props)
+        self.compressed_type = ctype
+        n_parts, part_size, part_off = struct.unpack(">IIQ", h2[0x90:0xA0])
+        pt = parent.read(part_off, n_parts * part_size)
+        if ctype > 1 and n_parts:
+            pt = self.decomp(pt, n_parts * part_size) if len(pt) != n_parts * part_size else pt
+        # Wii partitions: [(first_sector, n_sectors, group_index, n_groups) x2]
+        self.partitions = []
+        for i in range(n_parts):
+            e = pt[i * part_size:(i + 1) * part_size]
+            self.partitions.append([struct.unpack(">IIII", e[16 + k * 16:32 + k * 16]) for k in range(2)])
         raw = self.decomp(parent.read(raw_off, raw_size), n_raw * 24)
         grp = self.decomp(parent.read(grp_off, grp_size), n_grp * 12)
         self.raw = []                      # (disc_start, disc_end, first_group)
@@ -353,8 +364,9 @@ class RvzBlob(Blob):
         self.groups = [struct.unpack(">III", grp[i * 12:i * 12 + 12]) for i in range(n_grp)]
         self._cache, self._order = {}, []
 
-    def _group(self, gi: int, length: int) -> bytes:
-        g = self._cache.get(gi)
+    def _group(self, gi: int, length: int, wii: bool = False) -> bytes:
+        key = (gi, wii)
+        g = self._cache.get(key)
         if g is not None:
             return g
         off4, size, packed = self.groups[gi]
@@ -364,11 +376,20 @@ class RvzBlob(Blob):
         else:
             d = self.parent.read(off4 << 2, size)
             if compressed:
-                d = self.decomp(d, packed or length)
+                d = self.decomp(d, (packed or length) + 0x10000)
+            if wii:
+                # Partition groups start with hash exception lists, which we
+                # don't need: the hashes aren't part of the files.
+                p = 0
+                for _ in range(max(1, self.chunk // 0x200000)):
+                    p += 2 + 22 * struct.unpack(">H", d[p:p + 2])[0]
+                if not compressed:
+                    p += (-p) % 4
+                d = d[p:]
             g = self._unpack(d, length) if packed else d
         g = g[:length].ljust(length, b"\0")
-        self._cache[gi] = g
-        self._order.append(gi)
+        self._cache[key] = g
+        self._order.append(key)
         if len(self._order) > 16:
             self._cache.pop(self._order.pop(0), None)
         return g
@@ -412,6 +433,69 @@ class RvzBlob(Blob):
             off += take
             n -= take
         return bytes(out)
+
+
+class RvzWiiPartition(Blob):
+    """A Wii partition's decrypted data (0x7C00 bytes per 0x8000 sector),
+    straight from an RVZ: RVZ stores it decrypted with the hashes removed,
+    so no keys are needed. Same layout as _wii_partition() gives."""
+
+    def __init__(self, rvz: "RvzBlob", entries, name: str):
+        self.parent, self.rvz, self.name = rvz, rvz, name
+        self.spc = max(1, rvz.chunk // 0x8000)          # sectors per group
+        base = entries[0][0]
+        self.ranges = []                                 # (start, end, group0)
+        for first, n, g0, ng in entries:
+            if n:
+                start = (first - base) * 0x7C00
+                self.ranges.append((start, start + n * 0x7C00, g0))
+        self.size = max((r[1] for r in self.ranges), default=0)
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        out = bytearray()
+        glen_full = self.spc * 0x7C00
+        while n > 0:
+            ent = next((r for r in self.ranges if r[0] <= off < r[1]), None)
+            if ent is None:
+                nxt = min([r[0] for r in self.ranges if r[0] > off] or [self.size])
+                take = min(n, nxt - off)
+                out += bytes(take)
+            else:
+                start, end, g0 = ent
+                k, inner = divmod(off - start, glen_full)
+                glen = min(glen_full, end - (start + k * glen_full))
+                take = min(n, glen - inner)
+                out += self.rvz._group(g0 + k, glen, wii=True)[inner:inner + take]
+            off += take
+            n -= take
+        return bytes(out)
+
+
+def rvz_wii_partitions(rvz: "RvzBlob") -> List[Blob]:
+    """Files of every partition of a Wii RVZ, labelled like wii_partitions()."""
+    types = {}
+    for g in range(4):
+        count, table = struct.unpack(">II", rvz.read(0x40000 + g * 8, 8))
+        for i in range(min(count, 64)):
+            poff, ptype = struct.unpack(">II", rvz.read((table << 2) + i * 8, 8))
+            types[poff << 2] = ptype
+    out: List[Blob] = []
+    for idx, entries in enumerate(rvz.partitions):
+        part = RvzWiiPartition(rvz, entries, "partition %d" % idx)
+        if not part.size or part.u32be(0x18) != WII_MAGIC:
+            continue
+        gid = part.read(0, 6).decode("ascii", "replace")
+        # match the partition table entry whose data starts just before ours
+        start = entries[0][0] * 0x8000
+        ptype = next((t for po, t in sorted(types.items(), reverse=True) if po < start), 0)
+        label = {0: "DATA", 1: "UPDATE", 2: "CHANNEL"}.get(ptype, "P-" + gid[:4])
+        part.name = "%s (%s)" % (label, gid)
+        out.extend(_gc_system_files(part, "", shift=2))
+        out.extend(_fst_files(part, part.u32be(0x424) << 2, part.u32be(0x428) << 2, shift=2))
+    return out
 
 
 def rvz_image(blob: Blob) -> Optional[Blob]:

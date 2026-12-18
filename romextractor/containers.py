@@ -318,6 +318,15 @@ _decomp("lz77", _nlz_probe, codecs.nlz_decompress, "Nintendo LZ10/LZ11")
 _decomp("prs", lambda b, c: b.ext == "prs", codecs.prs_decompress, "SEGA PRS (.prs)")
 
 
+def _cpt(data):
+    from . import sega_cpt
+    return sega_cpt.unpack(data)
+
+
+_decomp("cpt", lambda b, c: b.ext == "cpt" and b.size > 72, _cpt,
+        "Sega encrypted ROM (.cpt: Sonic Mega Collection Plus, Sonic Gems)")
+
+
 def _smc_probe(b, c):
     if b.ext != "dat" or not 16 <= b.size <= 8 << 20:
         return False
@@ -446,6 +455,12 @@ def _rvz_open(b, ctx):
     except (discs.RvzError, codecs.CodecError) as e:
         ctx.warn("%s: %s" % (b.basename, e))
         return []
+    if img is not None and getattr(img, "wii", False):
+        try:
+            return discs.rvz_wii_partitions(img)
+        except (discs.RvzError, codecs.CodecError, struct.error) as e:
+            ctx.warn("%s: %s" % (b.basename, e))
+            return []
     return [img] if img is not None else []
 
 

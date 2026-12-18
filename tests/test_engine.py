@@ -289,6 +289,28 @@ class Detection(unittest.TestCase):
         rows = scan(rvz, "game.rvz")
         self.assertTrue(any(r["system"] == "nes" and r["size"] == len(rom) for r in rows), rows)
 
+    def test_sega_cpt_tables_and_roundtrip(self):
+        """.CPT: Blowfish tables from pi, 4-round decrypt of 16-round-keyed data."""
+        import struct
+        from romextractor import sega_cpt
+        p, s = sega_cpt._pi_tables()
+        self.assertEqual((p[0], p[17], s[0][0], s[3][255]),
+                         (0x243F6A88, 0x8979FB1B, 0xD1310BA6, 0x3AC372E6))
+        key = bytes(range(16))
+        bf = sega_cpt._Blowfish(key)
+        plain = struct.unpack("<4I", b"PRS-test-block!!")
+        # encrypt with the inverse of decrypt_words (rounds 2..n+1 forwards)
+        enc = []
+        for k in range(0, 4, 2):
+            l, r = plain[k + 1] ^ bf.P[1], plain[k] ^ bf.P[0]
+            for i in range(2, bf.n + 2):
+                l, r = r, l
+                r ^= bf._f(l)
+                l ^= bf.P[i]
+            enc += [l, r]
+        blob = bytes(16) + key + bytes(32) + struct.pack("<4I", *enc) + b"xyz"
+        self.assertEqual(sega_cpt.decrypt(blob), b"PRS-test-block!!xyz")
+
     def test_zip_and_bplist(self):
         rom = fake_gb(seed=3)
         pl = plistlib.dumps({"$objects": [{"Aladdin.gb": rom}]}, fmt=plistlib.FMT_BINARY)
