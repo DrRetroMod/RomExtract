@@ -25,7 +25,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sonic Gems Collection | **Tested** (Europe) | |
 | Sonic Adventure DX: Director's Cut | **Tested** (Europe Rev 1) | All 12 Game Gear games. |
 | Pokémon Box: Ruby & Sapphire | **Tested** (Europe Rev 1) | 20 Ruby/Sapphire ROMs and the GBA BIOS. The BIOS has two instructions patched on disc; RomExtract restores the original bytes, so it matches the real BIOS. |
-| Pokémon Channel | **Tested** (Europe), partial | 3 Pokémon mini ROMs and the BIOS verified. 0.0.10 misses the 9 ROMs No-Intro doesn't list. |
+| Pokémon Channel | **Tested** (Europe) | 12 Pokémon mini ROMs (3 in No-Intro, 9 kept as unverified) and the BIOS. Versions 0.0.7 to 0.0.10 miss the 9. |
 | Fight Night Round 2 | Generic | Super Punch-Out!! is reported as stored whole. |
 | Metroid Prime | **Tested** (Europe) | NES Metroid. |
 | Star Fox: Assault | **Tested** (Europe) | Xevious, Battle City, Star Luster. |

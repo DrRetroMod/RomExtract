@@ -1558,6 +1558,28 @@ class SnesSound(unittest.TestCase):
             self.assertEqual((f.status, f.system, f.display_name()), (status, "nes", "Altered Header (USA)"))
             self.assertEqual(f.data[16:], body)
 
+    def test_bios_copy_at_the_start_of_a_rom(self):
+        """Pokemon Channel's mini games start with the console's BIOS. Both are
+        saved: a game nobody lists, and a known one inside a bigger file."""
+        rnd = random.Random(11)
+        bios = bytes(rnd.getrandbits(8) for _ in range(0x1000))
+        rom = bytearray(bios + bytes(rnd.getrandbits(8) for _ in range(0xF000)))
+        rom[0x2100:0x2102] = b"MN"
+        rom[0x21A4:0x21BC] = b"NINTENDOMPTEParty Mini\0\0"
+        rom[0x21BC:0x21BE] = b"2P"
+        rom = bytes(rom)
+        b = Entry(zlib.crc32(bios), len(bios), None, None, "[BIOS] Mini (World)", "[BIOS] Mini (World).min",
+                  "pokemini", True, "No-Intro: test")
+        g = Entry(zlib.crc32(rom), len(rom), None, None, "Party Mini (Europe)", "Party Mini (Europe).min",
+                  "pokemini", False, "No-Intro: test")
+        for entries, lead, status in (([b], b"", "unverified"), ([b, g], bytes(256), "verified")):
+            db = HashDB()
+            db.add(entries)
+            sc = Scanner(db, crypto.Keyring(), {}, log=lambda m: None)
+            sc.process(BytesBlob(lead + rom, "Rom2.bin"), 1)
+            self.assertEqual(sorted((f.status, len(f.data)) for f in sc.found.values()),
+                             sorted([("bios", 0x1000), (status, 0x10000)]))
+
     def test_bios_switch(self):
         sc = Scanner(HashDB(), crypto.Keyring(), {"save_bios": False}, log=lambda m: None)
         sc._emit(b"x" * 256, "gb", "bios", None, BytesBlob(b"", "a"), title="boot")

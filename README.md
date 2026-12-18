@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.10).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.11).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -107,7 +107,7 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc: all 13 verified) |
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version: all 23 verified, SNES sound put back) |
 | Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
-| Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Partial (tested on the European disc: 3 verified and the Pokémon mini BIOS; 0.0.10 misses the 9 ROMs No-Intro doesn't list) |
+| Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs, 3 of them in No-Intro, plus the Pokémon mini BIOS; versions 0.0.7 to 0.0.10 miss the other 9) |
 | Pokémon Stadium 1 & 2 (Game Boy boot ROM) | N64 | Supported (tested on both European carts) |
 | TMNT: The Cowabunga Collection | Steam | Not tested yet |
 | Wonder Boy: The Dragon's Trap | PC | Not tested yet |

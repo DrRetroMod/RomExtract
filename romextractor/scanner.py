@@ -821,6 +821,11 @@ class Scanner:
                 if hit and hit[0] and is_reference(hit[0]):
                     inside.append(hit)
                 hit = (e, window[:s])       # a known edit, though nothing may list the edited copy
+        if hit and len(hit[1]) < cand.min_size:
+            # It ends before the header that gave this ROM away, so it's only a
+            # part: Pokemon Channel's mini games start with a copy of the BIOS.
+            inside.append(hit)
+            hit = None
         for e, d in inside:             # a known dump too, so it's kept as well
             self._emit(d, e.system or systems[0], "bios" if e.bios else "verified", e, blob, note=cand.note)
         if hit is None and cand.size_hint and cand.size_hint <= len(window):
