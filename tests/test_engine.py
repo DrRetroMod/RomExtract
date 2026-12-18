@@ -247,6 +247,48 @@ class Detection(unittest.TestCase):
         rows = scan(ciso, "game.ciso")
         self.assertTrue(any(r["system"] == "nes" and r["size"] == len(rom) for r in rows), rows)
 
+    def test_rvz_gamecube(self):
+        """Dolphin RVZ: raw, packed (filler left out) and empty groups."""
+        rom = fake_nes(seed=12)
+        disc = bytearray(gcm([("game.nes", rom)]))
+        chunk = 0x8000
+        disc += bytes((-len(disc)) % chunk) + bytes(chunk)          # a trailing all-zero group
+        groups, data = [], bytearray()
+        base = 0x48 + 0xDC
+        for i in range(0, len(disc), chunk):
+            g = bytes(disc[i:i + chunk])
+            if not any(g):
+                groups.append((0, 0, 0))
+                continue
+            if i == 0:   # packed: real bytes up to 0x2400, then filler (zeros here)
+                packed = struct.pack(">I", 0x2400) + g[:0x2400]
+                packed += struct.pack(">I", 0x80000000 | (chunk - 0x2400)) + bytes(68)
+                assert not any(g[0x2400:])
+                body, psize = packed, len(packed)
+            else:
+                body, psize = g, 0
+            off = base + len(data)
+            data += body + bytes((-len(body)) % 4)
+            groups.append((off >> 2, len(body), psize))
+        raw_tab = struct.pack(">QQII", 0x80, len(disc) - 0x80, 0, len(groups))
+        grp_tab = b"".join(struct.pack(">III", *g) for g in groups)
+        tables_off = base + len(data)
+        h2 = bytearray(0xDC)
+        struct.pack_into(">IIiI", h2, 0, 1, 0, 0, chunk)
+        h2[16:0x90] = disc[:0x80]
+        struct.pack_into(">IQI", h2, 0xB4, 1, tables_off, len(raw_tab))
+        struct.pack_into(">IQI", h2, 0xC4, len(groups), tables_off + len(raw_tab), len(grp_tab))
+        h1 = bytearray(0x48)
+        h1[0:4] = b"RVZ\x01"
+        struct.pack_into(">III", h1, 4, 0x01000000, 0x00030000, len(h2))
+        struct.pack_into(">QQ", h1, 0x24, len(disc), 0)
+        rvz = bytes(h1) + bytes(h2) + bytes(data) + raw_tab + grp_tab
+        from romextractor import discs
+        img = discs.rvz_image(BytesBlob(rvz, "t.rvz"))
+        self.assertEqual(img.read(0, len(disc)), bytes(disc))
+        rows = scan(rvz, "game.rvz")
+        self.assertTrue(any(r["system"] == "nes" and r["size"] == len(rom) for r in rows), rows)
+
     def test_zip_and_bplist(self):
         rom = fake_gb(seed=3)
         pl = plistlib.dumps({"$objects": [{"Aladdin.gb": rom}]}, fmt=plistlib.FMT_BINARY)
