@@ -220,6 +220,10 @@ def detect_gb(blob: Blob, limit: int) -> Iterator[Candidate]:
         cgb = h[0x143] in (0x80, 0xC0)
         size = 32768 << h[0x148] if h[0x148] <= 8 else None
         title = _ascii(h[0x134:0x143 if cgb else 0x144])
+        # Emulator stand-in headers (no cartridge inserted): blank title and an
+        # entry point that loops on itself or jumps to 0. Not a game.
+        if not title and (h[0x100:0x102] == b"\x18\xfe" or h[0x100:0x104] == b"\x00\xc3\x00\x00"):
+            continue
         yield Candidate(["gbc", "gb"] if cgb else ["gb", "gbc"], base, size, title=title)
 
 
@@ -356,7 +360,24 @@ def detect_intv(blob: Blob, limit: int) -> Iterator[Candidate]:
                         return
 
 
+# ------------------------------------------------------ GB boot ROMs ---
+_GB_BOOT = (
+    (bytes.fromhex("31FEFFAF21FF9F32CB7C20FB"), 0x100),   # DMG / MGB
+    (bytes.fromhex("31FEFF3E01E0FF"), 0x100),             # DMG0
+    (bytes.fromhex("31FEFF3E02C37C00"), 0x900),           # CGB
+)
+
+
+def detect_gb_boot(blob: Blob, limit: int) -> Iterator[Candidate]:
+    """Game Boy boot ROMs, e.g. inside emulators (Pokemon Stadium's GB Tower)."""
+    for sig, size in _GB_BOOT:
+        for pos in blob.iter_find(sig, limit=limit):
+            if pos + size <= blob.size:
+                yield Candidate(["gb"], pos, size, exact=True, strong=False, title="GB boot ROM")
+
+
 DETECTORS: List[Callable[[Blob, int], Iterator[Candidate]]] = [
+    detect_gb_boot,
     detect_nes, detect_fds, detect_gb, detect_gba, detect_n64, detect_md, detect_sms,
     detect_snes, detect_ngp, detect_pokemini, detect_a7800, detect_lynx,
 ]
