@@ -183,6 +183,10 @@ class Scanner:
 
         # 1. The whole blob may already be a ROM / BIOS.
         if blob.size <= WHOLE_LIMIT and self._identify_whole(blob):
+            # Big cartridges can carry other ROMs (e.g. Pokemon Stadium holds
+            # a Game Boy boot ROM for its emulator), so still look inside.
+            if blob.size >= 1 << 20:
+                self._fingerprint(blob)
             return
         # A module already knows what this piece is (e.g. a cut-out cartridge).
         assumed = getattr(blob, "assumed_system", None)
@@ -323,6 +327,13 @@ class Scanner:
                 e = self.db.lookup(d[16:])
             if e:
                 hit = (e, d)
+        if hit is None and cand.exact and cand.size_hint and cand.size_hint <= len(window):
+            b = bios_mod.identify(window[:cand.size_hint])
+            if b:
+                self._emit(window[:cand.size_hint], b["system"], "bios",
+                           Entry(None, cand.size_hint, None, None, b["name"], b["file"],
+                                 b["system"], True, "built-in BIOS list"), blob)
+                return
         if hit:
             e, data = hit
             sysid = e.system if e.system and e.system != "bios" else systems[0]

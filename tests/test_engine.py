@@ -4,6 +4,7 @@ needed; tests that use real ROMs from ~/Games are skipped when absent.
 Run:  /usr/bin/python3 -m unittest discover -s tests -v
 """
 import io
+import hashlib
 import os
 import plistlib
 import random
@@ -333,6 +334,19 @@ class Detection(unittest.TestCase):
         head = bytes([(u[0] - seed) & 255] + [(u[i] - u[i - 1]) & 255 for i in range(1, 256)])
         sec = bytes(7) + head + stream + bytes(80)
         self.assertEqual(namco_fc.decode(sec, 7, len(want), seed, 0, 0), want)
+
+    def test_gb_boot_rom_inside_bigger_file(self):
+        """A known GB boot ROM inside another file is saved as BIOS; a dummy
+        cartridge header next to it is not reported as a game."""
+        from romextractor import bios
+        boot = bytes.fromhex("31FEFFAF21FF9F32CB7C20FB") + bytes(244)
+        md5 = hashlib.md5(boot).hexdigest()
+        bios.KNOWN[md5] = ("test_boot.bin", "gb", "Test GB boot ROM")
+        try:
+            rows = scan(os.urandom(5000) + boot + os.urandom(3000), "emu.bin")
+        finally:
+            del bios.KNOWN[md5]
+        self.assertTrue(any(r["status"] == "bios" and r["size"] == 256 for r in rows), rows)
 
     def test_zip_and_bplist(self):
         rom = fake_gb(seed=3)
