@@ -610,6 +610,28 @@ class Modules(unittest.TestCase):
         self.assertFalse(modules.coverage(c, [dict(row, sources=["x/famicom.arc"])])["active"])
 
 
+class Logs(unittest.TestCase):
+    def test_scan_log(self):
+        import tempfile
+        from unittest import mock
+        from romextractor import app
+        d = tempfile.mkdtemp()
+        with mock.patch.object(app, "logs_dir", lambda: d), mock.patch.object(app, "LOGS_KEPT", 3):
+            for i in range(5):
+                lines = []
+                log = app.ScanLog(lines.append)
+                home = os.path.expanduser("~")
+                log("Scanning %s/Games/a.iso" % home)
+                log("Scanning %s-other/b.iso" % home)
+                log.close()
+                log("after close")          # still shown, never an error
+            self.assertEqual(lines[0], "Scanning ~/Games/a.iso")
+            self.assertEqual(lines[1], "Scanning %s-other/b.iso" % home)
+            self.assertEqual(open(log.path, encoding="utf-8").read().splitlines(), lines[:2])
+            self.assertEqual(len(os.listdir(d)), 3)
+            self.assertIn(os.path.basename(log.path), os.listdir(d))
+
+
 class Libraries(unittest.TestCase):
     def _tree(self, layout):
         import tempfile
