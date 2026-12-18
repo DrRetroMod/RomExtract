@@ -2,13 +2,12 @@
   "title": "Sonic Mega Collection Plus",
   "group": "SEGA",
   "platform": "PS2 / Xbox / PC",
-  "source": "PCSX2 save states (.p2s), one per game, taken while each game is running",
-  "how": "On the PS2 disc the ROMs are .CPT files in MDROM, MDROM_EU, MDROM_US and GGROM, which are encrypted in a format nobody has documented, so they can't be read from the disc directly (RomExtract opens the .iso or .chd and lists them, but can't decode them). Instead: in PCSX2, start each game from the menu, wait until it's playable, and save a state. Then scan the save-state files: each .p2s holds the PS2's memory, where the ROM sits unpacked, and RomExtract finds and verifies it.",
+  "source": "The game disc (PS2 .iso/.chd, Xbox, PC), or PCSX2 save states",
+  "how": "Add the disc image or its files. The ROMs are .CPT files in MDROM, MDROM_EU, MDROM_US and GGROM; RomExtract decrypts them (Blowfish, key in each file's header) and decompresses them (SEGA PRS).",
   "needs": [
-    "PCSX2, and one save state per game (Settings → Save state, or the F1 key).",
-    "The combined Sonic & Knuckles lock-on titles may come out unverified: the collection builds them from different-region ROMs."
+    "The Sonic & Knuckles lock-on combinations are built at runtime from the separate ROMs, so they aren't separate files."
   ],
-  "status": "partial",
+  "status": "supported",
   "match": [
     "mega collection plus",
     "slus_210",
