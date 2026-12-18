@@ -311,6 +311,29 @@ class Detection(unittest.TestCase):
         blob = bytes(16) + key + bytes(32) + struct.pack("<4I", *enc) + b"xyz"
         self.assertEqual(sega_cpt.decrypt(blob), b"PRS-test-block!!xyz")
 
+    def test_namco_fc_decoder(self):
+        """Star Fox Assault's Famicom packer: prefix code over a 329-byte table."""
+        import random
+        from romextractor import namco_fc
+        rnd = random.Random(5)
+        table = bytes(rnd.randrange(256) for _ in range(256))
+        want = bytes(rnd.choice(table[:73]) for _ in range(3000))
+        bits = []
+        for b in want:
+            i = table.index(b)
+            if i == 0:
+                bits += [0, 0, 0]
+            elif i < 9:
+                bits += [0, 0, 1] + [(i - 1) >> k & 1 for k in (2, 1, 0)]
+            else:
+                bits += [0, 1] + [(i - 9) >> k & 1 for k in range(5, -1, -1)]
+        bits += [0] * (-len(bits) % 8)
+        stream = bytes(int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8))
+        seed, u = 0x4C, table[::-1]
+        head = bytes([(u[0] - seed) & 255] + [(u[i] - u[i - 1]) & 255 for i in range(1, 256)])
+        sec = bytes(7) + head + stream + bytes(80)
+        self.assertEqual(namco_fc.decode(sec, 7, len(want), seed, 0, 0), want)
+
     def test_zip_and_bplist(self):
         rom = fake_gb(seed=3)
         pl = plistlib.dumps({"$objects": [{"Aladdin.gb": rom}]}, fmt=plistlib.FMT_BINARY)

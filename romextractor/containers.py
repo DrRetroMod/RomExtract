@@ -323,6 +323,31 @@ def _cpt(data):
     return sega_cpt.unpack(data)
 
 
+def _namco_fc_probe(b, c):
+    if b.ext != "rel" or b.size > (4 << 20):
+        return False
+    from . import namco_fc
+    return namco_fc._SIG in b.read(0, b.size)
+
+
+def _namco_fc_open(b, ctx):
+    from . import namco_fc
+    try:
+        rom = namco_fc.unpack(b.read(0, b.size))
+    except codecs.CodecError as e:
+        ctx.log("  %s: namco-fc failed (%s)" % (b.basename, e))
+        return []
+    if not rom:
+        return []
+    child = _mem(rom, b.basename.rsplit(".", 1)[0] + " [namco-fc].nes", b)
+    child.assumed_system = "nes"
+    return [child]
+
+
+register(Unpacker("namco-fc", _namco_fc_probe, _namco_fc_open, exclusive=False,
+                  description="Famicom ROM in a Namco GameCube emulator module (Star Fox: Assault)"))
+
+
 _decomp("cpt", lambda b, c: b.ext == "cpt" and b.size > 72, _cpt,
         "Sega encrypted ROM (.cpt: Sonic Mega Collection Plus, Sonic Gems)")
 

@@ -80,6 +80,7 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Sonic Mega Collection | GameCube | Supported (tested: 17 verified, Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
+| Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
 | Super Smash Bros. Brawl Masterpieces | Wii | Partial (SNES audio, see below) |
 | Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Best effort |
 | Kirby's Dream Collection | Wii | Partial (SNES audio) |
@@ -128,7 +129,6 @@ A game that needs its own decoder can be added as a `.py` file with `MODULE = {.
 ## Limitations
 
 - **Disc formats.** WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO, or extract them to a folder with Dolphin or Cemu first. GameCube RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
-- **Star Fox: Assault.** Its NES Xevious and the hidden Famicom Battle City and Star Luster are inside `mbg0`–`mbg2.rel`, compressed in a format not decoded yet.
 - **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
 - **SNES Virtual Console audio.** In Brawl and Kirby's Dream Collection, SNES games keep their audio samples in a separate `.pcm` file. These ROMs are saved as unverified until restored with vcromclaim's `snesrestore`.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
