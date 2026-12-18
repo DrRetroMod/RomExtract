@@ -63,6 +63,10 @@ def rebuild(body: bytes, targets, hint: Optional[bytes] = None) -> Optional[Tupl
             want[e.crc] = e
     if not want:
         return None
+    for e in want.values():             # No-Intro lists the exact header for most games
+        h = getattr(e, "header", None)
+        if h and zlib.crc32(body, zlib.crc32(h)) & 0xFFFFFFFF == e.crc:
+            return e, h + body
     for h in candidates(len(body), hint):
         crc = zlib.crc32(body, zlib.crc32(h)) & 0xFFFFFFFF
         if crc in want:

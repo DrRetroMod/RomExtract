@@ -190,6 +190,37 @@ class FileBlob(Blob):
             pass
 
 
+class TempFileBlob(FileBlob):
+    """A file unpacked to the temporary folder: opened only while it's read, so
+    an archive with thousands of files doesn't run out of open files."""
+
+    def __init__(self, path: str, name: Optional[str] = None):
+        self.path = path
+        self.name = name if name is not None else path
+        self.parent = None
+        self.size = os.path.getsize(path)
+        self._f = self._mm = None
+
+    def _open(self):
+        if self._f is None:
+            parent, name = self.parent, self.name
+            FileBlob.__init__(self, self.path, name)
+            self.parent = parent
+
+    def read(self, off=0, n=None):
+        self._open()
+        return FileBlob.read(self, off, n)
+
+    def find(self, sub, start=0, end=None):
+        self._open()
+        return FileBlob.find(self, sub, start, end)
+
+    def close(self):
+        if self._f is not None:
+            FileBlob.close(self)
+            self._f = self._mm = None
+
+
 class SliceBlob(Blob):
     def __init__(self, parent: Blob, off: int, size: int, name: str = ""):
         # Reads go straight to the blob that holds the bytes. Taken from the

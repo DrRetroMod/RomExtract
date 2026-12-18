@@ -6,9 +6,9 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.6).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.7).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
-Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro.
+Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
 It isn't limited to the collections listed below. It also works on games nobody has written a module for. A ROM sitting in a save state, a memory dump or a `.dol` executable is found by its header and named by its hash.
 
@@ -37,6 +37,8 @@ To use it from the command line instead:
 ```bash
 python3 -m romextractor scan "~/Games/Animal Crossing.iso" -o ~/ROMs
 python3 -m romextractor scan ~/Games/Steam/TMNT --dry-run
+python3 -m romextractor match ~/ROMs --apply
+python3 -m romextractor dats
 python3 -m romextractor collections
 ```
 
@@ -46,7 +48,7 @@ python3 -m romextractor collections
    - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (ISO with encrypted partitions decrypted on the fly, or RVZ, which needs no keys), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
    - **Switch:** NSP, XCI, NCA and RomFS.
    - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
-   - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11 and Wii U RPX.
+   - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11, LZH8 (Wii Virtual Console), Wii U RPX and the data packs of Super Smash Bros. for Wii U.
    - **SEGA formats:** PRS, Sonic Mega Collection `.dat`, Mega Drive Classics PSCD `.pak` and PS2 Genesis Collection `.SR`.
    - **Digital Eclipse:** `.mbundle` (Apple binary plist) and `assets.pie`.
    - **Embedded streams:** zlib and Yaz0 data hidden inside other files.
@@ -56,6 +58,7 @@ python3 -m romextractor collections
    - **Others:** Neo Geo Pocket, Atari 7800 and Lynx.
    - **Headerless systems:** ColecoVision and Intellivision ROMs are found by hash-guided search.
 3. **Verify.** It hashes each candidate (CRC32, then SHA-1 or MD5) and checks it against:
+   - The daily No-Intro and Redump DATs, which come first for matching and naming.
    - RetroArch's No-Intro databases, which are found automatically.
    - Any DAT files you add.
    - Hash tables built into the collection modules.
@@ -65,6 +68,8 @@ python3 -m romextractor collections
    - `<System>/<No-Intro name>` for ROMs that match a hash.
    - `BIOS/<System>/` for BIOS files.
    - `_Unverified/<System>/` for ROMs with no hash match. These are optional and named with their CRC.
+
+   Files are saved as soon as each game you added has been scanned, and their memory is freed, so stopping a long scan keeps everything from the games already finished. Nothing is written outside the output folder: only 7-Zip archives need temporary space, in a folder there that's removed after each one.
 
    `extraction-report.json` records the source of every file.
 
@@ -94,9 +99,9 @@ Each collection is a small file in `romextractor/collections/`. It holds the ins
 | Sonic Gems Collection | GameCube | Supported (tested: 23 verified) |
 | Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
 | Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested: Xevious and Battle City verified; Star Luster is a build not in No-Intro) |
-| Super Smash Bros. Brawl Masterpieces | Wii | Partial (SNES audio, see below) |
-| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Best effort |
-| Kirby's Dream Collection | Wii | Partial (SNES audio) |
+| Super Smash Bros. Brawl Masterpieces | Wii | Partial (needs the Wii common key; not tested on a whole disc yet) |
+| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version; all SNES games verified with their sound put back) |
+| Kirby's Dream Collection | Wii | Partial (tested on an extracted folder: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs extracted, 1 in No-Intro, plus the Pokémon mini BIOS) |
 | Pokémon Stadium 1 & 2 (Game Boy boot ROM) | N64 | Supported (tested on both European carts) |
 | TMNT: The Cowabunga Collection | Steam | Supported |
@@ -168,16 +173,21 @@ Every ROM is available exactly as it was found. Anything RomExtract changes to r
 | Fix NES headers | on |
 | Pad trimmed ROMs | on |
 | Undo known collection edits | on |
+| Put SNES sound back | on |
 | Build reconstructions (extra files) | on |
 | Keep as-found copies | on |
 | Restore patched BIOS files | off |
 | Derive BIOS files | off |
 
+**Make it match.** A change that was switched off can still be made afterwards. The **Make it match** page lists the saved ROMs and BIOS files that would become an exact No-Intro, Redump or known BIOS dump, and what would change. You can fix one or all of them; BIOS files are always chosen one by one. Each fixed version is saved as an extra file, and the ones you have are left alone. Results link straight to it.
+
+**SNES sound.** Nintendo's Virtual Console stores a SNES game's sound samples decoded, in a separate file. RomExtract encodes them again and puts them back (Super Smash Bros. Brawl, Super Smash Bros. for Wii U, Kirby's Dream Collection, or any folder with a `.rom`, `.pcm` and `.var` file). The quietest samples lose detail when decoded; a small table (`romextractor/data/snes-blocks.bin`) holds those blocks for the games it was checked against. A rebuilt game is only called verified when the whole ROM matches No-Intro.
+
 `--as-found` turns every change off. Names come from No-Intro and Redump first; TOSEC is only used to recognise files.
 
 ## BIOS and boot ROMs
 
-Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel or the Game Boy Pocket boot ROM in Pokémon Stadium. RomExtract saves any it finds under `BIOS/<System>/`.
+Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel or the Game Boy Pocket boot ROM in Pokémon Stadium. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
 
 - A few well-known ones are recognised on their own.
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.
@@ -193,6 +203,8 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 
 ## Hash databases and keys
 
+- **Daily DATs.** When the app opens it asks GitHub for new No-Intro and Redump DATs from [Fresh1G1R](https://github.com/UnluckyForSome/Fresh1G1R) (the unfiltered originals) and downloads only what changed. The Mac app comes with the set from the day it was built, so it works offline from the start. Turn it off in Settings → Hash databases.
+- **Disc images.** A whole disc image is compared with Redump, and the result says whether it's an exact copy. This reads the whole disc first; it can be turned off in Settings.
 - **Databases.** RetroArch's databases are used automatically. You can add DAT files from No-Intro, Redump or [RED-Project](https://github.com/farmerbb/RED-Project) in Settings. Any DATs in the local `dats/` folder are always loaded; that folder isn't committed because the files belong to their authors.
 - **Keys.** These come from your own console and are only read on this Mac. They're never copied into output or logs.
   - Switch `prod.keys`/`title.keys`: picked up automatically from Ryujinx or yuzu.
@@ -204,7 +216,7 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 
 - **Disc formats.** WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO, or extract them to a folder with Dolphin or Cemu first. GameCube RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
 - **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
-- **SNES Virtual Console audio.** In Brawl and Kirby's Dream Collection, SNES games keep their audio samples in a separate `.pcm` file. These ROMs are saved as unverified until restored with vcromclaim's `snesrestore`.
+- **SNES Virtual Console sound.** For a game outside the built-in table, a few very quiet samples may not be recoverable, so the rebuilt ROM stays unverified. Kirby's Dream Land 3 is one of these.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
 - **Arcade ROMs.** Arcade ROMs (SNK 40th, Cowabunga) need MAME set rebuilding and aren't extracted.
 - **Headerless ROMs.** These are saved only when their hash is in a database. Intellivision and ColecoVision ROMs can be found inside larger files; turn on **Deep scan** for very large ones. Atari 2600 ROMs are recognised only as separate files.
@@ -233,6 +245,7 @@ The synthetic tests build each container format in memory: a GameCube disc holdi
 
 - Offsets and checksums for the Mega Man Legacy, Mega Man X Legacy and Disney Afternoon executables, and the Sega Smash Pack `.kvq` cipher, come from [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox) (MIT) and the [RED-Project](https://github.com/farmerbb/RED-Project) wiki. So do the checklists and hashes for the Battle Network, SaGa and Zombies Ate My Neighbors collections and the RED-Project collection DATs, and the M2 archive keys.
 - The M2 `.psb.m` archive format was learned from [MArchiveBatchTool](https://github.com/masible/marchive-batch-tool); RomExtract's reader is written separately (that tool is GPL-3.0).
+- The daily DATs are gathered by [Fresh1G1R](https://github.com/UnluckyForSome/Fresh1G1R); the data is the work of [No-Intro](https://no-intro.org) and [Redump](http://redump.org).
 - The Unity asset bundle layout follows UnityPy and game-extraction-toolbox's SaGa notes.
 
 Format research came from these projects. The code here is a fresh implementation.
@@ -241,7 +254,7 @@ Format research came from these projects. The code here is a fresh implementatio
 - [game-extraction-toolbox](https://github.com/shawngmc/game-extraction-toolbox)
 - Seth Larson's Animal Crossing and Sonic Mega Collection write-ups
 - PscdPack
-- vcromclaim
+- vcromclaim (how the Virtual Console stores SNES sound)
 - wiiu-vc-extractor
 - ZetTheLegendaryHero's ColecoVision Flashback offsets
 - The Cowabunga extractor

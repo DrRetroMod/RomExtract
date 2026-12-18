@@ -162,6 +162,7 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
     expected = version.get("expected", coll.expected) if version else coll.expected
     bios = version.get("bios", coll.bios) if version else coll.bios
     names = [(norm(r["name"]), r) for r in found_rows]
+    names += [(norm(n), r) for r in found_rows for n in r.get("aka") or []]
     items = []
     for kind, lst in (("rom", expected), ("bios", bios)):
         for exp in lst:

@@ -596,3 +596,102 @@ def lz4_block_decompress(src: bytes, size: int) -> bytes:
     if len(out) != size:
         raise ValueError("LZ4 size mismatch")
     return bytes(out)
+
+
+# ------------------------------------------------- Nintendo LZH8 (Wii) ---
+def _lh_tree(tree: bytes, vals: list, offset_bits: int, quick: int = 10):
+    """Turn a stored Huffman tree into {code: (symbol, length)} lookups."""
+    mask, short, codes = (1 << offset_bits) - 1, [None] * (1 << quick), {}
+    todo = [(1, 0, 0)]
+    while todo:
+        i, code, n = todo.pop()
+        if i >= len(vals) or n > 32:
+            raise ValueError("bad LZH8 tree")
+        v = vals[i]
+        for bit in (0, 1):
+            child = (i & ~1) + (((v & mask) + 1) << 1) + bit
+            c, ln = code << 1 | bit, n + 1
+            if v & (2 << offset_bits >> bit):
+                if child >= len(vals):
+                    raise ValueError("bad LZH8 tree")
+                if ln <= quick:
+                    for k in range(c << (quick - ln), (c + 1) << (quick - ln)):
+                        short[k] = (vals[child], ln)
+                else:
+                    codes[ln, c] = vals[child]
+            else:
+                todo.append((child, c, ln))
+    return short, codes
+
+
+def _lh_values(data: bytes, pos: int, width: int):
+    """A tree: its size, then width-bit values. Returns (values, end)."""
+    if width > 8:
+        size = (int.from_bytes(data[pos:pos + 2], "little") + 1) * 4
+        start = pos + 2
+    else:
+        size = (data[pos] + 1) * 4
+        start = pos + 1
+    end = pos + size
+    if end > len(data):
+        raise ValueError("truncated LZH8 tree")
+    bits = int.from_bytes(data[start:end], "big")
+    total = (end - start) * 8
+    n = total // width
+    return [0] + [bits >> (total - (i + 1) * width) & ((1 << width) - 1) for i in range(n)], end
+
+
+def lzh8_decompress(data: bytes, limit: int = 64 << 20) -> bytes:
+    """Nintendo's LZ77 + Huffman format (type 0x40), used for Virtual Console
+    ROMs on Wii (files named LZH8…)."""
+    if data[:1] != b"\x40":
+        raise ValueError("not LZH8")
+    size, pos = int.from_bytes(data[1:4], "little"), 4
+    if size == 0:
+        size, pos = int.from_bytes(data[4:8], "little"), 8
+    if not 0 < size <= limit:
+        raise ValueError("bad LZH8 size")
+    v9, pos = _lh_values(data, pos, 9)
+    v5, pos = _lh_values(data, pos, 5)
+    s9, l9 = _lh_tree(data, v9, 7)
+    s5, l5 = _lh_tree(data, v5, 3)
+    out = bytearray()
+    acc = have = 0
+    end = len(data)
+    while len(out) < size:
+        while have < 80:
+            if pos >= end + 16:
+                raise ValueError("truncated LZH8 data")
+            acc = (acc & ((1 << have) - 1)) << 64 | int.from_bytes(data[pos:pos + 8].ljust(8, b"\0"), "big")
+            pos += 8
+            have += 64
+        hit = s9[acc >> (have - 10) & 1023]
+        if hit is None:
+            hit = _lh_long(l9, acc, have)
+        sym, n = hit
+        have -= n
+        if sym < 256:
+            out.append(sym)
+            continue
+        length = (sym & 255) + 3
+        hit = s5[acc >> (have - 10) & 1023]
+        if hit is None:
+            hit = _lh_long(l5, acc, have)
+        n5, n = hit
+        have -= n
+        dist = 1
+        if n5:
+            have -= n5 - 1
+            dist = (1 << (n5 - 1) | acc >> have & ((1 << (n5 - 1)) - 1)) + 1
+        if dist > len(out):
+            raise ValueError("bad LZH8 reference")
+        _copy(out, dist, length)
+    return bytes(out[:size])
+
+
+def _lh_long(codes, acc, have):
+    for n in range(11, 33):
+        c = acc >> (have - n) & ((1 << n) - 1)
+        if (n, c) in codes:
+            return codes[n, c], n
+    raise ValueError("bad LZH8 code")

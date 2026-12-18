@@ -45,6 +45,16 @@ rsync -a --exclude __pycache__ --exclude '*.pyc' --exclude '.DS_Store' \
   romextractor README.md "$APP/Contents/Resources/app/"
 [ -f LICENSE ] && cp LICENSE "$APP/Contents/Resources/app/"
 
+# Today's No-Intro and Redump DATs, so matching works on first open and offline
+/usr/bin/python3 -B - "$DIST/dats" "$APP/Contents/Resources/app/bundled-dats" <<'EOF'
+import sys
+from romextractor.dats import Dats
+d = Dats(sys.argv[1])
+d.update(log=lambda m: print(m) if m else None)
+d.export(sys.argv[2])
+print("Packed DATs:", ", ".join("%s %s" % (k, v["tag"]) for k, v in d.installed().items()))
+EOF
+
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
