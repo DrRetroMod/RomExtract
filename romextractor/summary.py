@@ -6,6 +6,8 @@ wrong. The technical log (app.ScanLog) and extraction-report.json have the rest.
 """
 from __future__ import annotations
 
+from .checklist import assessment
+
 import os
 import re
 import time
@@ -71,9 +73,12 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
         add("Finished in %s." % _took(report.get("elapsed", 0)))
     add("")
     add("%s found:" % _count(len(rows), "file"))
-    add("  %s verified (an exact match with a known dump)" % format(counts["verified"], ","))
+    from .checklist import totals
+    verification = totals(rows)
+    add("  %s with known differences" % verification["differences"])
+    add("  %s verified (an exact match with a known dump)" % format(verification["verified"], ","))
     add("  %s BIOS or boot ROM" % format(counts["bios"], ","))
-    add("  %s not verified" % format(counts["unverified"], ","))
+    add("  %s not verified" % format(verification["unverified"], ","))
     add("%s in the output folder: %s" % (format(len(saved), ","), out))
 
     section("What was scanned")
@@ -103,6 +108,10 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
             add("  %s" % d)
             folder = d
         add("    %s" % name)
+        state = assessment(r)
+        add("      %s%s" % (state["label"], " — " + state["reference"] if state["reference"] else ""))
+        for limitation in state["limitations"]:
+            add("      " + limitation)
         add("      from %s" % _games(r["sources"]))
     if not saved:
         add("  Nothing.")

@@ -7,6 +7,8 @@ import zlib
 
 # md5: (emulator filename, system id, description)
 KNOWN = {
+    "d87d876c4391935c9d48ef352a3ff02d": ("ngp_bios.ngp", "ngp", "Neo Geo Pocket BIOS"),
+    "3655aacebb43a963607d4cf821fc1301": ("ngpcbios.rom", "ngpc", "Neo Geo Pocket Color BIOS"),
     "2c66f5911e5b42b8ebe113403548eee7": ("coleco.rom", "coleco", "[BIOS] ColecoVision (USA, Europe)"),
     "62e761035cb657903761800f4437b8af": ("exec.bin", "intv", "Intellivision Executive ROM"),
     "0cd5946c6473e42e8e4c2137785e427f": ("grom.bin", "intv", "Intellivision Graphics ROM"),

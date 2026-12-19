@@ -17,6 +17,7 @@
   "match": [
     "match of the millennium"
   ],
+  "bios": ["Neo Geo Pocket Color BIOS"],
   "expected": [
     "SNK vs. Capcom - The Match of the Millennium"
   ],

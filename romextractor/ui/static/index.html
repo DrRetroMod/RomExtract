@@ -246,7 +246,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
   <section id="v-results" class="hidden">
     <div class="card">
       <div class="filter"><input type="text" id="rq" placeholder="Filter by name, system or source" oninput="renderResults()">
-        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option><option value="fixable">can be made to match</option></select><span style="flex:1"></span><button class="btn" id="r-match" onclick="openMatch()">Make it match…</button></div>
+        <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option value="differences">known differences</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option><option value="fixable">can be made to match</option></select><span style="flex:1"></span><button class="btn" id="r-match" onclick="openMatch()">Make it match…</button></div>
       <div id="results"><p class="muted">Run a scan to see what was found.</p></div>
     </div>
     <div class="card hidden" id="libcard"><h2>Games in your library</h2><div id="library"></div></div>
@@ -437,7 +437,7 @@ async function loadChecks(){try{const r=await api("/api/checklists");if(Array.is
 function gameNames(a){return [...new Set(a.map(p=>{const s=p.split("/"),f=s[s.length-1];
   return s.length>2?s[0]:/\.(iso|gcm|rvz|ciso|gcz|wbfs|wia|chd|bin|img|nsp|xci|z64|n64|v64|wua|zip|7z|gba|nds|3ds|cia)$/i.test(f)||s.length<2?f:s[0];}))];}
 function covFor(id){const s=CHECK.find(c=>c.id==id),p=REPORT&&REPORT.dry_run&&(REPORT.coverage||[]).find(c=>c.id==id);
-  return p&&p.active&&(!s||p.found>s.found)?Object.assign({preview:true},p):s;}
+  return p&&p.active?Object.assign({preview:true},p):s;}
 function renderNav(){
   const q=$("q").value.toLowerCase();const groups={};
   (ENV.collections||[]).filter(c=>!q||(c.title+" "+c.platform).toLowerCase().includes(q)).forEach(c=>(groups[c.group]=groups[c.group]||[]).push(c));
@@ -456,24 +456,24 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>b.dataset.v==
 const STATUS={"supported":"Supported","partial":"Partly supported","best-effort":"Best effort","not-a-rom":"No ROM inside","untested":"Not tested yet"};
 // Two separate things: how well RomExtract handles a game, and what you have of it.
 function norm(s){return String(s||"").toLowerCase();}
-function supportText(c){const n=Object.keys(c.inexact||{}).length;
-  return c.status=="partial"&&n?`Supported · ${n} near-exact`:STATUS[c.status]||c.status;}
-function supportClass(c){return c.status=="partial"&&Object.keys(c.inexact||{}).length?"supported":c.status;}
+function supportText(c){return STATUS[c.status]||c.status;}
+function supportClass(c){return c.status;}
 function isGot(cv){return !!(cv&&cv.active&&!cv.preview&&(cv.found||(cv.extra||[]).length));}
 function gotText(cv){return "Extracted"+(cv.total?` · ${cv.found} of ${cv.total}`:"");}
 // One rule for every mark in the app and the log (the engine's "matched"):
 // ✓ exact match, ≈ extracted but not an exact match, ○ not extracted.
 // "matched" is missing from reports saved by 0.0.12 and earlier.
-const isMatch=r=>r.matched!=null?r.matched:r.status=="verified"||(r.status=="bios"&&!/\(as found, edited/.test(r.name));
+const isMatch=r=>r.matched===true;
 const MARKS={y:["✓","Exact match"],a:["≈","Extracted, not an exact match"],n:["○","Not extracted"]};
 function mark(k){return `<span class="tick ${k}" role="img" aria-label="${MARKS[k][1]}" title="${MARKS[k][1]}">${MARKS[k][0]}</span>`;}
 const markOf=r=>mark(isMatch(r)?"y":"a");
+const detailOf=r=>[r.label||"",r.reference||"",...(r.limitations||[])].filter(Boolean).join(" · ");
 const crcOf=x=>(/\(unverified ([0-9A-F]{8})\)/.exec(x.file||"")||[])[1];
 // Files with the same name (Animal Crossing's 20 "AGBJ") share one line.
 function noMatchList(l){const g=new Map();
   l.forEach(x=>{const k=x.name+"|"+x.system;g.set(k,(g.get(k)||[]).concat(x));});
   const crc=x=>crcOf(x)?`<span class="m">CRC32 ${crcOf(x)}</span>`:"";
-  return [...g.values()].map(v=>`<li>${mark("a")}${v.length>1?`<details><summary>${esc(v[0].name)} <span class="m">× ${v.length}</span></summary>${v.map(x=>`<div title="${esc(x.file||"")}">${crc(x)||esc(x.file||x.name)}</div>`).join("")}</details>`:`<span title="${esc(v[0].file||"")}">${esc(v[0].name)} ${crc(v[0])}</span>`}</li>`).join("");}
+  return [...g.values()].map(v=>`<li>${mark("a")}${v.length>1?`<details><summary>${esc(v[0].name)} <span class="m">× ${v.length}</span></summary>${v.map(x=>`<div title="${esc(x.file||"")}">${crc(x)||esc(x.file||x.name)} · ${esc(detailOf(x))}</div>`).join("")}</details>`:`<span title="${esc(v[0].file||"")}">${esc(v[0].name)} ${crc(v[0])} <span class="m">${esc(detailOf(v[0]))}</span></span>`}</li>`).join("");}
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
   const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
@@ -495,14 +495,16 @@ function openColl(id){
    ${items.length||also.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} ${cv.preview?"found in the preview":"in the output folder"}</span>`:""}</h2>
      ${cv&&cv.active?`<div class="meter"><i style="width:${pct}%"></i></div>`:`<p class="hint">This game hasn't been extracted to the output folder yet.</p>`}
      <p class="hint">${["y","a","n"].map(k=>`${MARKS[k][0]} ${MARKS[k][1].toLowerCase()}`).join(" &nbsp; ")}</p>
-     <ul class="exp">${items.map(i=>{const why=(c.inexact||{})[i.name],m=[];
+     ${cv&&cv.verification_counts?`<p class="hint">${cv.verification_counts.verified} verified · ${cv.verification_counts.differences} with known differences · ${cv.verification_counts.unverified} unverified</p>`:""}
+     <ul class="exp">${items.map(i=>{const m=[];
        if(i.found&&!i.exact&&norm(i.match)!=norm(i.name.split(" (")[0]))m.push("as "+i.match);
        if(!i.found&&i.elsewhere!=null)m.push(i.elsewhere?"you have this from "+gameNames([i.elsewhere])[0]:"in the output folder, but not known from which game");
-       if(why&&!(i.found&&isMatch(i)))m.push((i.found?"near-exact: ":cv&&cv.active&&i.elsewhere==null?"scan again to add it, as a near-exact copy: ":"comes out near-exact: ")+why);
-       else if(i.found&&!isMatch(i))m.push("no exact match");
-       return `<li>${i.found?markOf(i):mark("n")}<span>${esc(i.name)}${m.length?` <span class="m">${esc(m.join(" · "))}</span>`:""}</span></li>`;}).join("")}${also.map(x=>`<li title="${esc(x.file||"")}">${mark("y")}<span>${esc(x.name)} <span class="m">also in this game</span></span></li>`).join("")}</ul></div>`:""}
-   ${none.length?`<div class="card"><h2>No exact match <span class="muted" style="font-weight:400">· ${none.length}</span></h2>
-     <p class="hint">Also in this game, but not in No-Intro or your other databases. They may be small programs or versions nobody has catalogued yet.${cv.preview||!none.some(x=>x.status=="unverified")?"":" They're saved in the _Unverified folder."}</p>
+       if(i.found)m.push(detailOf(i));
+       for(const v of i.variants||[])m.push(v.file+" · "+detailOf(v));
+       if(i.copies&&i.copies.length)m.push(`${i.copies.length} original ${i.copies.length==1?"copy":"copies"} retained`);
+       return `<li>${i.found?markOf(i):mark("n")}<span>${esc(i.name)}${m.length?` <span class="m">${esc(m.join(" · "))}</span>`:""}</span></li>`;}).join("")}${also.map(x=>`<li title="${esc(x.file||"")}">${mark("y")}<span>${esc(x.name)} <span class="m">additional content · ${esc(detailOf(x))}</span></span></li>`).join("")}</ul></div>`:""}
+   ${none.length?`<div class="card"><h2>Additional content <span class="muted" style="font-weight:400">· ${none.length}</span></h2>
+     <p class="hint">Additional ROMs and programs found in this collection. Verification is shown for each output.${cv.preview||!none.some(x=>x.status=="unverified")?"":" They're saved in the _Unverified folder."}</p>
      <ul class="exp">${noMatchList(none)}</ul></div>`:""}`;
   show("collection");
 }
@@ -571,9 +573,9 @@ function onJob(j){
   if(!j.running){clearInterval(poll);setBusy(false);if(j.report){REPORT=j.report;renderReport();}loadChecks();}
 }
 function renderReport(){
-  const c=REPORT.counts;
-  $("stats").innerHTML=[["verified","Verified"],["bios","BIOS"],["unverified","Unverified"]].map(([k,l])=>`<div class="stat"><b>${c[k]}</b><span>${l}</span></div>`).join("")+
-   `<div class="stat"><b>${REPORT.elapsed}s</b><span>${REPORT.cancelled?"Stopped":"Time"}</span></div>`+
+  const c=REPORT.verification_counts;
+  $("stats").innerHTML=[["verified","Verified"],["differences","Known differences"],["unverified","Unverified"]].map(([k,l])=>`<div class="stat"><b>${c[k]}</b><span>${l}</span></div>`).join("")+
+   `<div class="stat"><b>${REPORT.counts.bios}</b><span>BIOS / boot ROMs</span></div><div class="stat"><b>${REPORT.elapsed}s</b><span>${REPORT.cancelled?"Stopped":"Time"}</span></div>`+
    `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing saved</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
   $("status").textContent=REPORT.error?REPORT.error:REPORT.cancelled?`Stopped early${REPORT.inputs_total>1?` · ${REPORT.inputs_done} of ${REPORT.inputs_total} games finished`:""}`:"Finished";
   const discs=(REPORT.discs||[]).map(d=>d.name?`<p class="hint">✓ Disc is an exact Redump copy: ${esc(d.name)}</p>`:`<p class="hint">≈ Disc isn't an exact Redump copy: ${esc(d.input)}</p>`).join("");
@@ -583,7 +585,7 @@ function renderReport(){
 function renderLibrary(){
   const L=REPORT&&REPORT.library;$("libcard").classList.toggle("hidden",!(L&&L.length));if(!L||!L.length)return;
   $("library").innerHTML=`<table><thead><tr><th>Game</th><th>System</th><th>Found</th><th>Collection</th></tr></thead><tbody>${L.map(g=>
-    `<tr><td><b>${esc(g.game)}</b></td><td>${esc(g.system_name)}</td><td><span class="mono">${g.verified} ROMs${g.bios?" · "+g.bios+" BIOS":""}</span>${(g.fixable||[]).length&&!REPORT.dry_run?`<br><button class="btn" style="margin-top:5px" onclick="openMatch(REPORT.library[${L.indexOf(g)}].fixable)">${g.fixable.length} to make match…</button>`:""}</td>
+    `<tr><td><b>${esc(g.game)}</b></td><td>${esc(g.system_name)}</td><td><span class="mono">${g.roms} ROMs${g.bios?" · "+g.bios+" BIOS":""}</span>${(g.fixable||[]).length&&!REPORT.dry_run?`<br><button class="btn" style="margin-top:5px" onclick="openMatch(REPORT.library[${L.indexOf(g)}].fixable)">${g.fixable.length} to make match…</button>`:""}</td>
      <td>${g.collections.map(c=>`${esc(c.title)} <span class="mono">${c.found}/${c.total}</span>${c.release?` <span class="muted">${esc(c.release)}</span>`:""}${c.missing.length?`<div class="hint">Missing: ${esc(c.missing.join(", "))}</div>`:""}`).join("<br>")||'<span class="muted">no collection</span>'}</td></tr>`).join("")}</tbody></table>`;
 }
 const originals=r=>(r.as_found?[r.as_found]:[]).concat(r.also_as_found||[]);
@@ -595,9 +597,9 @@ function asFound(r,a){
 function renderResults(){renderLibrary();
   if(!REPORT)return;const q=$("rq").value.toLowerCase(),s=$("rs").value;
   const nf=REPORT.results.filter(canFix).length;$("r-match").textContent=nf?`Make it match (${nf})…`:"Make it match…";
-  const rows=REPORT.results.filter(r=>(!s||r.status==s||(s=="bios"&&r.kind=="bios")||(s=="changed"&&((r.changes||[]).length||originals(r).length))||(s=="fixable"&&r.fixable))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
+  const rows=REPORT.results.filter(r=>(!s||r.verification==s||(s=="bios"&&r.kind=="bios")||(s=="changed"&&((r.changes||[]).length||originals(r).length))||(s=="fixable"&&r.fixable))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
   $("results").innerHTML=rows.length?`<table><thead><tr><th>Status</th><th>Name</th><th>System</th><th>Size</th><th>CRC32</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td style="white-space:nowrap">${markOf(r)} <span class="badge ${r.status}">${r.status}</span></td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${canFix(r)?`<div style="margin-top:5px"><button class="btn" onclick="openMatch([REPORT.results[${REPORT.results.indexOf(r)}].path])">Make it match…</button></div>`:r.fixable?`<div class="hint">Can be made to match ${esc(r.fixable.name)} once it's saved.</div>`:""}${r.matched_as?`<div class="hint">A matching version is saved too: ${esc(r.matched_as)}</div>`:""}${originals(r).map(a=>asFound(r,a)).join("")}</td>
+    `<tr><td style="white-space:nowrap">${markOf(r)} <span class="badge ${r.status}">${r.extraction=="saved"?"Extracted":"Found"} · ${esc(r.label)}</span>${r.kind=="bios"?" · BIOS":""}</td><td><b>${esc(r.name)}</b><div class="src">${esc(r.sources[0]||"")}${r.sources.length>1?` (+${r.sources.length-1} more)`:""}</div>${r.notes.length?`<div class="hint">${esc(r.notes.join("; "))}</div>`:""}${(r.changes||[]).map(c=>`<div class="changed">${c.startsWith("Kept as found")?"◇":"✎"} ${esc(c)}</div>`).join("")}${canFix(r)?`<div style="margin-top:5px"><button class="btn" onclick="openMatch([REPORT.results[${REPORT.results.indexOf(r)}].path])">Make it match…</button></div>`:r.fixable?`<div class="hint">Can be made to match ${esc(r.fixable.name)} once it's saved.</div>`:""}${r.matched_as?`<div class="hint">A matching version is saved too: ${esc(r.matched_as)}</div>`:""}${originals(r).map(a=>asFound(r,a)).join("")}</td>
      <td>${esc(r.system_name)}</td><td class="mono nw">${human(r.size)}</td><td class="mono nw">${esc(r.crc32)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nothing matches.</p>`;
 }
 

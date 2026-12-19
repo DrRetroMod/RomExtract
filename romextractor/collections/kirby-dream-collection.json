@@ -35,6 +35,7 @@
     "sukp01",
     "dream collection"
   ],
+  "bios": ["Game Boy Color boot ROM"],
   "expected": [
     "Kirby's Dream Land (USA, Europe)",
     "Kirby's Dream Land 2 (USA, Europe)",

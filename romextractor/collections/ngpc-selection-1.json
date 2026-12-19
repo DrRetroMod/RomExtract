@@ -17,6 +17,7 @@
   "match": [
     "neogeo pocket color selection"
   ],
+  "bios": ["Neo Geo Pocket BIOS", "Neo Geo Pocket Color BIOS"],
   "expected": [
     "Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana",
     "Crush Roller (World) (En,Ja)",

@@ -23,6 +23,7 @@
     "slus_",
     "sles_"
   ],
+  "bios": ["Intellivision Executive ROM", "Intellivision Graphics ROM"],
   "expected": [
     "ABPA Backgammon (World)",
     "Armor Battle (USA, Europe) (Fast Tanks) (Intellivision Lives!) (Gamecube)",

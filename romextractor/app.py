@@ -162,7 +162,7 @@ def _library_report(libs, colls, report) -> list:
         for g in lp["games"]:
             base = os.path.basename(g["path"].rstrip("/"))
             inside = lambda src: base in src.split(" › ")[0].split("/")
-            rows = [r for r in report["results"] if any(inside(s) for s in r["sources"])]
+            rows = [r for r in report["results"] if (report["dry_run"] or r.get("path")) and any(inside(s) for s in r["sources"])]
             rels = [r for r in report.get("releases", []) if inside(r.get("input") or "")]
             covs = []
             for cid in g["collections"] or [c.id for c in colls]:
@@ -175,9 +175,9 @@ def _library_report(libs, colls, report) -> list:
                                  "release": cv.get("release"),
                                  "missing": [i["name"] for i in cv["items"] if not i["found"]]})
             out.append({"game": g["name"], "system": g["system"], "system_name": g["system_name"],
-                        "library": lp["kind"], "roms": len(rows),
+                        "library": lp["kind"], "roms": sum(r.get("kind") != "bios" for r in rows),
                         "verified": sum(1 for r in rows if r["status"] == "verified"),
-                        "bios": sum(1 for r in rows if r["status"] == "bios"), "collections": covs,
+                        "bios": sum(1 for r in rows if r.get("kind") == "bios"), "collections": covs,
                         "fixable": [r["path"] for r in rows if r.get("fixable") and r.get("path")]})
     return out
 
@@ -322,7 +322,7 @@ def _run_scan(settings: dict, log: Callable[[str], None],
         sc.cancelled.set()
     sc.scan_paths(inputs)
     report = sc.write(out, dry_run=bool(settings.get("dry_run")))
-    report["coverage"] = modules.checklists(colls, report["results"], report.get("releases"))
+    report["coverage"] = modules.checklists(colls, [dict(r, preview=report["dry_run"]) for r in report["results"]], report.get("releases"))
     if libs:
         report["library"] = _library_report(libs, colls, report)
     report["cancelled"] = sc.cancelled.is_set()
@@ -339,7 +339,7 @@ def _run_scan(settings: dict, log: Callable[[str], None],
             log("Log saved to %s" % report["summary_file"])
         except OSError as e:
             log("⚠ Couldn't save the log in the output folder: %s" % (e.strerror or e))
-    log("%s, %.1fs: %d verified, %d BIOS, %d unverified found; %s"
+    log("%s, %.1fs: %d verified ROMs, %d BIOS, %d unverified ROMs found; %s"
         % (how, report["elapsed"], c["verified"], c["bios"], c["unverified"],
            "preview only, nothing saved" if report["dry_run"] else "%d saved to %s" % (sc.saved, out)))
     return report

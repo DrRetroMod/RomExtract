@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.14).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.15).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -134,6 +134,25 @@ The Sega Mega Drive Mini is deliberately left out because it's hardware.
 **Unverified ROMs are kept.** A ROM with a valid header but no matching hash goes to `_Unverified/`. That's often a build that No-Intro hasn't catalogued yet (such as Animal Crossing's GBA island programs), so it's saved rather than thrown away. BIOS files and boot ROMs follow the same rule: one a collection edited goes to `_Unverified/BIOS/`, so it can't be mistaken for the console's own, and when it's restored the edited copy is kept in `_As Found/BIOS/`.
 
 **Sonic & Knuckles lock-on.** Some collections store the joined games (Sonic Mega Collection Plus does), and those are used exactly as they are. Where a disc only has S&K and the other games separately, RomExtract rebuilds the combinations from those parts and keeps the ones that match a known dump. The parts are always saved too.
+
+### Checklist decisions
+
+The application calculates extraction and verification separately. Saved outputs
+are verified, unverified, or have known differences supported by evidence from
+the extraction. Collection descriptions supply expectations and context. They do
+not establish whether a particular output is near-exact.
+
+Additional ROMs, BIOS files, boot ROMs and small programs remain visible even
+without a database match. They do not increase the expected checklist total.
+Original copies belong to their extracted item. Explicit regions and revisions
+require matching names or aliases. Previews report discoveries without claiming
+saved extraction. Saved records are checked against their recorded hashes before
+being reused, and files recognised only by their names do not claim verification.
+
+The shared policy is in `romextractor/checklist.py`. Extractors can provide
+`limitations` describing actual unresolved data. The scanner records whether a
+file was saved and which reference matched. Old reports remain readable, though
+they cannot supply extraction evidence that was never recorded.
 
 ### Adding a game
 

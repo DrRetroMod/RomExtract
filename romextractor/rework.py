@@ -126,6 +126,7 @@ def apply(out: str, sc: Scanner, paths: List[str], log: Callable[[str], None] = 
             errors.append("Couldn't save the match for %s: %s" % (os.path.basename(p), e.strerror or e))
             continue
         f.path = target
+        f.written = True
         f.keep_original(data, p, f.changes)
         f.originals[0]["path"] = p      # it stays where it is
         f.notes = ["made to match after the scan"]
@@ -150,7 +151,9 @@ def update_report(report: dict, made: List[dict], colls) -> dict:
             m["sources"], src["fixable"], src["matched_as"] = list(src["sources"]), None, m["name"]
         if not any(r["sha1"] == m["sha1"] for r in rows):
             rows.append(m)
-            report["counts"][m["status"]] = report["counts"].get(m["status"], 0) + 1
+    from .checklist import output_counts, totals
+    report["counts"] = output_counts(rows)
+    report["verification_counts"] = totals(rows)
     done = {m["as_found"]["path"] for m in made}
     for g in report.get("library") or []:
         g["fixable"] = [p for p in g.get("fixable") or [] if p not in done]

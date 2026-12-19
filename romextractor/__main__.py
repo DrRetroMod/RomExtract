@@ -104,7 +104,7 @@ def main(argv=None):
         log = (lambda m: None) if a.quiet else print
         rep = run_scan(s, log=log)
         for r in rep["results"]:
-            print("%-10s %-38s %s" % (r["status"], r["system_name"][:38], r["file"]))
+            print("%-10s %-38s %s" % (("Extracted" if r["extraction"] == "saved" else "Found") + " · " + r["label"], r["system_name"][:38], r["file"]))
         for g in rep.get("library", []):
             cs = "; ".join("%s %d/%d" % (c["title"], c["found"], c["total"]) for c in g["collections"]) or "no collection"
             print("Game %-60s %-12s %3d ROMs, %d BIOS · %s" % (g["game"][:60], g["system"], g["roms"], g["bios"], cs))

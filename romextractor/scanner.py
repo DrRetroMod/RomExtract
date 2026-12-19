@@ -65,6 +65,7 @@ class Found:
         self.sources = [source]
         self.title = title
         self.notes = [note] if note else []
+        self.limitations = []
         self.changes: List[str] = []    # what RomExtract changed, in plain words
         self.crc = zlib.crc32(data) & 0xFFFFFFFF
         self.sha1 = hashlib.sha1(data).hexdigest()
@@ -151,16 +152,20 @@ class Found:
         return self.title or "Unknown %s ROM" % system_name(self.system or "")
 
     def to_dict(self):
-        return {"name": self.display_name(), "file": self.filename(), "system": self.system,
+        row = {"name": self.display_name(), "file": self.filename(), "system": self.system,
                 "system_name": system_name(self.system or "bios"), "status": self.status, "aka": self.aka,
                 "kind": "bios" if self.status == "bios" or self.bios is not None else "rom",
                 "matched": bios_mod.is_match({"status": self.status, "name": self.display_name()}),
+                "extraction": "saved" if self.written else "found", "limitations": self.limitations,
                 "size": self.size, "crc32": "%08x" % self.crc, "md5": self.md5, "sha1": self.sha1,
                 "sources": self.sources, "notes": self.notes, "path": self.path,
                 "db": self.entry.source if self.entry else None, "module": self.module,
                 "changes": self.changes, "fixable": self.fixable,
                 "as_found": self.originals[0] if self.originals else None,
                 "also_as_found": self.originals[1:]}
+        from .checklist import assessment
+        row.update(assessment(row))
+        return row
 
 
 def _safe(name: str) -> str:
@@ -493,10 +498,12 @@ class Scanner:
                        title=os.path.splitext(blob.basename)[0], note="named BIOS (no hash match)")
 
     # ------------------------------------------------------ identification ---
-    def rebuild_sound(self, data: bytes, sound):
+    def rebuild_sound(self, data: bytes, sound, limitations=None):
         """(ROM with its samples put back, what was done)."""
         out, st = snesaudio.restore(data, sound[0], sound[1])
         what = "Sound put back: %s sample blocks rebuilt from the separate sound data" % format(st["blocks"], ",")
+        if st["missing"] and limitations is not None:
+            limitations.append("Sound restoration left %d sample blocks unresolved" % st["missing"])
         if st["missing"]:
             what += "; %s could not be%s" % (format(st["missing"], ","), "" if sound[1] else
                                              " (the loop table, a .var file, wasn't with the game)")
@@ -516,16 +523,17 @@ class Scanner:
         sound = containers.sound_of(blob)
         if sound is None:
             if self.include_unverified:
-                self._emit(data, "snes", "unverified", None, blob, title, changes=[
+                self._emit(data, "snes", "unverified", None, blob, title, limitations=["Separate sound data is missing"], changes=[
                     "Kept as found: its sound samples are stored apart by the Virtual Console, and that file "
                     "(.pcm) wasn't found next to it"])
             return True
-        rebuilt, what = self.rebuild_sound(data, sound)
+        limitations = []
+        rebuilt, what = self.rebuild_sound(data, sound, limitations)
         fixed, e, changes, _, t = self._normalise(rebuilt, self.db.lookup(rebuilt))
         if not self.fix["fix_sound"]:
             target = e.name if e else t
             if self.include_unverified:
-                self._emit(data, "snes", "unverified", None, blob, target or title, sound=sound, changes=[
+                self._emit(data, "snes", "unverified", None, blob, target or title, sound=sound, limitations=["Sound restoration was disabled"], changes=[
                     "Kept as found: its sound samples are stored apart by the Virtual Console (SNES sound rebuilds are "
                     "off)" + ("; with them put back it matches %s" % target if target else "")])
             return True
@@ -535,7 +543,8 @@ class Scanner:
             changes.append("No exact match: the collection's copy dropped detail from the quietest samples, "
                            "or was edited, so some bytes may differ from the cartridge")
         self._emit(fixed, "snes", "verified" if e else "unverified", e, blob, t or title,
-                   changes=[what] + changes, original=data, sound=sound)
+                   changes=[what] + changes, original=data, sound=sound,
+                   limitations=limitations)
         return True
 
     def _set_fixable(self, f: Found):
@@ -549,6 +558,8 @@ class Scanner:
         finally:
             self.fix = keep
         if e is not None and data != f.data:
+            if not f.limitations:
+                f.limitations = ["Restoration produces a verified match for " + e.name]
             f.fixable = {"name": e.name, "changes": changes}
 
     def match(self, data: bytes, sound=None):
@@ -910,7 +921,7 @@ class Scanner:
 
     # ------------------------------------------------------------ output ---
     def _emit(self, data: bytes, system, status, entry, blob: Blob, title="", note="",
-              changes=None, original=None, sound=None, stored=None):
+              changes=None, original=None, sound=None, stored=None, limitations=None):
         """`stored` is (bytes, what was done, extension) for a ROM that was found
         in another byte order: those bytes are the ones "as found"."""
         if status == "bios" and not self.options.get("save_bios", True):
@@ -940,6 +951,8 @@ class Scanner:
                 self.log("  %s is the game you scanned, so it isn't copied. Only what's inside it is saved" % name)
             return
         bios = None
+        if entry and status == "bios" and bios_mod.EDITED in entry.name:
+            limitations = ["The collection modified this BIOS"]
         if status == "bios" and (entry is None or bios_mod.EDITED in entry.name):
             # Like any ROM, a BIOS that matches nothing is unverified, so an
             # edited copy can't be taken for the console's own.
@@ -950,6 +963,7 @@ class Scanner:
         f = Found(bytes(data), system, status, entry, blob.display_path(), title, note)
         f.bios, f.ext = bios, None if original is not None else ext
         f.sound = sound
+        f.limitations = list(limitations or [])
         f.changes = [c for c in (changes or []) if c]
         if original is not None:
             self._originals.add(hashlib.sha1(original).hexdigest())
@@ -1123,12 +1137,13 @@ class Scanner:
                   "output": out_dir, "dry_run": dry_run, "saved": self.saved,
                   "complete": not self.cancelled.is_set(), "error": self.save_error,
                   "inputs_done": self.inputs_done, "inputs_total": self.inputs_total,
-                  "counts": {k: sum(1 for r in rows if r["status"] == k)
-                             for k in ("verified", "bios", "unverified")},
                   "problems": self.problems, "warnings": self.ctx.warnings, "results": rows,
                   "discs": self.discs, "parents": self.parents, "media": self.media,
                   "releases": list(self.releases.values()),
                   "databases": self.db.sources[:200]}
+        from .checklist import output_counts, totals
+        report["counts"] = output_counts(rows)
+        report["verification_counts"] = totals(rows)
         on_disk = report
         if self.options.get("earlier"):     # what earlier scans saved here, for the checklists
             on_disk = dict(report, earlier=self.options["earlier"])

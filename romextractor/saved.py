@@ -7,6 +7,7 @@ Nothing here writes to the output folder.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -18,7 +19,7 @@ from .summary import hide_home
 from .systems import SYSTEMS, system_name
 
 REPORT = "extraction-report.json"
-KEEP = ("name", "aka", "status", "system", "kind", "size", "sha1", "sources")
+KEEP = ("name", "aka", "status", "system", "kind", "size", "sha1", "sources", "matched", "db", "limitations", "changes", "as_found", "also_as_found")
 NOT_ROMS = {"pcm", "var", "part", "txt", "json"}
 
 
@@ -75,7 +76,7 @@ def earlier(out: str, logs: Optional[str] = None) -> dict:
         if p.startswith(".."):
             continue
         if p in rows:                   # found again by a later scan: both games had it
-            if rows[p]["size"] == r.get("size"):
+            if r.get("sha1") and rows[p]["sha1"] == r["sha1"]:
                 rows[p]["sources"] += [s for s in r.get("sources") or [] if s not in rows[p]["sources"]]
             continue
         try:
@@ -83,6 +84,30 @@ def earlier(out: str, logs: Optional[str] = None) -> dict:
                 continue                # something else is there now
         except OSError:
             continue
+        if r.get("sha1"):
+            digest = hashlib.sha1()
+            try:
+                with open(os.path.join(out, p), "rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+            except OSError:
+                continue
+            if digest.hexdigest() != r["sha1"]:
+                continue
+        kept = []
+        for original in [r.get("as_found")] + (r.get("also_as_found") or []):
+            if not original or not original.get("path"):
+                continue
+            path = original["path"]
+            relative = os.path.relpath(path, base) if os.path.isabs(path) else path
+            local = os.path.join(out, os.path.normpath(relative))
+            if os.path.commonpath([os.path.abspath(out), os.path.abspath(local)]) != os.path.abspath(out):
+                continue
+            if os.path.isfile(local) and os.path.getsize(local) == original.get("size"):
+                kept.append(dict(original, path=relative))
+        r = dict(r, as_found=next(iter(kept), None), also_as_found=kept[1:])
+        if not r.get("sha1"):
+            r["matched"] = False
         rows[p] = dict({k: r.get(k) for k in KEEP}, path=p, sources=list(r.get("sources") or []))
     for r in list(rep.get("releases") or []) + list(old.get("releases") or []):
         if r not in rels:
@@ -135,10 +160,10 @@ def _by_name(out: str, known: set) -> List[dict]:
                     if os.path.getsize(full) <= 1 << 20:
                         with open(full, "rb") as f:
                             data = f.read()
-                        known = bios_mod.identify(data)
-                        orig = None if known else bios_mod.identify(bios_mod.restore_patched(data) or b"")
-                        if known:
-                            name = known["name"]
+                        identity = bios_mod.identify(data)
+                        orig = None if identity else bios_mod.identify(bios_mod.restore_patched(data) or b"")
+                        if identity:
+                            name = identity["name"]
                         elif orig:
                             aka = [orig["name"]]
                             if fn == orig["file"]:      # not a name from No-Intro: an edited copy
@@ -146,6 +171,7 @@ def _by_name(out: str, known: set) -> List[dict]:
                 except OSError:
                     pass
             rows.append({"name": name, "aka": aka, "status": status, "system": system, "path": p, "sources": [],
+                         "matched": False, "extraction": "saved",
                          "kind": "bios" if "BIOS" in folder.split(os.sep)[:2] else "rom"})
     return rows
 

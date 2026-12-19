@@ -17,6 +17,7 @@
   "match": [
     "neogeo pocket color selection"
   ],
+  "bios": ["Neo Geo Pocket BIOS", "Neo Geo Pocket Color BIOS"],
   "expected": [
     "Baseball Stars Color",
     "Big Bang Pro Wrestling",
