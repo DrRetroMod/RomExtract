@@ -211,6 +211,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
           <label class="opt"><input type="checkbox" id="o-unverified"><span>Also save ROMs and BIOS files that don't match a hash<small>Saved under <code>_Unverified</code> with their CRC in the name. Useful for hacks, prototypes, collection-only builds and BIOS files a collection edited.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-save_bios"><span>Save BIOS files and boot ROMs<small>Saved under <code>BIOS</code> next to the games, whenever a game has them inside.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-deep"><span>Deep scan<small>Slower. Also searches inside very large files, including for headerless Intellivision and ColecoVision ROMs.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-include_switch"><span>Look inside Switch files in folders<small>Switch files are very large, so by default they are only opened when you add the file itself, not when they are in a folder you add.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-dry"><span>Preview only<small>List what would be extracted, without saving any ROMs.</small></span></label>
         </div>
         <details class="fixes" style="margin-top:10px"><summary><b>Preservation</b> · what RomExtract may change <span class="muted" id="fix-sum"></span></summary>
@@ -388,7 +389,7 @@ function showDats(d){
 async function updateDats(){showDats(await api("/api/dats/update",{}));}
 async function load(){
   const st=await api("/api/state");S=st.settings;ENV=st.env;
-  $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-save_bios").checked=S.save_bios!==false;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;goLabel();
+  $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-save_bios").checked=S.save_bios!==false;$("o-deep").checked=S.deep;$("o-include_switch").checked=S.include_switch===true;$("o-dry").checked=S.dry_run;goLabel();
   FIXES.forEach(k=>$("o-"+k).checked=FIX_OFF.includes(k)?S[k]===true:S[k]!==false);$("o-preservation_mode").checked=S.preservation_mode===true;applyPreservation();fixSummary();
   $("s-datauto").checked=S.dat_auto!==false;$("s-discs").checked=S.check_discs!==false;showDats(ENV.dats||{});
   $("s-retroarch").checked=S.use_retroarch;$("s-autokeys").checked=S.auto_keys;
@@ -418,7 +419,7 @@ function fixSummary(){const on=FIXES.slice(0,7).filter(k=>$("o-"+k).checked).len
   $("fix-sum").textContent=on==0?"· everything kept as found":"· "+on+" of 7 changes on";}
 document.addEventListener("change",e=>{if(e.target.id==="o-preservation_mode"){applyPreservation();fixSummary();}});
 document.addEventListener("change",e=>{if(FIXES.includes((e.target.id||"").slice(2)))fixSummary();});
-function collectOpts(){S.preservation_mode=$("o-preservation_mode").checked;S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.save_bios=$("o-save_bios").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.dat_auto=$("s-datauto").checked;S.check_discs=$("s-discs").checked;S.auto_keys=$("s-autokeys").checked;}
+function collectOpts(){S.preservation_mode=$("o-preservation_mode").checked;S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.save_bios=$("o-save_bios").checked;S.deep=$("o-deep").checked;S.include_switch=$("o-include_switch").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.dat_auto=$("s-datauto").checked;S.check_discs=$("s-discs").checked;S.auto_keys=$("s-autokeys").checked;}
 async function saveSettings(show){collectOpts();await api("/api/settings",S);if(show){$("saved").textContent="Saved";setTimeout(()=>$("saved").textContent="",1500);const st=await api("/api/state");ENV=st.env;renderEnv();}}
 
 function renderEnv(){

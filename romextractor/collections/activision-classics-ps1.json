@@ -25,5 +25,5 @@
       "tested": false
     }
   ],
-  "notes": "30 Atari 2600 games. How the games are stored on the disc is not known, and the full title list has not been checked, so none are listed here. Not the same disc as the PS2 Activision Anthology. Nothing scanned yet."
+  "notes": "I found no one who has extracted the 2600 ROMs from this disc. The only related guide (for the PC Activision Anthology) copies the ROM out of memory while the game runs, which suggests the files are not stored plainly. The full title list is not confirmed. Not tested."
 }

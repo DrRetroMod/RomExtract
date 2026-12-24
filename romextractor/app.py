@@ -48,6 +48,7 @@ DEFAULTS = {
     "rdb_dirs": [],             # extra RetroArch rdb folders
     "bios_dirs": [],            # folders of BIOS files you own, used as fingerprints
     "deep": False,
+    "include_switch": False,    # open Switch files found inside folders (they are huge; off: only files picked by name)
     "unverified": True,
     # Preservation: what RomExtract may change to reach the No-Intro / Redump dump.
     # Every change is listed on the result; as-found copies keep the original bytes.
@@ -299,7 +300,8 @@ def _run_scan(settings: dict, log: Callable[[str], None],
                                      os.path.join(support_dir(), "bios-fingerprints.json"), log=log)
     if lib.count:
         log("  %d reference BIOS files to look for" % lib.count)
-    opts = {"deep": settings.get("deep"), "unverified": settings.get("unverified", True),
+    opts = {"deep": settings.get("deep"), "include_switch": bool(settings.get("include_switch")),
+            "chosen": [p for p in settings.get("inputs", []) if os.path.isfile(os.path.expanduser(p))], "unverified": settings.get("unverified", True),
             "check_discs": settings.get("check_discs", True),
             **{k: settings.get(k, k not in ("fix_bios", "derive_bios"))
                for k in ("fix_headers", "fix_padding", "fix_bios", "derive_bios", "fix_edits",

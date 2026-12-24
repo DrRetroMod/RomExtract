@@ -719,6 +719,27 @@ class Saving(unittest.TestCase):
                       for r, _d, fs in os.walk(root or self.out) for f in fs
                       if f not in ("romextract-manifest.json", "romextract-manifest.txt", "romextract.dat", "unmatched.csv"))
 
+    def test_switch_files_are_only_opened_when_picked(self):
+        """Huge Switch files in a folder are left alone; picked by name, or with the option on, they are scanned."""
+        folder = os.path.join(self.dir, "switch")
+        os.makedirs(folder)
+        nsp = os.path.join(folder, "Game.nsp")
+        with open(nsp, "wb") as f:
+            f.write(b"PFS0" + bytes(4096))
+        sc = self.scanner()
+        sc.scan_paths([folder])
+        self.assertEqual(sc.stats["files"], 0)
+        self.assertTrue(any("Left 1 Switch file" in l for l in self.lines))
+        sc = self.scanner(include_switch=True)
+        sc.scan_paths([folder])
+        self.assertEqual(sc.stats["files"], 1)
+        sc = self.scanner()
+        sc.scan_paths([nsp])                                    # picked by name
+        self.assertEqual(sc.stats["files"], 1)
+        sc = self.scanner(chosen=[])                            # expanded from a library folder, not picked
+        sc.scan_paths([nsp])
+        self.assertEqual(sc.stats["files"], 0)
+
     def test_its_own_output_is_never_a_game(self):
         """An earlier scan's output folder (any name, anywhere) is skipped, as a folder or as a file inside one."""
         game, data = self.rom(0)
@@ -761,6 +782,21 @@ class Saving(unittest.TestCase):
         sc = self.scanner()
         sc.scan_paths([other])
         self.assertEqual(len(sc.found), 1)
+
+    def test_a_game_named_like_a_module_is_still_a_library_game(self):
+        """Aladdin, Lion King and Mega Games 6 share words with module keywords; only folder names count."""
+        from romextractor import modules
+        _, data = self.rom(0)
+        lib = os.path.join(self.dir, "Roms", "Sega - Mega Drive - Genesis")
+        os.makedirs(lib)
+        with open(os.path.join(lib, "Aladdin (Europe).gen"), "wb") as f:
+            f.write(data)
+        sc = Scanner(HashDB(), crypto.Keyring(), {"out_dir": self.out}, log=self.lines.append,
+                     modules=modules.load_collections(log=lambda m: None))
+        self.assertTrue(any("aladdin" in k for m in sc.modules for k in m.match))
+        sc.scan_paths([lib])
+        self.assertEqual(len(sc.found), 0)
+        self.assertEqual(len(sc.parents), 1)
 
     def test_saved_after_each_game(self):
         paths = [self.rom(i)[0] for i in range(3)]

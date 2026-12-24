@@ -70,5 +70,5 @@
       "tested": false
     }
   ],
-  "notes": "Three discs of ten games each (Nov 1997 – Mar 1998); the lists come from the Konami wiki and Wikipedia mirrors and some titles may differ. How the games are stored on the disc is not known yet, and no real disc has been scanned."
+  "notes": "Forum reports (2010–2016, msx.org) say the games are stored in an unknown packed or encoded form, not as plain ROM files, and that Konami edited them: copy protection removed, text changed, and some code patched to read the PlayStation pad. So even once unpacked they will probably not match the original MSX ROMs. The one method people tried was searching an emulator save state for the 16 KB ROM marker 41 42, and it only partly worked. Treat as likely not extractable to verified ROMs. Not tested."
 }

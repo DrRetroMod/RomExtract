@@ -12,5 +12,5 @@
     "dracula x chronicle"
   ],
   "expected": [],
-  "notes": "The main game is a 3D remake and is not a ROM. Sources say the original Rondo of Blood and Symphony of the Night are on the disc; the original's audio is reported out of sync, so it was likely changed. Nothing scanned yet."
+  "notes": "A community post puts the disc's game data under PSP_GAME/USRDIR/res, with a pce folder for Rondo of Blood, a ps folder for Symphony of the Night, a peke folder for a PC Engine bonus game and a psp folder for the remake. The RondoRecomp project says it only accepts PC Engine disc images, not these PSP files, so the PSP copy is not a plain disc. The remake itself is not a ROM. Not tested."
 }

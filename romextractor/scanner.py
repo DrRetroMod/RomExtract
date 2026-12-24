@@ -211,6 +211,8 @@ class Scanner:
         self.stats = {"files": 0, "blobs": 0, "bytes": 0, "start": time.time()}
         self._current = ""
         self._direct = False            # the file itself was added, not a folder it is in
+        self._chosen = None             # files the user picked one by one (None: the inputs given to scan_paths)
+        self._switch_skipped = []       # Switch files left alone because they were not picked by name
         self._library_rom = False           # the file being scanned is a whole game in a system folder (a ROM library)
         self.parents = {}               # scanned files that are ROMs themselves: not copied
         self.media = {}                 # input -> [files, bytes] of video and music not searched
@@ -256,7 +258,18 @@ class Scanner:
             d = parent
         return False
 
+    SWITCH_EXT = ("nsp", "xci", "nsz", "xcz")
+
+    def _switch_wanted(self, path: str) -> bool:
+        """Switch files are huge, so they are only opened when asked for: picked by name, or the
+        "Look inside Switch files in folders" option is on."""
+        if self.options.get("include_switch"):
+            return True
+        return os.path.abspath(path) in self._chosen
+
     def scan_paths(self, paths: List[str]):
+        picked = self.options.get("chosen")
+        self._chosen = {os.path.abspath(os.path.expanduser(p)) for p in (picked if picked is not None else paths)}
         self.inputs_total = len(paths)
         self.ctx.clear_stale_temp()
         try:
@@ -268,6 +281,13 @@ class Scanner:
                     self.inputs_done += 1
         finally:
             self.ctx.clear_temp()
+            if self._switch_skipped:
+                n, total = len(self._switch_skipped), sum(x[1] for x in self._switch_skipped)
+                self.stats["switch_skipped"] = n
+                self.log("Left %d Switch file(s) unopened (%s): they are large, so they are only scanned when "
+                         "you add the file itself or turn on \"Look inside Switch files in folders\"" % (n, _human(total)))
+                for nm, sz in self._switch_skipped[:20]:
+                    self.log("  not opened: %s (%s)" % (nm, _human(sz)))
 
     def _scan_input(self, p: str):
         if self._inside_output(os.path.join(p, "x") if os.path.isdir(p) else p) and os.path.exists(p):
@@ -319,7 +339,9 @@ class Scanner:
     def _claimed_by_module(self, path: str) -> bool:
         """Does a collection module claim this file (its keywords are in the path)? Plain ROM
         files in an install folder a module describes are that collection's games."""
-        low = re.sub(r"^/volumes/[^/]*/|^/users/[^/]*/", "/", path.lower())   # not the drive or user name
+        # Only the folders count, not the file's own name: a game called "Aladdin" or "Mega Games 6"
+        # is not an install folder of a module with that keyword.
+        low = re.sub(r"^/volumes/[^/]*/|^/users/[^/]*/", "/", os.path.dirname(path).lower() + "/")
         return any(k and k in low for m in self.modules for k in m.match)
 
     @staticmethod
@@ -360,6 +382,12 @@ class Scanner:
                 self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
             return
         if os.path.basename(path).startswith("."):
+            return
+        if ext in self.SWITCH_EXT and not self._switch_wanted(path):
+            try:
+                self._switch_skipped.append((name, os.path.getsize(path)))
+            except OSError:
+                pass
             return
         try:
             if ext in SKIP_EXT and ext != "md" or os.path.getsize(path) < 16:

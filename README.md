@@ -58,7 +58,7 @@ Every scan that saves files also writes these next to them:
 
 1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:
    - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (ISO with encrypted partitions decrypted on the fly, or RVZ, which needs no keys), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
-   - **Switch:** NSP, XCI, NCA, RomFS and executables (NSO, LZ4-compressed). Zip files stored inside an executable are read when a collection asks for it.
+   - **Switch:** NSP, XCI, NCA, RomFS and executables (NSO, LZ4-compressed). Zip files stored inside an executable are read when a collection asks for it. Switch files are very large, so they are only opened when you add the file itself; ones inside a folder you add are left alone unless you turn on "Look inside Switch files in folders" (`--switch` on the command line).
    - **Disk images:** FAT12/16/32 volumes, with or without a partition table (flash cartridges such as Evercade).
    - **Dreamcast:** GD-ROM discs through their `.gdi` sheet (absolute sector numbers handled).
    - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
