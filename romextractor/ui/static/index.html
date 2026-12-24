@@ -247,6 +247,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
 
   <!-- RESULTS -->
   <section id="v-results" class="hidden">
+    <div class="card hidden" id="holdcard"><h2>Files that held ROMs</h2><p class="hint" style="margin-top:0">Click one to see only its ROMs. Games you scanned that held nothing aren't listed or copied.</p><div id="holders"></div></div>
     <div class="card">
       <div class="filter"><input type="text" id="rq" placeholder="Filter by name, system or source" oninput="renderResults()">
         <select id="rs" class="btn" onchange="renderResults()"><option value="">All</option><option>verified</option><option value="differences">known differences</option><option>bios</option><option>unverified</option><option value="changed">changed by RomExtract</option><option value="fixable">can be made to match</option></select><span style="flex:1"></span><button class="btn" id="r-match" onclick="openMatch()">Make it match…</button></div>
@@ -623,7 +624,17 @@ function asFound(r,a){
   const from=src.length&&r.sources.length>1?` · from ${esc(src[0])}${src.length>1?` (+${src.length-1} more)`:""}`:"";
   const own=(a.changes||[]).filter(c=>!(r.changes||[]).includes(c));   // the row lists its own changes already
   return `<div class="src">As found: ${human(a.size)} · CRC ${esc(a.crc32)}${kept}${from}</div>`+own.map(c=>`<div class="changed">✎ ${esc(c)}</div>`).join("");}
-function renderResults(){renderLibrary();
+function holders(){
+  const m={};
+  (REPORT?REPORT.results:[]).forEach(r=>new Set(r.sources.map(x=>x.split(" › ")[0])).forEach(f=>m[f]=(m[f]||0)+1));
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+}
+function renderHolders(){
+  const H=holders(),on=$("rq").value;$("holdcard").classList.toggle("hidden",!H.length);
+  $("holders").innerHTML=H.map(([f,n])=>`<div class="row" style="padding:3px 0"><a href="#" class="${on===f?"on":""}" onclick="event.preventDefault();$('rq').value=${esc(JSON.stringify(f)).replace(/'/g,"&#39;")};renderResults()"><b>${esc(f)}</b></a><span class="mono muted" style="margin-left:auto">${n} ${n==1?"ROM":"ROMs"}</span></div>`).join("")
+    +(on&&H.some(h=>h[0]===on)?`<p class="hint"><a href="#" onclick="event.preventDefault();$('rq').value='';renderResults()">Show every ROM again</a></p>`:"");
+}
+function renderResults(){renderLibrary();renderHolders();
   if(!REPORT)return;const q=$("rq").value.toLowerCase(),s=$("rs").value;
   const nf=REPORT.results.filter(canFix).length;$("r-match").textContent=nf?`Make it match (${nf})…`:"Make it match…";
   const rows=REPORT.results.filter(r=>(!s||r.verification==s||(s=="bios"&&r.kind=="bios")||(s=="changed"&&((r.changes||[]).length||originals(r).length))||(s=="fixable"&&r.fixable))&&(!q||(r.name+" "+r.system_name+" "+r.sources.join(" ")).toLowerCase().includes(q)));
