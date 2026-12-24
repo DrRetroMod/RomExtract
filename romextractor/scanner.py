@@ -1148,6 +1148,8 @@ class Scanner:
         if cand.base in getattr(blob, "gba_games", ()) and systems[0] == "gba" \
                 or cand.base in getattr(blob, "md_games", ()) and systems[0] == "md":
             return                          # saved already, as a game of a multi-game cart
+        if systems[0] in ("gba", "gbamb") and cand.base > 0 and blob.parent is None and _is_gba_game(blob):
+            return                          # a piece inside one GBA game (link-cable client, junk): it is not a collection
         size = cand.size_hint if cand.size_hint and cand.size_hint <= len(window) else \
             _fallback_size(window, cand.base == 0)
         data = window[:size]
@@ -1473,6 +1475,14 @@ def _write_file(path: str, data: bytes, sha1: Optional[str] = None):
 
 _IMAGES = {"iso", "bin", "cue", "img", "chd", "gcm", "rvz", "wia", "wbfs", "ciso", "gdi", "nsp", "xci", "nsz", "xcz",
            "wua", "wux", "wud", "3ds", "cia", "cci", "nds", "z64", "n64", "v64", "pkg", "zip", "7z", "exe", "dmg", "apk"}
+
+
+def _is_gba_game(blob) -> bool:
+    """Does the scanned file itself start like a GBA game (Nintendo logo and the fixed 0x96 byte)?"""
+    try:
+        return blob.size > 0xC0 and blob.read(4, 4) == b"\x24\xff\xae\x51" and blob.read(0xB2, 1) == b"\x96"
+    except Exception:
+        return False
 
 
 def _parent_name(source: str):
