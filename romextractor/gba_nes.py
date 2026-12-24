@@ -172,31 +172,53 @@ def _vectors_ok(body: bytes, prg: int) -> bool:
     return min(nmi, reset, irq) >= 0x8000 and len({nmi, reset, irq}) > 1 and reset != 0xFFFF
 
 
-def classic(rom: bytes) -> List[dict]:
+def _sizes_for(db, title: str) -> List[int]:
+    """Body sizes (without the 16-byte header) of No-Intro NES games named like `title`."""
+    stem = title.casefold().strip()
+    sizes = {}
+    for es in db.by_crc.values():
+        for e in es:
+            if e.system == "nes" and e.size and e.name.casefold().split(" (")[0] == stem:
+                sizes[e.size - 16] = sizes.get(e.size - 16, 0) + 1
+    return sorted(sizes, key=lambda n: (-sizes[n], n))
+
+
+def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
     """The NES program inside a Classic NES Series cart, as found.
 
     Nintendo patched these games for the GBA (a few hundred bytes differ from
     the NES releases), so the result rarely matches No-Intro's NES dumps and
-    should be kept as unverified. Where the loader's table points at the
-    stream the offset is exact; otherwise every 4-byte position is tried and a
-    stream counts only when it decodes cleanly and its PRG ends in plausible
-    NES vectors. Experimental: some carts put the stream elsewhere.
+    should be kept as unverified. Every copy of the loader's literal
+    (0x040000D4) carries a 16-bit count at -10 bytes; `ip + 4 * count` is
+    where a stream starts. A stream counts only when it decodes cleanly and
+    its PRG ends in plausible NES vectors. The length comes from the loader's
+    own table when there is one, else from No-Intro's size for the same title.
+    Experimental: the end of the stream isn't known on every cart.
     """
     found = []
-    span = classic_stream(rom)
-    starts = [(span[0], span[1], "table")] if span and span[0] > 0x200 else []
-    for start, end, how in starts:
-        body = classic_lz(rom, start, end)
-        for prg in (16384, 32768, 65536, 131072, 262144):
-            if body and prg <= len(body) and _vectors_ok(body, prg):
-                found.append({"how": how, "offset": start, "prg": prg, "body": body})
-                break
-    if not found:
-        for start in range(0x118, len(rom) - 8, 4):
-            body = classic_lz(rom, start, min(len(rom), start + 0x9000))
-            if body and len(body) >= 16384:
-                for prg in (16384, 32768, 65536, 131072):
-                    if prg <= len(body) and _vectors_ok(body, prg):
-                        found.append({"how": "scan", "offset": start, "prg": prg, "body": body})
-                        break
+    word = b"\xd4\x00\x00\x04"
+    for ip in range(0x10, len(rom) - 8, 4):
+        if rom[ip:ip + 4] != word:
+            continue
+        start = ip + 4 * int.from_bytes(rom[ip - 10:ip - 8], "little")
+        if start < 0x200 or start >= len(rom) - 16:
+            continue
+        end = int.from_bytes(rom[ip + 4:ip + 8], "little") - 0x08000000
+        exact = start < end <= len(rom)
+        body = classic_lz(rom, start, end if exact else min(len(rom), start + 0x50000))
+        if not body:
+            continue
+        prg = next((n for n in (16384, 32768, 65536, 131072, 262144)
+                    if n <= len(body) and _vectors_ok(body, n)), None)
+        if not prg:
+            continue
+        sized = None
+        if not exact and db is not None and title:
+            sized = next((n for n in _sizes_for(db, title) if prg <= n <= len(body) and n % 0x2000 == 0), None)
+        if exact:
+            size = len(body) // 0x2000 * 0x2000
+        else:
+            size = sized or prg
+        found.append({"how": "loader table" if exact else ("size from No-Intro" if sized else "PRG only"),
+                      "offset": start, "prg": prg, "body": body[:size]})
     return found

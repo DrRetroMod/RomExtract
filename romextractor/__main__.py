@@ -147,7 +147,9 @@ def main(argv=None):
                 print("%s: %s (%s at 0x%X, CRC32 %s)" % (path, h["name"], h["how"], h["offset"], h["crc"]))
             found += len(hits)
             if a.extract:
-                for c in gba_nes.classic(rom)[:1]:
+                import re
+                title = re.sub(r"^Classic NES Series - ", "", os.path.basename(path)).split(" (")[0]
+                for c in gba_nes.classic(rom, title, database)[:1]:
                     os.makedirs(a.extract, exist_ok=True)
                     name = os.path.splitext(os.path.basename(path))[0] + " (NES program, as found).bin"
                     with open(os.path.join(a.extract, name), "wb") as out:
