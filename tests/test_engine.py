@@ -705,14 +705,17 @@ class Saving(unittest.TestCase):
         d[0x150:0x180] = (b"TEST GAME %d" % i).ljust(0x30)
         d[0x1A0:0x1A4] = bytes(4)
         d[0x1A4:0x1A8] = (size - 1).to_bytes(4, "big")
-        p = os.path.join(self.dir, "games", (name or "game%d.md0" % i).split(".")[0])
+        p = os.path.join(self.dir, "Test Collection", (name or "game%d.md0" % i).split(".")[0])
         os.makedirs(p, exist_ok=True)       # a game in a folder: a ROM given directly isn't copied
         with open(os.path.join(p, name or "game%d.md0" % i), "wb") as f:
             f.write(d)
         return p, bytes(d)
 
     def scanner(self, db=None, **opts):
-        return Scanner(db or HashDB(), crypto.Keyring(), dict({"out_dir": self.out}, **opts), log=self.lines.append)
+        # loose ROM files in a folder a collection module describes are that collection's games
+        coll = modules.Collection({"id": "test", "title": "Test", "match": ["test collection", "some collection"]}, "test")
+        return Scanner(db or HashDB(), crypto.Keyring(), dict({"out_dir": self.out}, **opts), log=self.lines.append,
+                       modules=[coll])
 
     def files(self, root=None):
         return sorted(os.path.relpath(os.path.join(r, f), root or self.out)
@@ -721,7 +724,7 @@ class Saving(unittest.TestCase):
 
     def test_switch_files_are_only_opened_when_picked(self):
         """Huge Switch files in a folder are left alone; picked by name, or with the option on, they are scanned."""
-        folder = os.path.join(self.dir, "switch")
+        folder = os.path.join(self.dir, "stuff")
         os.makedirs(folder)
         nsp = os.path.join(folder, "Game.nsp")
         with open(nsp, "wb") as f:
@@ -736,6 +739,12 @@ class Saving(unittest.TestCase):
         sc = self.scanner()
         sc.scan_paths([nsp])                                    # picked by name
         self.assertEqual(sc.stats["files"], 1)
+        lib = os.path.join(self.dir, "Roms", "Nintendo - Switch")   # a Switch library: its games are chosen
+        os.makedirs(lib)
+        shutil.copy(nsp, os.path.join(lib, "Game.nsp"))
+        sc = self.scanner(chosen=[])
+        sc.scan_paths([lib])
+        self.assertEqual(sc.stats["files"], 1)
         sc = self.scanner(chosen=[])                            # expanded from a library folder, not picked
         sc.scan_paths([nsp])
         self.assertEqual(sc.stats["files"], 0)
@@ -743,12 +752,12 @@ class Saving(unittest.TestCase):
     def test_its_own_output_is_never_a_game(self):
         """An earlier scan's output folder (any name, anywhere) is skipped, as a folder or as a file inside one."""
         game, data = self.rom(0)
-        earlier = os.path.join(self.dir, "games", "Old Output")      # inside the scanned folder, another name
+        earlier = os.path.join(self.dir, "Test Collection", "Old Output")      # inside the scanned folder, another name
         os.makedirs(os.path.join(earlier, "Sega - Mega Drive"))
         _, saved = self.rom(1)                                  # a real game, saved there earlier
         with open(os.path.join(earlier, "Sega - Mega Drive", "Saved.md"), "wb") as f:
             f.write(saved)
-        shutil.rmtree(os.path.join(self.dir, "games", "game1"))
+        shutil.rmtree(os.path.join(self.dir, "Test Collection", "game1"))
         with open(os.path.join(earlier, "extraction-report.json"), "w") as f:
             f.write("{}")
         sc = self.scanner()
@@ -774,13 +783,22 @@ class Saving(unittest.TestCase):
         self.assertEqual(len(sc.found), 0)
         self.assertEqual(len(sc.parents), 1)
         self.assertEqual(self.files(), [])
-        # the same file in a folder that isn't a system's is a collection's game and is saved
+        # a ROM in any other folder is still a game you scanned, not an extraction
         other = os.path.join(self.dir, "Install Folder")
         os.makedirs(other)
         with open(os.path.join(other, "Some Game (USA).gen"), "wb") as f:
             f.write(data)
         sc = self.scanner()
         sc.scan_paths([other])
+        self.assertEqual(len(sc.found), 0)
+        self.assertEqual(len(sc.parents), 1)
+        # only loose files in a folder a collection describes are that collection's games and are saved
+        claimed = os.path.join(self.dir, "Test Collection Install")
+        os.makedirs(claimed)
+        with open(os.path.join(claimed, "Some Game (USA).gen"), "wb") as f:
+            f.write(data)
+        sc = self.scanner()
+        sc.scan_paths([claimed])
         self.assertEqual(len(sc.found), 1)
 
     def test_a_game_named_like_a_module_is_still_a_library_game(self):
@@ -853,7 +871,7 @@ class Saving(unittest.TestCase):
         cuts = {"clean": rom, "a": rom[:0x18000], "b": rom[:0x1C000], "b2": rom[:0x1C000]}
         paths = {}
         for n, d in cuts.items():
-            paths[n] = os.path.join(self.dir, n)
+            paths[n] = os.path.join(self.dir, "Test Collection", n)
             os.makedirs(paths[n])
             with open(os.path.join(paths[n], "rom.md0"), "wb") as f:
                 f.write(d)
@@ -862,7 +880,8 @@ class Saving(unittest.TestCase):
                 for dry in (False, True):
                     with self.subTest(order=order, live=live, dry=dry), tempfile.TemporaryDirectory() as out:
                         opts = {"dry_run": dry, **({"out_dir": out} if live else {})}
-                        sc = Scanner(db, crypto.Keyring(), opts, log=lambda m: None)
+                        sc = Scanner(db, crypto.Keyring(), opts, log=lambda m: None, modules=[
+                            modules.Collection({"id": "t", "match": ["test collection"]}, "t")])
                         sc.scan_paths([paths[n] for n in order])
                         rep = sc.write(out, dry_run=dry)
                         r, = rep["results"]
@@ -888,7 +907,6 @@ class Saving(unittest.TestCase):
         rep = sc.write(self.out)
         self.assertEqual(rep["results"], [])
         self.assertEqual(len(rep["parents"]), 1)
-        self.assertTrue(any("isn't copied" in m for m in logged), logged)
         # A ROM inside something is still saved, and so is one in a folder.
         z = os.path.join(self.dir, "pack.zip")
         with zipfile.ZipFile(z, "w") as f:
@@ -1379,7 +1397,8 @@ class Checklists(unittest.TestCase):
                                              "expected": [g + " (USA)"] + ["%s %d" % (g, i) for i in range(4)]}, ""))
 
         def scan_one(g):
-            sc = Scanner(db, crypto.Keyring(), {"out_dir": out, "earlier": saved.earlier(out)}, log=lambda m: None)
+            sc = Scanner(db, crypto.Keyring(), {"out_dir": out, "earlier": saved.earlier(out)}, log=lambda m: None,
+                         modules=colls)
             sc.scan_paths([os.path.join(t.name, g + " Collection")])
             return sc.write(out)
 
@@ -1602,6 +1621,10 @@ class PlainLog(unittest.TestCase):
                 mock.patch.object(app, "build_database", lambda *a: db), \
                 mock.patch.dict(os.environ, {"HOME": t.name}):
             os.makedirs(app.support_dir())
+            real = modules.load_collections
+            claim = modules.Collection({"id": "t", "title": "T", "match": ["/one", "/two", "/three", "/hack"]}, "t")
+            mock.patch.object(app.modules, "load_collections", lambda **k: real(**k) + [claim]).start()
+            self.addCleanup(mock.patch.stopall)
             app.run_scan(dict(s, dry_run=True), log=lambda m: None)
             self.assertFalse(os.path.exists(out))
             for n in (1, 2):

@@ -105,6 +105,12 @@ def _dat_system(folder: str) -> Optional[str]:
     return None
 
 
+def system_id(folder: str) -> Optional[str]:
+    """The library system id (switch, gba, ...) a folder is named after, or None."""
+    k = _key(folder)
+    return _dat_system(folder) or _LB.get(k) or _ESDE.get(k)
+
+
 def is_system(folder: str) -> bool:
     """Is this folder named after a system, rather than a game?"""
     k = _key(folder)

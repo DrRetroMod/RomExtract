@@ -90,13 +90,26 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
         add("  Disc check, %s: %s" % (d["input"], "exact match in Redump (%s)" % d["name"] if d["name"] else
                                       "no exact match in Redump, so it may be modified, trimmed or undocumented"))
 
-    for name in (report.get("parents") or {}).values():
-        add("  %s is a ROM itself. It wasn't copied; only what's inside it is saved." % name)
+    games = report.get("parents") or {}
+    if games:
+        add("  %s were games themselves, not collections, so they weren't copied." % _count(len(games), "file"))
 
     media = (report.get("media") or {}).values()
     if media:
         add("  %d video and music files inside games weren't searched (a deep scan searches them too)."
             % sum(n for n, _ in media))
+
+    holders: dict = {}
+    for r in rows:
+        for src in dict.fromkeys(x.split(" › ")[0] for x in r["sources"]):
+            holders[src] = holders.get(src, 0) + 1
+    if holders:
+        section("Files that held ROMs")
+        top = sorted(holders.items(), key=lambda kv: (-kv[1], kv[0].lower()))
+        for src, n in top[:40]:
+            add("  %s: %s" % (src, _count(n, "ROM")))
+        if len(top) > 40:
+            add("  and %s more" % format(len(top) - 40, ","))
 
     section("What was saved")
     folder = None
@@ -138,17 +151,6 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
             changed(r["name"], "", own, None, any(not c.startswith(EXTRA) for c in own))
     if len(lines) == n:
         add("  Nothing. Every file is exactly as it was found.")
-
-    loose = [r for r in saved if r["status"] == "unverified"]
-    if loose:
-        section("Not verified")
-        add("  These don't exactly match a known dump. They may be hacks, prototypes,")
-        add("  versions edited for the collection, or not documented yet.")
-        for r in loose:
-            add("  %s" % rel(r["path"]))
-            for c in r["changes"]:
-                if c.startswith("Kept as found"):
-                    add("    - %s" % c)
 
     problems = list(report.get("problems") or []) + list(report.get("warnings") or [])
     missed = [r["name"] for r in rows if not r.get("path")]

@@ -137,8 +137,12 @@ class MdMulti(unittest.TestCase):
             self.assertIn(self.cart[2 * HALF:3 * HALF], data)
 
     def test_a_text_file_with_the_same_extension_is_skipped(self):
-        sc = Scanner(database.HashDB(), Keyring(), {}, log=lambda m: None, modules=[])
-        with tempfile.TemporaryDirectory() as d:
+        from romextractor import modules
+        sc = Scanner(database.HashDB(), Keyring(), {}, log=lambda m: None,
+                     modules=[modules.Collection({"id": "t", "match": ["test collection"]}, "t")])
+        with tempfile.TemporaryDirectory() as d0:
+            d = os.path.join(d0, "Test Collection")
+            os.makedirs(d)
             for name, data in (("README.md", b"# Notes\n" * 9000), ("Game.md", headed(0, 1))):
                 with open(os.path.join(d, name), "wb") as f:
                     f.write(data)

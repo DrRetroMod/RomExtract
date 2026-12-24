@@ -211,7 +211,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
           <label class="opt"><input type="checkbox" id="o-unverified"><span>Also save ROMs and BIOS files that don't match a hash<small>Saved under <code>_Unverified</code> with their CRC in the name. Useful for hacks, prototypes, collection-only builds and BIOS files a collection edited.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-save_bios"><span>Save BIOS files and boot ROMs<small>Saved under <code>BIOS</code> next to the games, whenever a game has them inside.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-deep"><span>Deep scan<small>Slower. Also searches inside very large files, including for headerless Intellivision and ColecoVision ROMs.</small></span></label>
-          <label class="opt"><input type="checkbox" id="o-include_switch"><span>Look inside Switch files in folders<small>Switch files are very large, so by default they are only opened when you add the file itself, not when they are in a folder you add.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-include_switch"><span>Look inside Switch files in folders<small>Switch files are very large, so by default they are only opened when you add the file itself or a folder named after the Switch. Turn this on to open them in any folder.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-dry"><span>Preview only<small>List what would be extracted, without saving any ROMs.</small></span></label>
         </div>
         <details class="fixes" style="margin-top:10px"><summary><b>Preservation</b> · what RomExtract may change <span class="muted" id="fix-sum"></span></summary>

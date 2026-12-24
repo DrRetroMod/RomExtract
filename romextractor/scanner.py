@@ -263,9 +263,19 @@ class Scanner:
     def _switch_wanted(self, path: str) -> bool:
         """Switch files are huge, so they are only opened when asked for: picked by name, or the
         "Look inside Switch files in folders" option is on."""
-        if self.options.get("include_switch"):
+        if self.options.get("include_switch") or os.path.abspath(path) in self._chosen:
             return True
-        return os.path.abspath(path) in self._chosen
+        # A folder named after the Switch (a Switch library) is the user choosing its games.
+        from . import library
+        d = os.path.dirname(os.path.abspath(path))
+        for _ in range(6):
+            if library.system_id(os.path.basename(d)) == "switch":
+                return True
+            parent = os.path.dirname(d)
+            if parent == d:
+                break
+            d = parent
+        return False
 
     def scan_paths(self, paths: List[str]):
         picked = self.options.get("chosen")
@@ -285,7 +295,7 @@ class Scanner:
                 n, total = len(self._switch_skipped), sum(x[1] for x in self._switch_skipped)
                 self.stats["switch_skipped"] = n
                 self.log("Left %d Switch file(s) unopened (%s): they are large, so they are only scanned when "
-                         "you add the file itself or turn on \"Look inside Switch files in folders\"" % (n, _human(total)))
+                         "you add the file itself, add a folder named after the Switch, or turn on \"Look inside Switch files in folders\"" % (n, _human(total)))
                 for nm, sz in self._switch_skipped[:20]:
                     self.log("  not opened: %s (%s)" % (nm, _human(sz)))
 
@@ -360,7 +370,7 @@ class Scanner:
         return False
 
     def _scan_file(self, path: str, root: str):
-        self._library_rom = not self._claimed_by_module(path) and self._in_rom_library(path)
+        self._library_rom = not self._claimed_by_module(path)
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
         ext = path.rsplit(".", 1)[-1].lower() if "." in os.path.basename(path) else ""
         if ext == "gdi":
@@ -1205,7 +1215,6 @@ class Scanner:
             name = entry.name if entry else blob.basename
             if self._current not in self.parents:
                 self.parents[self._current] = name
-                self.log("  %s is the game you scanned, so it isn't copied. Only what's inside it is saved" % name)
             return
         bios = None
         if entry and status == "bios" and bios_mod.EDITED in entry.name:
