@@ -114,6 +114,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
+| PS1 Namco Anthology Vol. 1 & 2 | Not ROMs | Famicom games are stored with their instructions changed for the PlayStation port (only Star Luster is intact), and the Mega Drive games are native ports, so the CRCs never match the cartridges. |
 | Chrono Trigger (JP), Final Fantasy Chronicles, Rockman Complete Works 1–6, Sonata, Memorial Series Sunsoft 1–6, Jaleco Collection, Tantei Jinguuji Saburou, Namco Anthology 1–2 | Generic | PlayStation disc images are read; nothing tried on a real disc yet. |
 | Zanac X Zanac | Needs work | Reported as not extractable. |
 | Namco Museum 1–5/Encore, Capcom Generations, Atari/Williams Arcade collections | Out of scope | Arcade. |
@@ -138,8 +139,10 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
+| EA Replay (PSP) | Needs work | ROMs are in `roms.viv`, each starting with the bytes C7 82 and smaller than the cartridges: an unknown extra compression, and the games were edited for Sony's button rules. |
+| Sega Genesis / Mega Drive Collection (PSP) | Not covered yet | Games are `.PRX` files; no method found. |
 | Sega Genesis / Mega Drive Collection | Module | Same as PS2. |
-| TwinBee Portable, EA Replay, Activision Hits Remixed, Capcom Classics Reloaded (SNES parts), Atari Classics Evolved | Generic | |
+| TwinBee Portable, Activision Hits Remixed, Capcom Classics Reloaded (SNES parts), Atari Classics Evolved | Generic | |
 | PC Engine Best Collection (Soldier, Tengai Makyou, Ginga Ojousama) | Generic | HuCard `.pce` files and the Super System Card are picked up by hash. CD games use re-encoded audio, so they can't match the original discs. |
 | Salamander Portable, Gradius, Parodius, Capcom Puzzle World, Midway, Namco, SNK collections | Out of scope | Arcade. |
 | PSP digital releases (PlayStation Store) | Not covered yet | In scope under rule 2; no module. |
@@ -181,7 +184,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Makai Toushi SaGa (WonderSwan Color) | Generic | |
 | Neo Geo CD | Out of scope | |
 | Nintendo Power (Japan, 1998 internal CD-ROM; SNES retail ROMs) | Module | Module with no checklist (no database names the contents). The disc's file system is read by the ISO9660 unpacker. Untried on a real disc. |
-| Evercade cartridges (Namco, Sunsoft, Turrican, Rare Collection 1 and others) | Module | A cartridge dump is a FAT disk; the new FAT/MBR unpacker reads it (checked against a macOS-made FAT16 image, not a real cartridge). Arcade sets on a cartridge are out of scope. |
+| Evercade cartridges (Namco, Sunsoft, Turrican, Rare Collection 1, Atari Lynx Collection 1 and others) | Module | A cartridge dump is a FAT disk; the new FAT/MBR unpacker reads it (checked against a macOS-made FAT16 image, not a real cartridge). Arcade sets on a cartridge are out of scope. |
 | PS Vita, PS4/PS5/Xbox One/Series (Rare Replay, MediEvil, Cotton Saturn Tribute and others) | Generic | Only once the game files are decrypted. |
 
 ## 18. Nintendo Switch
