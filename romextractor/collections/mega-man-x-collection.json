@@ -1,0 +1,19 @@
+{
+  "id": "mega-man-x-collection",
+  "title": "Mega Man X Collection",
+  "group": "Capcom",
+  "platform": "PlayStation 2, GameCube (disc)",
+  "source": "Console game files",
+  "how": "Add the game's disc image (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "mega man x collection",
+    "rockman x collection"
+  ],
+  "expected": [
+    "Mega Man X (USA) (Mega Man X Collection)",
+    "Mega Man X2 (USA) (Mega Man X Collection)"
+  ],
+  "notes": "The SNES games Mega Man X and X2 are on the disc as plain files. Not yet checked against a real copy."
+}

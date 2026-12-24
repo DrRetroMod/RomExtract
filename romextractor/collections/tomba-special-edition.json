@@ -1,0 +1,17 @@
+{
+  "id": "tomba-special-edition",
+  "title": "Tomba! Special Edition",
+  "group": "Limited Run",
+  "platform": "PlayStation 4, Nintendo Switch (physical or store download)",
+  "source": "Game install folder",
+  "status": "untested",
+  "how": "Add the game's files. t_data_u.car (NTSC) and t_data_e.car (PAL) are the PlayStation disc images as plain files; RomExtract reads them as discs and matches them against Redump.",
+  "needs": [],
+  "match": [
+    "tomba"
+  ],
+  "expected": [
+    "Tomba! (USA)"
+  ],
+  "notes": "Built on an open-source PlayStation emulator. A RED-Project reply says no BIOS is shipped (the emulator's is optional), so none is listed. The .pak files in the game open as ordinary archives. Not yet checked against a real copy."
+}

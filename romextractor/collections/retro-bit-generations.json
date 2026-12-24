@@ -1,0 +1,27 @@
+{
+  "id": "retro-bit-generations",
+  "title": "Retro-Bit Generations",
+  "group": "Retro-Bit",
+  "platform": "Console release",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "retro-bit generations",
+    "retro bit generations",
+    "generations"
+  ],
+  "expected": [
+    "10-Yard Fight (USA) (Retro-Bit Generations)",
+    "1943 - The Battle of Midway (USA) (Retro-Bit Generations)",
+    "Higemaru - Makai-jima - Nanatsu no Shima Daibouken (Japan) (Retro-Bit Generations)",
+    "Kaiketsu Yanchamaru 2 - Karakuri Land (Japan) (Retro-Bit Generations)",
+    "Ninja JaJaMaru's Big Adventure (USA) (Retro-Bit Generations)",
+    "Ninja Jajamaru-kun (Japan) (Retro-Bit Generations)",
+    "Spartan X 2 (Japan) (Retro-Bit Generations)"
+  ],
+  "notes": "NES games. Which consoles it is on has not been checked. Not yet checked against a real copy."
+}

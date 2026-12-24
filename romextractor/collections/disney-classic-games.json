@@ -39,5 +39,28 @@
     "Lion King, The (World) (Ja) (Disney Classic Games)"
   ],
   "notes": "JungleBookMusicROM.sfc is a sound-test ROM made for the collection and has no No-Intro entry, so it appears as unverified.",
-  "id": "disney-classic-games"
+  "id": "disney-classic-games",
+  "bios": [
+    "Game Boy Advance boot ROM (agb_boot.bin)",
+    "Game Boy Color boot ROM (cgb_boot.bin)",
+    "Game Boy boot ROM (dmg_boot.bin)"
+  ],
+  "bios_files": [
+    {
+      "file": "dmg_boot.bin",
+      "size": 256,
+      "system": "gb",
+      "name": "Game Boy boot ROM (dmg_boot.bin)"
+    },
+    {
+      "file": "cgb_boot.bin",
+      "system": "gbc",
+      "name": "Game Boy Color boot ROM (cgb_boot.bin)"
+    },
+    {
+      "file": "agb_boot.bin",
+      "system": "gba",
+      "name": "Game Boy Advance boot ROM (agb_boot.bin)"
+    }
+  ]
 }

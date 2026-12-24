@@ -1,0 +1,49 @@
+{
+  "id": "namco-museum-archives-console",
+  "title": "Namcot Collection / Namco Museum Archives (console games)",
+  "group": "Namco",
+  "platform": "Nintendo Switch, PlayStation 4 (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP. The games are in an M2 archive (alldata.bin / alldata.psb.m); RomExtract reads it. Only the console (Famicom/NES) games are collected; the arcade games are out of scope and skipped.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "namcot collection",
+    "namco museum archives",
+    "namco museum"
+  ],
+  "expected": [
+    "Babel no Tou (Japan) (En) (Namcot Collection)",
+    "Babel no Tou (Japan) (En) (Rev 1) (Namcot Collection)",
+    "Dig Dug II (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Digital Devil Story - Megami Tensei (Japan) (Rev 1) (Namcot Collection)",
+    "Dragon Buster II - Yami no Fuuin (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Dragon Spirit - Aratanaru Densetsu (Japan) (Namcot Collection)",
+    "Dragon Spirit - The New Legend (World) (Namco Museum Archives Vol 1)",
+    "Family Circuit (Japan) (Namcot Collection)",
+    "Family Jockey (Japan) (Namcot Collection)",
+    "Family Pinball (Japan) (Namcot Collection)",
+    "Kaijuu Monogatari (Japan) (Namcot Collection)",
+    "Ki no Bouken - The Quest of Ki (Japan) (Namcot Collection)",
+    "King of Kings (Japan) (Namcot Collection)",
+    "Legacy of the Wizard (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Mappy-Land (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Mendel Palace (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Metro-Cross (Japan) (Namcot Collection)",
+    "Namco Classic II (Japan) (Namcot Collection)",
+    "Pac-Man - Championship Edition (Japan) (En) (Namcot Collection)",
+    "Pac-Man - Championship Edition (USA, Europe) (Namco Museum Archives Vol 1)",
+    "Quinty (Japan) (Namcot Collection)",
+    "Star Luster (Japan) (En) (Namcot Collection)",
+    "Super Xevious - Gump no Nazo (USA, Europe) (Namco Museum Archives Vol 2)",
+    "Tenkaichi Bushi - Keru Naguuru (Japan) (Namcot Collection)",
+    "Valkyrie no Bouken - Toki no Kagi Densetsu (Japan) (Namcot Collection)",
+    "Wagyan Land (Japan) (Namcot Collection)",
+    "Warpman (World) (Namcot Collection)",
+    "Warpman (World) (Rev 1) (Namcot Collection)",
+    "Youkai Douchuuki (Japan) (Namcot Collection)"
+  ],
+  "notes": "Namco Museum Archives itself is mostly arcade. The Famicom games in it (and the whole Namcot Collection) are what this module lists. Not yet checked against a real copy."
+}

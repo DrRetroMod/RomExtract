@@ -19,7 +19,14 @@ NEW = ["castlevania-anniversary", "castlevania-advance", "contra-anniversary", "
        "rayman-anniversary", "jurassic-park-classic-games", "marvel-maximum-collection",
        "super-bomberman-collection", "gimmick-special-edition", "boy-and-his-blob", "jaws-retro-edition",
        "nickelodeon-splat-pack", "rugrats-retro-rewind", "ren-and-stimpy-collection",
-       "evercade-cartridge", "nintendo-power-1998-cd"]
+       "evercade-cartridge", "nintendo-power-1998-cd", "collection-of-mana", "collection-of-saga",
+       "cowabunga-collection", "toy-story-retro-roundup", "yu-gi-oh-early-days", "disney-afternoon-collection",
+       "snow-bros-classic-collection", "ninja-jajamaru-retro-collection", "aleste-collection",
+       "darius-cozmic-collection", "mega-man-x-legacy-collection", "mega-man-battle-network-legacy",
+       "namco-museum-archives-console", "metal-gear-master-collection", "retro-bit-generations",
+       "qubyte-classics", "sega-ages-switch", "snk-40th-console", "sega-3d-classics-3ds",
+       "mega-man-x-collection", "super-mario-all-stars-25th", "amiibo-touch-and-play", "nes-remix-wii-u",
+       "sega-ages-2500-ps2", "rgg-sega-classics", "tomba-special-edition", "gleylancer-ratalaika"]
 
 
 def collections():
@@ -119,6 +126,65 @@ class MegaManLegacySplice(unittest.TestCase):
             rows = sc.write(os.path.join(d, "out"), dry_run=True)["results"]
         got = {r["name"]: r["sha1"] for r in rows if r["status"] == "verified"}
         self.assertEqual(got, want)
+
+
+class BootRoms(unittest.TestCase):
+    """BIOS and boot ROMs live in the module of the game that carries them."""
+
+    def test_there_is_no_module_of_its_own_for_bios(self):
+        self.assertNotIn("bios", collections())
+
+    def test_every_listed_bios_file_is_named_in_the_module_bios_list(self):
+        for cid, c in collections().items():
+            for b in c.bios_files:
+                with self.subTest(cid=cid, file=b["file"]):
+                    self.assertIn(b["name"], c.bios)
+                    self.assertIn(b["system"], SYSTEMS)
+
+    def _scan(self, files, path_name):
+        sc = Scanner(HashDB(), crypto.Keyring(), {"unverified": True}, log=lambda m: None,
+                     modules=list(collections().values()))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, path_name)
+            with zipfile.ZipFile(p, "w") as z:
+                for n, data in files.items():
+                    z.writestr(n, data)
+            sc.scan_paths([p])
+            return sc.write(os.path.join(d, "out"), dry_run=True)["results"]
+
+    def test_loose_boot_rom_is_saved_as_bios_inside_its_own_collection(self):
+        boot = os.urandom(256)
+        rows = self._scan({"romfs/dmg_boot.bin": boot, "romfs/readme.txt": b"hello" * 50},
+                          "Yu-Gi-Oh Early Days Collection.zip")
+        bios = [r for r in rows if r["status"] == "bios"]
+        self.assertEqual([(r["size"], r["system"]) for r in bios], [(256, "gb")], rows)
+
+    def test_same_file_name_elsewhere_is_not_called_a_bios(self):
+        rows = self._scan({"dmg_boot.bin": os.urandom(256)}, "Some Other Game.zip")
+        self.assertFalse([r for r in rows if r["status"] == "bios"], rows)
+
+    def test_master_system_boot_rom_table_is_well_formed(self):
+        from romextractor.db import HashDB as _H
+        coll = collections()["rgg-sega-classics"]
+        table = next(t for t in coll.splices if t["file"] == "smsce_w64.dll")
+        want = {}
+        host = bytearray(os.urandom(0x40000))
+        for g in table["games"]:
+            start, length = (int(x, 16) for x in g["sections"][0])
+            want[g["name"]] = bytes(host[start:start + length])
+        sc = Scanner(_H(), crypto.Keyring(), {"unverified": True}, log=lambda m: None, modules=[coll])
+        # Random bytes can't match the real boot ROM hashes, so this checks the table's shape and that a
+        # scan of such a file runs; the cutting itself is covered by the Mega Man Legacy test.
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "smsce_w64.dll")
+            with open(p, "wb") as f:
+                f.write(host)
+            sc.scan_paths([p])
+            rows = sc.write(os.path.join(d, "out"), dry_run=True)["results"]
+        self.assertIsInstance(rows, list)
+        for g in table["games"]:
+            self.assertEqual(g["size"], 8192)
+            self.assertEqual(int(g["sections"][0][1], 16), 8192)
 
 
 class Jaguar(unittest.TestCase):

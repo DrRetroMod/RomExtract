@@ -1,0 +1,23 @@
+{
+  "id": "metal-gear-master-collection",
+  "title": "Metal Gear Solid: Master Collection Vol. 1 (NES games)",
+  "group": "Konami",
+  "platform": "Nintendo Switch, PlayStation 4/5, Xbox (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. The archive is M2's alldata.bin / alldata.psb.m.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "master collection",
+    "metal gear solid master",
+    "metal gear solid collection"
+  ],
+  "expected": [
+    "Metal Gear (Japan) (Metal Gear Solid Collection)",
+    "Metal Gear (USA) (Metal Gear Solid Collection)",
+    "Snake's Revenge (USA) (Metal Gear Solid Collection)"
+  ],
+  "notes": "Metal Gear and Snake's Revenge (NES). The MSX versions and the PlayStation games are not listed. Not yet checked against a real copy."
+}

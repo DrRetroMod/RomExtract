@@ -1,0 +1,24 @@
+{
+  "id": "darius-cozmic-collection",
+  "title": "Darius Cozmic Collection (Console)",
+  "group": "Taito",
+  "platform": "Nintendo Switch, PlayStation 4 (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "darius cozmic",
+    "cozmic collection"
+  ],
+  "expected": [
+    "Darius Alpha (World) (SG Enhanced) (Darius Cozmic Collection)",
+    "Darius Force (World) (Darius Cozmic Collection)",
+    "Darius II (World) (Ja) (Darius Cozmic Collection)",
+    "Darius Twin (World) (En) (Darius Cozmic Collection)",
+    "Darius Twin (World) (Ja) (Darius Cozmic Collection)"
+  ],
+  "notes": "The console games only: PC Engine, Mega Drive and SNES versions. The arcade collection is out of scope. Not yet checked against a real copy."
+}

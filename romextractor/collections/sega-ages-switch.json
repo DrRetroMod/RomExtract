@@ -1,0 +1,27 @@
+{
+  "id": "sega-ages-switch",
+  "title": "SEGA Ages (Switch)",
+  "group": "Sega",
+  "platform": "Nintendo Switch (store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "sega ages"
+  ],
+  "expected": [
+    "Alex Kidd in Miracle World (World) (En) (Sega Ages)",
+    "Alex Kidd in Miracle World (World) (Ja) (Sega Ages)",
+    "Columns (World) (Sega Ages)",
+    "Lightening Force - Quest for the Darkstar (USA) (Sega Ages)",
+    "Phantasy Star (World) (En) (Sega Ages)",
+    "Phantasy Star (World) (Ja) (Sega Ages)",
+    "Puzzle & Action - Ichidanto-R (World) (Ja) (Sega Ages)",
+    "Thunder Force IV (Japan) (En) (Sega Ages)",
+    "[BIOS] Alex Kidd in Miracle World (World) (Sega Ages)"
+  ],
+  "notes": "Mega Drive and Master System games that the Switch Ages releases carry. Not yet checked against a real copy."
+}

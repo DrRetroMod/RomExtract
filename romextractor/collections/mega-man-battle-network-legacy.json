@@ -1,0 +1,20 @@
+{
+  "id": "mega-man-battle-network-legacy",
+  "title": "Mega Man Battle Network Legacy Collection",
+  "group": "Capcom",
+  "platform": "Nintendo Switch, PlayStation 4 (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "battle network legacy",
+    "battle network"
+  ],
+  "expected": [
+    "Battle Network - Rockman EXE 2 (World) (Ja) (Mega Man Battle Network Legacy Collection)"
+  ],
+  "notes": "Game Boy Advance games. Only one has a No-Intro entry so far; the rest will be kept as unverified GBA ROMs. Not yet checked against a real copy."
+}

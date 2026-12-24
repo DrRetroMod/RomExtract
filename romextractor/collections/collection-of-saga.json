@@ -1,0 +1,28 @@
+{
+  "id": "collection-of-saga",
+  "title": "Collection of SaGa: Final Fantasy Legend",
+  "group": "Square Enix",
+  "platform": "Nintendo Switch, PlayStation 4 (store download or cartridge)",
+  "source": "Console game files",
+  "how": "Add the install files. The six Game Boy games are stored in Unity asset bundles (romffl1/2/3 and romjsg1/2/3); RomExtract opens UnityFS bundles and matches the ROMs by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "collection of saga",
+    "sa・ga collection",
+    "saga collection",
+    "romffl",
+    "romjsg"
+  ],
+  "expected": [
+    "Final Fantasy Legend II (World) (Collection of SaGa)",
+    "Final Fantasy Legend III (World) (Collection of SaGa)",
+    "Final Fantasy Legend, The (World) (Collection of SaGa)",
+    "Makai Toushi Sa-Ga (World) (Ja) (Rev 1) (Collection of SaGa)",
+    "Sa-Ga 2 - Hihou Densetsu (World) (Ja) (Rev 1) (Collection of SaGa)",
+    "Sa-Ga 3 - Jikuu no Hasha (World) (Ja) (Collection of SaGa)"
+  ],
+  "notes": "Bundle names come from a RED-Project guide for the PC build. Not checked on a console copy. Not yet checked against a real copy."
+}

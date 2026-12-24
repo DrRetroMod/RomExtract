@@ -1,0 +1,22 @@
+{
+  "id": "super-mario-all-stars-25th",
+  "title": "Super Mario All-Stars: 25th Anniversary Edition",
+  "group": "Nintendo",
+  "platform": "Wii (disc)",
+  "source": "Console game files",
+  "how": "Add the Wii disc image. The SNES game is on the disc as the same files the Virtual Console uses, minus the wad. RomExtract rebuilds the SNES sound it keeps separately.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "super mario all-stars",
+    "super mario all stars",
+    "rmcp01",
+    "rmcj01",
+    "rmce01"
+  ],
+  "expected": [
+    "Super Mario All-Stars (Europe) (Super Mario All-Stars - 25th Anniversary)",
+    "Super Mario All-Stars (USA) (Super Mario All-Stars - 25th Anniversary)"
+  ],
+  "notes": "A RED-Project reply confirms the disc files match the Wii Virtual Console version. Not yet checked against a real copy."
+}

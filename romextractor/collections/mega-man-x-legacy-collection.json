@@ -1,0 +1,26 @@
+{
+  "id": "mega-man-x-legacy-collection",
+  "title": "Mega Man X Legacy Collection 1 & 2",
+  "group": "Capcom",
+  "platform": "Nintendo Switch, PlayStation 4, Xbox One (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "mega man x legacy",
+    "megaman x legacy",
+    "rockman x anniversary"
+  ],
+  "expected": [
+    "Mega Man X (World) (En) (Mega Man X Legacy Collection)",
+    "Mega Man X2 (World) (En) (Mega Man X Legacy Collection)",
+    "Mega Man X3 (World) (En) (Mega Man X Legacy Collection)",
+    "Rockman X (World) (Ja) (Mega Man X Legacy Collection)",
+    "Rockman X2 (World) (Ja) (Mega Man X Legacy Collection)",
+    "Rockman X3 (World) (Ja) (Mega Man X Legacy Collection)"
+  ],
+  "notes": "Capcom's own emulation: layout not described yet. The module lists the SNES games No-Intro has dumped from it so they can be recognised if stored whole. Not yet checked against a real copy."
+}

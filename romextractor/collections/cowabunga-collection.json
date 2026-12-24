@@ -1,0 +1,38 @@
+{
+  "id": "cowabunga-collection",
+  "title": "Teenage Mutant Ninja Turtles: The Cowabunga Collection",
+  "group": "Konami",
+  "platform": "Nintendo Switch, PlayStation 4/5, Xbox (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP, or the PC/console install folder. Digital Eclipse keeps its ROMs in an assets.pie archive (or loose in the romfs); RomExtract opens it and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "cowabunga"
+  ],
+  "expected": [
+    "Gekikame Ninja Den (Japan) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles (Japan) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles (Japan) (En) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles (USA) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles - Fall of the Foot Clan (USA) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles - Mutant Warriors (Japan) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles - Return of the Shredder (Japan) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles - Tournament Fighters (Japan) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles - Tournament Fighters (USA) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles - Tournament Fighters (USA) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles - Turtles in Time (Japan) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles 2 (Japan) (En) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles 2 - The Manhattan Project (Japan) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles 3 - Turtles Kikiippatsu (Japan) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles II - Back from the Sewers (USA) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles II - The Arcade Game (USA) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles III - Radical Rescue (USA) (Cowabunga Collection, The)",
+    "Teenage Mutant Ninja Turtles III - The Manhattan Project (USA) (The Cowabunga Collection)",
+    "Teenage Mutant Ninja Turtles IV - Turtles in Time (USA) (The Cowabunga Collection)"
+  ],
+  "notes": "Made by Digital Eclipse, so the files are the same kind as Disney Classic Games. Not yet checked against a real copy."
+}

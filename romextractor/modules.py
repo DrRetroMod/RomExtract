@@ -46,6 +46,10 @@ class Collection:
         self.match = [m.lower() for m in d.get("match", [])]
         self.expected = d.get("expected", [])
         self.bios = d.get("bios", [])
+        # Boot ROMs / BIOS that ship as loose files and have no published hash:
+        # [{"file": "dmg_boot.bin", "size": 256, "system": "gb", "name": "Game Boy boot ROM"}].
+        # Matched by file name and size, and only inside inputs this module claims.
+        self.bios_files = d.get("bios_files", [])
         # Regional / revision versions: [{label, ids: ["GAFP*"], rev?, expected, bios, tested, notes,
         #   found: "5/6" (what the last test gave), result: "partial" if not everything came out}]
         self.versions = d.get("versions", [])

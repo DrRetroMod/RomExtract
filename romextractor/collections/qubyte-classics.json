@@ -1,0 +1,34 @@
+{
+  "id": "qubyte-classics",
+  "title": "QUByte Classics",
+  "group": "QUByte",
+  "platform": "Nintendo Switch, PlayStation, Xbox (store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "qubyte"
+  ],
+  "expected": [
+    "First Samurai (World) (QUByte Classics)",
+    "Gourmet Warriors (World) (QUByte Classics)",
+    "Humans, The (USA) (QUByte Classics)",
+    "Humans, The (World) (QUByte Classics)",
+    "Immortal, The (World) (QUByte Classics)",
+    "Iron Commando (World) (QUByte Classics) (PAL)",
+    "Jim Power - The Lost Dimension in 3D (World) (QUByte Classics)",
+    "Legend (World) (QUByte Classics)",
+    "Radical Rex (World) (QUByte Classics)",
+    "Second Samurai (World) (QUByte Classics)",
+    "Thunderbolt Fighting Plane (World) (QUByte Classics)",
+    "Thunderbolt II (World) (QUByte Classics) (Unl)",
+    "Tinhead (World) (QUByte Classics)",
+    "Top Racer Crossroads (World) (QUByte Classics)",
+    "Top Racer Crossroads (World) (v1.1) (QUByte Classics)",
+    "Water Margin - A Tale of Clouds and Wind (World) (QUByte Classics) (Unl)"
+  ],
+  "notes": "Individual re-releases of SNES, Mega Drive and Game Boy games. Each is a separate store listing; the checklist covers them all. Not yet checked against a real copy."
+}

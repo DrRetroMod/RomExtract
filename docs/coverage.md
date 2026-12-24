@@ -19,7 +19,7 @@ What RomExtract does for each game on the preservation master list. Test results
 3. **Out:** games whose only source is a digital PC storefront: files installed by Steam, Epic, GOG, Amazon, the Mac App Store or Battle.net. It is the store that rules a game out, not the PC. A PC disc or disc image (Sega Mega Drive Classic Collection – Gold Edition, Atari: 80 Classic Games, Sega Smash Pack) is in scope. A game that also has a console or physical release is in scope through that release, and only that release. If RomExtract would be reading the store's build, it's out even when you own a boxed copy (Atari Vault).
 4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
 5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
-6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game, and unverified ROMs with valid headers (they may be builds No-Intro lacks).
+6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game (listed in that game's own row and module, not on a page of their own), and unverified ROMs with valid headers (they may be builds No-Intro lacks).
 7. **Not ROMs:** rewritten ports and reimplementations are listed as such but not extracted.
 
 The scanner may still pick up ROMs stored whole in any folder you give it, whatever the source.
@@ -30,7 +30,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Animal Crossing | **Tested** (Europe, USA) | 34 NES games and the FDS BIOS. Australia is in the module, untested. |
+| Animal Crossing | **Tested** (Europe, USA) | 34 NES games and the FDS BIOS. Other FDS BIOS variants (CRCs `1C7AE5D5`, `5E607DCF`, `4DF24A6C`, `0BA8D953`, `6C1BCC70`, `17E30673`, `34E2B2C7`, `7D8F0C3C`) are recognised wherever they turn up. Australia is in the module, untested. |
 | Doubutsu no Mori+ / e+ (Japan) | **Module** | Japanese versions are in the Animal Crossing module, untested. |
 | Zelda: Collector's Edition | **Tested** (Europe) | Zelda I & II, Ocarina of Time, Majora's Mask. USA and Japan untested. |
 | Zelda: Ocarina of Time / Master Quest | **Tested** (Europe) | USA and Japan (Toki no Ocarina GC) are in the module, untested. |
@@ -44,7 +44,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Star Fox: Assault | **Tested** (Europe) | Xevious, Battle City, Star Luster. |
 | Nintendo Puzzle Collection (Japan) | Generic | GBA multiboot programs are picked up by header. |
 | Naruto Collection, Tower of Druaga (JP), MGS: The Twin Snakes special disc | Generic | |
-| Mega Man Anniversary Collection, Mega Man X Collection | Not ROMs | Re-built ports, per the list's own notes. |
+| Mega Man Anniversary Collection | Not ROMs | Re-built ports, per the list's own notes. |
+| Mega Man X Collection (PS2, GameCube) | Module | No-Intro lists Mega Man X and X2 as dumped from it, so those are expected as plain SNES files; the other games are rebuilt ports. Untried. |
 | Midway Arcade Treasures 1–3, Namco Museum 50th | Out of scope | Arcade. |
 | Intellivision Lives! | Generic | Intellivision ROMs have no header; turn on Deep scan. |
 | Other GBA multiboot targets (Crash Blast!, Dakar 2, PSO NiGHTS, demo discs) | Generic | Multiboot programs are found by header and kept as unverified when No-Intro doesn't list them. |
@@ -65,7 +66,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Kirby's Dream Collection | **Tested** (USA), partial | 5 of 6 from the whole disc (needs the Wii common key). Kirby Super Star is verified with its sound put back; Kirby's Dream Land 3 can't be made exact. |
 | Super Smash Bros. Brawl / Dairantou Smash Bros. X | **Tested** (Europe Rev 1) | All 13 Masterpieces, SNES sound put back. Needs the Wii common key. |
-| Super Mario All-Stars 25th Anniversary | Generic | |
+| Super Mario All-Stars 25th Anniversary (Wii) | Module | The disc holds the same SNES files as the Virtual Console; the SNES sound is rebuilt. Untried. |
 | Dragon Quest 25th Anniversary (JP) | Generic | |
 | Metal Slug Anthology, SNK Arcade Classics, Data East, Namco Museum Megamix/Remix, Milestone Shooting | Out of scope | Arcade / Neo Geo. |
 | Wii Virtual Console | Out of scope | |
@@ -75,7 +76,9 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Game | Status | Notes |
 |---|---|---|
 | Super Smash Bros. for Wii U | **Tested** (Europe) | All 23 Masterpieces from the game's data packs, SNES sound put back. |
-| NES Remix, NES Remix 2, NES Remix Pack, amiibo Tap, amiibo Touch & Play, Super Mario 3D World | Generic | Needs the decrypted game files (RomExtract reads Wii U installs, not encrypted discs). |
+| NES Remix 1 and 2, Ultimate NES Remix | Module | Base NES/FDS games stored without headers (the header is added); the FDS BIOS is at the end of each unedited FDS game. Remix patches are not in the files. Untried. |
+| amiibo Touch & Play | Module | 32 NES and SNES games in .szs files; the FDS BIOS is inside the Lost Levels file. Untried. |
+| NES Remix Pack, amiibo Tap, Super Mario 3D World | Generic | Needs the decrypted game files (RomExtract reads Wii U installs, not encrypted discs). |
 | Wii U Virtual Console | Out of scope | |
 
 ## 5. Game Boy Advance
@@ -103,7 +106,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Ultimate NES Remix, Mega Man Legacy Collection 3DS, Kunio-kun Famicom-Hen, J Legend Retsuden, Medarot Classics, Lost Heroes, PachiPara 3D, Sega 3D Classics / Fukkoku Archives | Generic | Needs decrypted game files. |
+| Mega Man Legacy Collection 3DS, Kunio-kun Famicom-Hen, J Legend Retsuden, Medarot Classics, Lost Heroes, PachiPara 3D, Fukkoku Archives | Generic | Needs decrypted game files. |
+| Sega 3D Classics | Module | Master System games inside the 3D remakes. Needs decrypted game files; untried. |
 | 3DS Virtual Console | Out of scope | The 3DS VC FDS BIOS variants are recognised when found. |
 
 ## 8. PlayStation
@@ -123,10 +127,11 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sonic Gems Collection (PS2) | Generic | |
 | Activision Anthology | Module | Reads Activision's RPF packs. Untested on a real disc. |
 | Intellivision Lives! | **Tested** (Europe) | All 75 games and 2 BIOS files. |
-| Sega Ages 2500 (Hokuto no Ken, Gunstar Heroes Treasure Box, Fantasy Zone, Monster World, Phantasy Star, Tetris, others) | Generic | |
+| Sega Ages 2500: Fantasy Zone Complete Collection and the other console compilations | Module | Loose Mega Drive, Master System, Game Gear and Sega CD-era ROMs in BIN.PAK, plus the Japanese Master System boot ROM (collected as shipped, three bytes differ). Arcade System 16 ROMs are out of scope. Untried. |
+| Sega Ages 2500 (the rest: Hokuto no Ken, Gunstar Heroes Treasure Box, Monster World, Phantasy Star, Tetris, others) | Generic | |
 | Kinnikuman Muscle Grand Prix 2 Tokumori | Generic | |
 | Atari Anthology, Capcom Classics, Midway Arcade Treasures, Taito Legends/Memories, Namco Museum 50th, Metal Slug, Oretachi Geasen Zoku, SNK collections | Out of scope | Arcade / Neo Geo. |
-| Mega Man Anniversary, Mega Man X Collection | Not ROMs | |
+| Mega Man Anniversary | Not ROMs | |
 | Metal Gear Solid 3: Subsistence | Not ROMs | MSX2 games are modified and reported as not extractable. |
 
 ## 10. PSP
@@ -186,17 +191,27 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch), partial | 10 of 11. |
 | Animal Crossing: New Horizons | Generic | The FDS BIOS variants are recognised by CRC if found. |
 | Super Mario 3D All-Stars, NWC: NES Edition, Fire Emblem Shadow Dragon, Pokémon FireRed/LeafGreen | Generic | |
-| Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Darius, Toaplan, S-Tributes, Namco Museum Archives 1–2, SNK 40th Anniversary, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
-| Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Disney Afternoon, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Snow Bros, Clock Tower, Last Ninja, Sega Ages, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
+| Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Toaplan, S-Tributes, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
+| Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Clock Tower, Last Ninja, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
 | Castlevania Anniversary Collection, Castlevania Advance Collection, Contra Anniversary Collection | Module | Switch, PS4 and Xbox One releases. Checklists and hashes from RED-Project; the M2 archive reader already covers `alldata.bin`. The Advance ROMs come out without sound, and restoring it needs third-party patches that can't be shipped. Untried on a real copy. |
 | Castlevania Dominus Collection | Generic | No module yet. |
 | Mega Man Legacy Collection 1 (Steam build) | Module | `Proteus.exe` is cut into six NES games (Japanese and US) with iNES headers added; the table is checked for size and overlap by tests. Not checked against a real executable. |
-| Mega Man Legacy Collection 2, Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection 1–2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Untried. |
+| Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection | Module | Capcom's own emulation, layout not described; the module lists the dumps No-Intro has so stored-whole copies are recognised. Untried. |
+| Mega Man Legacy Collection 2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Untried. |
 | Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur | Module | Checklists and hashes from RED-Project. Jaguar ROMs are now recognised by hash (new Atari Jaguar system). Untried on a real copy. |
-| TMNT: The Cowabunga Collection, Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
+| TMNT: The Cowabunga Collection, Toy Story Retro Roundup!, Yu-Gi-Oh! Early Days Collection, The Disney Afternoon Collection | Module | Digital Eclipse releases; assets.pie is already read. Early Days also ships two boot ROMs (collected as BIOS). Toy Story's ROMs have Nintendo and Sega mentions removed, so they will not match the original dumps. Untried. |
+| Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
 | Neo Geo Pocket Color Selection Vol. 1 | Module | Plain files; the BIOS names are in the module. Untried on a real copy. |
 | Neo Geo Pocket Color Selection Vol. 2 | Generic | No module yet. |
 | Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Module | Set 1 is plain files and Set 2 is `.pak`, which the existing PSCD reader handles. Hashes and checklist from RED-Project; Gold Edition variants may need more work. Untried on a real copy. |
+| Collection of Mana / Seiken Densetsu Collection, Collection of SaGa | Module | Mana: M2 archive (the same reader as Castlevania). SaGa: Unity bundles. Untried. |
+| Namcot Collection and Namco Museum Archives (the console games only) | Module | M2 archive, already read. The arcade games in the Archives are out of scope. Untried. |
+| Snow Bros. Classic Collection, Ninja JaJaMaru Retro Collection, Aleste Collection, Darius Cozmic Collection (console), SNK 40th Anniversary (NES games only), Metal Gear Solid Master Collection Vol. 1 (NES games), QUByte Classics, SEGA Ages (Switch), Retro-Bit Generations | Module | Checklists from No-Intro's own product tags. File layouts for most are not described yet. Untried. |
+| Tomba! Special Edition | Module | Disc images stored as plain .car files; no BIOS is shipped. Untried. |
+| Gleylancer (Ratalaika) | Module | Mega Drive ROM as a plain file in the NSP; translation is patched in at run time so it will not match the original. Untried. |
+| Yakuza Kiwami 3 & Dark Ties, Lost Judgment, Like a Dragon Gaiden | Module | Master System boot ROMs are cut out of the emulator libraries. The games are in .par archives, which are not opened yet. |
+| Sonic Origins Plus (12 Game Gear games) | Needs work | The ROMs are in an encrypted bindata archive; the cipher is described by third-party scripts and not implemented here. |
+| Turrican Anthology Vol. I & II, Earthion, Rocket Knight Adventures: Re-Sparked, SUNSOFT is Back!, Super Double Dragon / Double Dragon Advance | Not covered yet | Reports exist (ROMs in the exeFS `main` file, a compressed `game.bin`, loose files, Unity assets); none described well enough to implement yet. |
 | Nintendo Classics / Switch Online | Out of scope | |
 
 ## 19. Older PC and Mac releases
@@ -225,19 +240,6 @@ Under scope rule 3, rows here are in scope only where the game also has a consol
 | Tomba! 2 | Generic | PS1 disc image. |
 | Arcade releases and individual Neo Geo releases | Out of scope | |
 
-## 21. BIOS and boot ROMs
-
-| BIOS | Source | Status |
-|---|---|---|
-| Game Boy and GBC boot ROMs | Pokémon Stadium series | **Tested** |
-| GBA BIOS | Pokémon Box | **Tested** (patched bytes restored) |
-| FDS BIOS | Animal Crossing | **Tested** |
-| FDS BIOS variants (`1C7AE5D5`, `5E607DCF`, `4DF24A6C`, `0BA8D953`, `6C1BCC70`, `17E30673`, `34E2B2C7`, `7D8F0C3C`) | Various | Recognised by CRC wherever they turn up. |
-| PC Engine Super System Card | PSP PC Engine collections | Recognised by your BIOS folder. |
-| Intellivision Executive and Graphics ROMs | Intellivision Lives! (PC) | Recognised by your BIOS folder. |
-| Pokémon mini BIOS | Pokémon Channel | **Tested** |
-| PS1/PS2 BIOS (firmware), Neo Geo BIOS, Mega-CD BIOS (minis) | | Out of scope. |
-
-## 22. Mini consoles
+## 21. Mini consoles
 
 All out of scope.

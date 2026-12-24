@@ -1,0 +1,38 @@
+{
+  "id": "collection-of-mana",
+  "title": "Collection of Mana / Seiken Densetsu Collection",
+  "group": "Square Enix",
+  "platform": "Nintendo Switch (cartridge or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP. The games sit in M2's alldata.bin and alldata.psb.m, which RomExtract already reads (the same archive as the Castlevania and Contra collections). Europe and Japan builds are both in the checklist.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "collection of mana",
+    "seiken densetsu collection",
+    "seiken densetsu"
+  ],
+  "expected": [
+    "Final Fantasy Adventure (World) (Collection of Mana)",
+    "Mystic Quest (World) (Collection of Mana)",
+    "Mystic Quest (World) (De) (Collection of Mana)",
+    "Mystic Quest (World) (Fr) (Collection of Mana)",
+    "Secret of Mana (World) (De) (Collection of Mana)",
+    "Secret of Mana (World) (Fr) (Rev 1) (Collection of Mana)",
+    "Seiken Densetsu - Final Fantasy Gaiden (Japan) (Seiken Densetsu Collection)",
+    "Seiken Densetsu 2 (Japan) (Rev 1) (Seiken Densetsu Collection)",
+    "Seiken Densetsu 3 (Japan) (Seiken Densetsu Collection)",
+    "Trials of Mana (World) (De) (Collection of Mana)",
+    "Trials of Mana (World) (De) (Rev 1) (Collection of Mana)",
+    "Trials of Mana (World) (En) (Beta) (Collection of Mana)",
+    "Trials of Mana (World) (En) (Collection of Mana)",
+    "Trials of Mana (World) (En) (Rev 1) (Collection of Mana)",
+    "Trials of Mana (World) (Es) (Collection of Mana)",
+    "Trials of Mana (World) (Es) (Rev 1) (Collection of Mana)",
+    "Trials of Mana (World) (Fr) (Collection of Mana)",
+    "Trials of Mana (World) (Fr) (Rev 1) (Collection of Mana)"
+  ],
+  "notes": "A RED-Project reader reports this works on the Japanese cartridge, using the same archive key as the Konami collections. A forum post says the Switch release uses Nintendo's own Game Boy boot ROM; no copy has been found, so none is listed. Not yet checked against a real copy."
+}

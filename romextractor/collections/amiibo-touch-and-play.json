@@ -1,0 +1,23 @@
+{
+  "id": "amiibo-touch-and-play",
+  "title": "amiibo Touch & Play",
+  "group": "Nintendo",
+  "platform": "Wii U (disc or download)",
+  "source": "Decrypted Wii U install (code/content/meta), or dumps made with Dumpling",
+  "status": "untested",
+  "how": "Add the decrypted game folder. The game keeps each NES and SNES title in a compressed .szs file, which RomExtract opens (Yaz0). NES games are matched by hash. SNES games keep their sound separate, as Virtual Console games do, and RomExtract puts it back.",
+  "needs": [
+    "Wii U: a decrypted install (RomExtract reads installs, not encrypted discs)."
+  ],
+  "match": [
+    "amiibo touch",
+    "amiibo tap",
+    "touch & play",
+    "touch and play"
+  ],
+  "expected": [],
+  "bios": [
+    "Famicom Disk System BIOS"
+  ],
+  "notes": "32 playable demos, the full ROMs of: Wrecking Crew, Metroid, Super Mario Bros. 2 (The Lost Levels), Super Mario Bros., Super Mario Bros. 3, Ice Climber, Kirby's Adventure, Mario Bros., Donkey Kong, Excitebike, Super Mario Bros. 2, Balloon Fight, Punch-Out!!, Yoshi, Donkey Kong Jr., Dr. Mario, The Legend of Zelda, Kid Icarus, Zelda II, Pinball, Clu Clu Land, Wario's Woods, Mach Rider, Super Mario World, A Link to the Past, Kirby Super Star, Super Metroid, Super Mario Kart, Kirby's Dream Land 3, F-Zero, Kirby's Dream Course and Super Mario All-Stars. The Lost Levels file carries the Famicom Disk System BIOS (the Wii U Virtual Console version, which differs from the NES Mini's) at offset 0x10000. Most SNES games need their separate PCM audio rebuilt to sound right; Super Mario All-Stars has none. Not yet checked against a real copy."
+}

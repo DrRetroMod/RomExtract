@@ -1,0 +1,36 @@
+{
+  "id": "sega-ages-2500-ps2",
+  "title": "Sega Ages 2500 compilations (PlayStation 2)",
+  "group": "Sega",
+  "platform": "PlayStation 2 (Japan, disc)",
+  "source": "Disc image (.iso / .bin+.cue)",
+  "status": "untested",
+  "how": "Add the disc image. The disc keeps its files in BIN.PAK; RomExtract searches the disc for Mega Drive, Master System, Game Gear and Sega CD-era ROM headers and checks them by hash. Fantasy Zone Complete Collection (Vol. 33) holds almost every console ROM from the earlier compilations, which makes it the best disc to start with.",
+  "needs": [],
+  "match": [
+    "sega ages 2500",
+    "ages 2500",
+    "fantasy zone complete",
+    "fantasy zone",
+    "sega memorial selection",
+    "monster world complete",
+    "phantasy star complete",
+    "tetris collection",
+    "space harrier ii"
+  ],
+  "hints": {
+    "weak_scan": true
+  },
+  "expected": [],
+  "bios": [
+    "Master System BIOS (Japan) v2.1 (as shipped)"
+  ],
+  "bios_files": [
+    {
+      "file": "sms.bin",
+      "system": "sms",
+      "name": "Master System BIOS (Japan) v2.1 (as shipped)"
+    }
+  ],
+  "notes": "Console ROMs loose in the Fantasy Zone Complete Collection's BIN.PAK, as their file names: ff.gg, mw2.gg, phantasystaradventure.gg, phantasystargaiden.gg, spaceharrier.gg, wboy.gg, monsterlair.md, 20 .sgd files (Flash Point, Galaxy Force II, Monster World III, Phantasy Star II/III, Space Harrier II, Super Fantasy Zone, Tetris and the Phantasy Star II text adventures), wboy.sgt and about 17 Master System .sms files (Fantasy Zone I/II, G-Force, Galactic Protector, Monster World 1/3, Opa-Opa, Phantasy Star, Quartet, SDI, Space Harrier, Space Harrier 3D, Wonder Boy 1/3). sms.bin is the Japanese Master System 2.1 boot ROM, but three bytes at offset 0x77 are changed (it should read CD 00 C7); it is collected as shipped. The disc also has System 16 arcade ROMs, which are out of scope. Not yet checked against a real copy."
+}

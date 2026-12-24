@@ -1,0 +1,21 @@
+{
+  "id": "nes-remix-wii-u",
+  "title": "NES Remix, NES Remix 2 and Ultimate NES Remix",
+  "group": "Nintendo",
+  "platform": "Wii U (NES Remix 1 and 2), Nintendo 3DS (Ultimate NES Remix)",
+  "source": "Decrypted Wii U install or 3DS cartridge dump",
+  "status": "untested",
+  "how": "Add the decrypted game folder. The base NES and Famicom Disk System games are stored without headers; RomExtract adds the iNES header and checks them by hash. The Remix patches themselves are applied by the game at run time and are not in the files.",
+  "needs": [
+    "Wii U: a decrypted install (Dumpling works). 3DS: a decrypted cartridge dump."
+  ],
+  "match": [
+    "nes remix",
+    "ultimate nes remix"
+  ],
+  "expected": [],
+  "bios": [
+    "Famicom Disk System BIOS"
+  ],
+  "notes": "The two Wii U games hold 48 USA and Japan base ROMs. The unedited FDS games each end with a copy of the FDS BIOS (the GameCube/Wii U version, so a few bytes differ from the console's). Ultimate NES Remix stores its Quick Disk ROMs with an extra header that has to be removed before they become FDS images. Not yet checked against a real copy."
+}

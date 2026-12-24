@@ -29,7 +29,7 @@ the docs, not by running scans, so "missing" means "not named in coverage.md", n
 3. **Out:** compilations sold only on PC stores (Steam, Epic, GOG, Amazon, Mac App Store, Battle.net). A title that also has a console or physical release is in scope through that release.
 4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
 5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
-6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game, and unverified ROMs with valid headers (they may be builds No-Intro lacks).
+6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game (listed in that game's own row and module, not on a page of their own), and unverified ROMs with valid headers (they may be builds No-Intro lacks).
 7. **Not ROMs:** rewritten ports and reimplementations are listed as such but not extracted.
 
 The table below is filtered by these rules.

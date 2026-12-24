@@ -1,0 +1,22 @@
+{
+  "id": "disney-afternoon-collection",
+  "title": "The Disney Afternoon Collection",
+  "group": "Disney",
+  "platform": "PlayStation 4, Xbox One (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP, or the PC/console install folder. Digital Eclipse keeps its ROMs in an assets.pie archive (or loose in the romfs); RomExtract opens it and matches every ROM by hash.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "disney afternoon"
+  ],
+  "expected": [
+    "Chip 'n Dale - Rescue Rangers (World) (The Disney Afternoon Collection)",
+    "Chip 'n Dale - Rescue Rangers 2 (World) (The Disney Afternoon Collection)",
+    "Darkwing Duck (World) (The Disney Afternoon Collection)",
+    "DuckTales (World) (The Disney Afternoon Collection)",
+    "DuckTales 2 (World) (The Disney Afternoon Collection)",
+    "TaleSpin (World) (The Disney Afternoon Collection)"
+  ],
+  "notes": "Digital Eclipse release of the NES Disney games. Untried: the file layout has not been described anywhere RomExtract's author could read. Not yet checked against a real copy."
+}

@@ -728,6 +728,13 @@ class Scanner:
                                                             b["file"], b["system"], True,
                                                             "built-in BIOS list"), blob)
                 return True
+            named = self._module_bios_file(blob)
+            if named:
+                self._emit(data, named["system"], "bios", Entry(None, len(data), None, None, named["name"],
+                                                                named["file"], named["system"], True,
+                                                                "named by its collection's module"), blob,
+                           note="Identified by file name and size, not by hash")
+                return True
             return False
         if not is_reference(e) and not e.bios:
             # Only a collection's own list knows it (e.g. "coleco"); the
@@ -747,6 +754,20 @@ class Scanner:
             e.rom_name or "", data)
         self._emit(data, system, status, e, blob, changes=changes, original=original)
         return True
+
+    def _module_bios_file(self, blob: Blob):
+        """A loose boot ROM a module names (by file name and size), found inside
+        an input that module claims."""
+        base = blob.basename.lower()
+        path = None
+        for m in self.modules:
+            for b in getattr(m, "bios_files", ()):
+                if b["file"].lower() != base or (b.get("size") and b["size"] != blob.size):
+                    continue
+                path = path if path is not None else blob.display_path().lower()
+                if any(k and k in path for k in m.match):
+                    return b
+        return None
 
     def _bios_search(self, blob: Blob):
         """BIOS files embedded in this blob: ones RomExtract knows, and those

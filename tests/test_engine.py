@@ -672,9 +672,10 @@ class Modules(unittest.TestCase):
         colls = modules.load_collections(log=self.fail)
         ids = {c.id for c in colls}
         for want in ("animal-crossing-gc", "disney-classic-games",
-                     "sonic-mega-collection", "pokemon-channel", "kirby-dream-collection", "bios"):
+                     "sonic-mega-collection", "pokemon-channel", "kirby-dream-collection"):
             self.assertIn(want, ids)
         self.assertNotIn("sega-mega-drive-mini", ids)
+        self.assertNotIn("bios", ids)      # BIOS files belong to the game that carries them
 
     def test_coverage(self):
         c = next(c for c in modules.load_collections() if c.id == "animal-crossing-gc")

@@ -1,0 +1,29 @@
+{
+  "id": "toy-story-retro-roundup",
+  "title": "Disney/Pixar Toy Story: Retro Roundup!",
+  "group": "Disney",
+  "platform": "Nintendo Switch (and other consoles)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP, or the PC/console install folder. Digital Eclipse keeps its ROMs in an assets.pie archive (or loose in the romfs); RomExtract opens it and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "toy story retro",
+    "retro roundup"
+  ],
+  "expected": [
+    "Bug's Life, A (USA) (Toy Story Retro Roundup!) (SGB Enhanced) (GB Compatible)",
+    "Buzz Lightyear of Star Command (USA, Europe) (Toy Story Retro Roundup!)",
+    "Toy Story (Europe) (En,Fr,De) (Toy Story Retro Roundup!)",
+    "Toy Story (Europe) (Toy Story Retro Roundup!)",
+    "Toy Story (Japan) (Toy Story Retro Roundup!)",
+    "Toy Story (USA) (En,Fr,De) (Toy Story Retro Roundup!) (Definitive Edition)",
+    "Toy Story (USA) (Toy Story Retro Roundup!)",
+    "Toy Story (USA) (Toy Story Retro Roundup!) (SGB Enhanced)",
+    "Toy Story 2 (USA, Europe) (Toy Story Retro Roundup!) (SGB Enhanced) (GB Compatible)",
+    "Toy Story Racer (USA, Europe) (Toy Story Retro Roundup!)"
+  ],
+  "notes": "On the Switch the cartridge games are plain files under the program's assets/roms folder and the four PlayStation discs are .bin/.cue pairs. Digital Eclipse removed mentions of Nintendo and Sega from the ROMs, so they will not match the original dumps; the names above are the collection's own versions. 'Toy Story Definitive Edition.sfc' is a new build with no database entry. Not yet checked against a real copy."
+}

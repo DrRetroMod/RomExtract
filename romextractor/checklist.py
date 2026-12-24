@@ -96,14 +96,6 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
                 for digest, info in (history or {}).items()]
     previous_parents = parents(colls, previous, rels) if previous else {}
     for c in colls:
-        if c.id == "bios":
-            inventory = [r for r in rows if r.get("kind") == "bios" or r["status"] == "bios"]
-            cv = coverage(c, inventory)
-            extra = [dict(r, **assessment(r)) for r in inventory]
-            cv.update(active=bool(extra), scanned=[], extra=extra, additional_counts=counts(extra))
-            _contents(cv, {}, c)
-            out.append(cv)
-            continue
         mine = par[c.id]
         own = [r for r in rows if any(outer(s) in mine for s in r.get("sources") or [])]
         history_systems = {}

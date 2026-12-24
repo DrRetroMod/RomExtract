@@ -1,0 +1,22 @@
+{
+  "id": "aleste-collection",
+  "title": "Aleste Collection",
+  "group": "M2",
+  "platform": "Nintendo Switch, PlayStation 4 (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "aleste collection",
+    "aleste"
+  ],
+  "expected": [
+    "GG Aleste (Japan) (En) (Aleste Collection)",
+    "GG Aleste 3 (Japan) (En) (Aleste Collection)",
+    "GG Aleste II (Japan) (En) (Aleste Collection)"
+  ],
+  "notes": "M2 release: the ROMs are probably in an alldata.bin / alldata.psb.m archive, which RomExtract reads. Not tried. Not yet checked against a real copy."
+}

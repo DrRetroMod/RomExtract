@@ -1,0 +1,24 @@
+{
+  "id": "ninja-jajamaru-retro-collection",
+  "title": "Ninja JaJaMaru Retro Collection",
+  "group": "City Connection",
+  "platform": "Nintendo Switch (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "jajamaru"
+  ],
+  "expected": [
+    "Ninja JaJaMaru - Operation Milky Way (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+    "Ninja JaJaMaru - The Great World Adventure DX (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+    "Ninja JaJaMaru - The Legend of the Golden Castle (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+    "Ninja JaJaMaru - The Ninja Skill Book (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+    "Ninja JaJaMaru's Big Adventure (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+    "Ninja JaJaMaru-kun (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)"
+  ],
+  "notes": "NES, Famicom and Game Boy Color games. Some of the ROMs are compressed in a .zak archive (a zip), which RomExtract opens. Not yet checked against a real copy."
+}

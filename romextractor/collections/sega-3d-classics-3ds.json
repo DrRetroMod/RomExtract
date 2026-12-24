@@ -1,0 +1,19 @@
+{
+  "id": "sega-3d-classics-3ds",
+  "title": "Sega 3D Classics (3DS)",
+  "group": "Sega",
+  "platform": "Nintendo 3DS (cartridge or eShop)",
+  "source": "Console game files",
+  "how": "Add a decrypted 3DS install or CIA. The games are compressed inside the package; RomExtract matches what it can read by hash.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "3d classics",
+    "sega 3d"
+  ],
+  "expected": [
+    "Fantasy Zone (World) (Sega 3D Classics) (FM Music)",
+    "Maze Walker (Japan) (En) (Sega 3D Classics)"
+  ],
+  "notes": "Master System games inside the 3D remakes. Needs decrypted game files; untried. Not yet checked against a real copy."
+}

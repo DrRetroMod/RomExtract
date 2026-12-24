@@ -1,0 +1,17 @@
+{
+  "id": "gleylancer-ratalaika",
+  "title": "Gleylancer (Ratalaika re-release)",
+  "group": "Ratalaika",
+  "platform": "Nintendo Switch, PlayStation, Xbox (store download)",
+  "source": "Switch NSP or install folder",
+  "status": "untested",
+  "how": "Add the NSP (decrypted with your own keys). The Mega Drive ROM is the file named like 'Gleylancer 20210726.bin'; RomExtract matches it by hash and keeps it as unverified if no database lists it.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "match": [
+    "gleylancer"
+  ],
+  "expected": [],
+  "notes": "The English translation is patched in as the game runs, so the ROM's Japanese cutscene text is blank and the boot logos are removed: it will not match the original dump. The PlayStation and Xbox versions are expected to be the same. Not yet checked against a real copy."
+}

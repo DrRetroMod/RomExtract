@@ -1,0 +1,75 @@
+{
+  "id": "rgg-sega-classics",
+  "title": "Yakuza / Like a Dragon (Sega classics inside)",
+  "group": "Sega",
+  "platform": "PlayStation 4/5, Xbox, PC (Lost Judgment, Like a Dragon Gaiden, Yakuza Kiwami 3 & Dark Ties)",
+  "source": "Game install folder",
+  "status": "untested",
+  "how": "Add the game's install folder. The Master System emulator libraries (smsce_w64.dll, s8xle_w64.dll) hold the Master System boot ROMs at fixed places, which RomExtract cuts out and checks by hash. The Master System and Game Gear games themselves sit in the game's .par archives, which RomExtract does not open yet.",
+  "needs": [],
+  "match": [
+    "lost judgment",
+    "yakuza kiwami 3",
+    "like a dragon gaiden",
+    "smsce_w64",
+    "s8xle_w64",
+    "runtime"
+  ],
+  "expected": [
+    "[BIOS] Sega Master System (USA, Europe) (v1.3)",
+    "[BIOS] Sega Master System (Japan) (v2.1)"
+  ],
+  "bios": [
+    "[BIOS] Sega Master System (USA, Europe) (v1.3)",
+    "[BIOS] Sega Master System (Japan) (v2.1)"
+  ],
+  "splices": [
+    {
+      "file": "smsce_w64.dll",
+      "games": [
+        {
+          "name": "[BIOS] Sega Master System (USA, Europe) (v1.3)",
+          "system": "sms",
+          "crc": "0072ED54",
+          "size": 8192,
+          "sections": [
+            [
+              "0x2B320",
+              "0x2000"
+            ]
+          ]
+        },
+        {
+          "name": "[BIOS] Sega Master System (Japan) (v2.1)",
+          "system": "sms",
+          "crc": "48D44A13",
+          "size": 8192,
+          "sections": [
+            [
+              "0x2D320",
+              "0x2000"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "file": "s8xle_w64.dll",
+      "games": [
+        {
+          "name": "[BIOS] Sega Master System (USA, Europe) (v1.3)",
+          "system": "sms",
+          "crc": "0072ED54",
+          "size": 8192,
+          "sections": [
+            [
+              "0x1A6D0",
+              "0x2000"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Offsets come from a RED-Project thread about Lost Judgment. The v1.3 boot ROM has the Snail Maze game built in. Yakuza Kiwami 3 & Dark Ties also has 12 Game Gear games (Columns, Fantasy Zone Gear, G-LOC, Galaga '91, Mappy, Pac-Man, Puyo Puyo, Sonic Chaos, Sonic Drift, Streets of Rage, GG Shinobi, Woody Pop) in runtime/media/data/minigame/m4e/00.par; whether the Game Gear boot ROM is in the game is not known. Arcade games in these titles are out of scope. Not yet checked against a real copy."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "snk-40th-console",
+  "title": "SNK 40th Anniversary Collection (console games)",
+  "group": "SNK",
+  "platform": "Nintendo Switch, PlayStation 4, Xbox One (physical or store download)",
+  "source": "Console game files",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "snk 40th"
+  ],
+  "expected": [
+    "Crystalis (USA, Europe) (SNK 40th Anniversary Collection)",
+    "God Slayer - Haruka Tenkuu no Sonata (Japan) (SNK 40th Anniversary Collection)",
+    "Great Tank (Japan) (SNK 40th Anniversary Collection)"
+  ],
+  "notes": "Only the NES games are listed. The arcade games are out of scope. Not yet checked against a real copy."
+}
