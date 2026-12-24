@@ -20,13 +20,13 @@
   "expected": [
     "Xevious (Japan) (En) (Rev 1)",
     "BattleCity (Japan) (En)",
-    "Star Luster (Japan) (Star Fox Assault)"
+    "Star Luster (World) (Star Fox - Assault)"
   ],
   "known": [
     {
       "md5": "b52cb774cebc1b9e36d90e89f9211131",
       "size": 40960,
-      "name": "Star Luster (Japan) (Star Fox Assault).nes",
+      "name": "Star Luster (World) (Star Fox - Assault).nes",
       "system": "nes"
     }
   ],
