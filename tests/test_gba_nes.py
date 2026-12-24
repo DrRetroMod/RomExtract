@@ -62,3 +62,13 @@ class ClassicLz(unittest.TestCase):
         from romextractor import gba_nes
         src = bytes([0b10000000, 7, 0x00, 0x00, 4])   # literal 7, then offset 1, length 4+18
         self.assertEqual(gba_nes.classic_lz(src, 0, 5), bytes([7]) * 23)
+
+
+class Header(unittest.TestCase):
+    def test_split_and_header(self):
+        from romextractor import gba_nes
+        body = bytearray(40960)
+        body[32768 - 6:32768] = bytes([0x00, 0x80, 0x00, 0x80, 0xF0, 0xFF])   # vectors at the end of 32 KB of PRG
+        self.assertEqual(gba_nes._split(bytes(body), 40960), (32768, 8192))
+        self.assertEqual(gba_nes.ines_header(32768, 8192, 0), b"NES\x1a\x02\x01\x01\x00" + bytes(8))
+        self.assertEqual(gba_nes.ines_header(131072, 0, 1)[6:8], bytes([0x11, 0x00]))

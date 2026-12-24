@@ -183,6 +183,45 @@ def _sizes_for(db, title: str) -> List[int]:
     return sorted(sizes, key=lambda n: (-sizes[n], n))
 
 
+def _is_pow2(n: int) -> bool:
+    return n > 0 and n & (n - 1) == 0
+
+
+def _split(body: bytes, size: int) -> Optional[Tuple[int, int]]:
+    """(PRG size, CHR size) for a body of `size` bytes: the largest PRG whose
+    last six bytes are plausible vectors and whose CHR is empty or a power of two."""
+    prg = size
+    while prg >= 16384:
+        chr_ = size - prg
+        if _is_pow2(prg) and (chr_ == 0 or (_is_pow2(chr_) and chr_ % 8192 == 0)) and _vectors_ok(body, prg):
+            return prg, chr_
+        prg -= 8192
+    return None
+
+
+def guess_mapper(prg: bytes, chr_size: int) -> int:
+    """Mapper from the program's own bank-switch writes. Falls back to NROM.
+
+    MMC1 games write one bit at a time to $E000/$A000/$C000 ($8000 for control),
+    UNROM games write a bank number straight to ROM space. Both are guesses
+    from a handful of opcode patterns and can be wrong.
+    """
+    if len(prg) <= 32768 and chr_size <= 8192:
+        return 0
+    mmc1 = sum(prg.count(bytes([0x8D, 0x00, hi])) for hi in (0xE0, 0xA0, 0xC0))
+    if mmc1 >= 3:
+        return 1
+    writes = sum(1 for i in range(len(prg) - 2) if prg[i] in (0x8D, 0x9D, 0x99) and prg[i + 2] >= 0x80)
+    if chr_size == 0:
+        return 2 if writes else 0
+    return 1 if chr_size > 8192 and writes else 0
+
+
+def ines_header(prg: int, chr_: int, mapper: int, vertical: bool = True) -> bytes:
+    return (b"NES\x1a" + bytes([prg // 16384, chr_ // 8192, (mapper & 15) << 4 | int(vertical), mapper & 0xF0])
+            + bytes(8))
+
+
 def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
     """The NES program inside a Classic NES Series cart, as found.
 
@@ -193,7 +232,10 @@ def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
     where a stream starts. A stream counts only when it decodes cleanly and
     its PRG ends in plausible NES vectors. The length comes from the loader's
     own table when there is one, else from No-Intro's size for the same title.
-    Experimental: the end of the stream isn't known on every cart.
+
+    The iNES header is inferred, not read: PRG/CHR sizes from the length and
+    the vectors, the mapper from the program's bank-switch writes, mirroring
+    set to vertical. Result items have `data` (header + body).
     """
     found = []
     word = b"\xd4\x00\x00\x04"
@@ -208,17 +250,18 @@ def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
         body = classic_lz(rom, start, end if exact else min(len(rom), start + 0x50000))
         if not body:
             continue
-        prg = next((n for n in (16384, 32768, 65536, 131072, 262144)
-                    if n <= len(body) and _vectors_ok(body, n)), None)
-        if not prg:
-            continue
-        sized = None
-        if not exact and db is not None and title:
-            sized = next((n for n in _sizes_for(db, title) if prg <= n <= len(body) and n % 0x2000 == 0), None)
         if exact:
-            size = len(body) // 0x2000 * 0x2000
+            sizes, how = [len(body) // 0x2000 * 0x2000], "loader table"
         else:
-            size = sized or prg
-        found.append({"how": "loader table" if exact else ("size from No-Intro" if sized else "PRG only"),
-                      "offset": start, "prg": prg, "body": body[:size]})
+            sizes = [n for n in (_sizes_for(db, title) if db is not None and title else [])
+                     if n % 0x2000 == 0 and n <= len(body)]
+            how = "size from No-Intro"
+        for size in sizes:
+            split = _split(body, size)
+            if split:
+                prg, chr_ = split
+                mapper = guess_mapper(body[:prg], chr_)
+                found.append({"how": how, "offset": start, "prg": prg, "chr": chr_, "mapper": mapper,
+                              "body": body[:size], "data": ines_header(prg, chr_, mapper) + body[:size]})
+                break
     return found

@@ -151,9 +151,9 @@ def main(argv=None):
                 title = re.sub(r"^Classic NES Series - ", "", os.path.basename(path)).split(" (")[0]
                 for c in gba_nes.classic(rom, title, database)[:1]:
                     os.makedirs(a.extract, exist_ok=True)
-                    name = os.path.splitext(os.path.basename(path))[0] + " (NES program, as found).bin"
+                    name = os.path.splitext(os.path.basename(path))[0] + " (NES program, as found).nes"
                     with open(os.path.join(a.extract, name), "wb") as out:
-                        out.write(c["body"])
+                        out.write(c["data"])
                     print("%s: wrote %s (%s at 0x%X)" % (path, name, c["how"], c["offset"]))
                     found += 1
             if not hits:

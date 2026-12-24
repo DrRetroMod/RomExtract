@@ -197,6 +197,7 @@ class Scanner:
         self._used: Dict[str, str] = {}
         self.inputs_done = self.inputs_total = 0
         self.ctx = containers.Context(keyring, self.out_dir, log, self.options)
+        self.ctx.db = db
         self.ctx.cancelled = self.cancelled.is_set
         self.ctx.splices = [sp for m in self.modules for sp in getattr(m, "splices", [])]
         self.stats = {"files": 0, "blobs": 0, "bytes": 0, "start": time.time()}
@@ -395,7 +396,7 @@ class Scanner:
                 self._fingerprint(blob)
                 # Files inside a verified cartridge (N64 Yay0 streams, DS file system).
                 for u in containers.REGISTRY:
-                    if u.name in ("n64-yay0", "nds") and u.probe(blob, self.ctx):
+                    if u.name in ("n64-yay0", "nds", "gba-classic-nes") and u.probe(blob, self.ctx):
                         for c in u.open(blob, self.ctx):
                             if self.cancelled.is_set():
                                 return
