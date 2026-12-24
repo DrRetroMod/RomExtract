@@ -11,8 +11,7 @@
   "status": "untested",
   "match": [
     "namcot collection",
-    "namco museum archives",
-    "namco museum"
+    "namco museum archives"
   ],
   "expected": [
     "Babel no Tou (Japan) (En) (Namcot Collection)",

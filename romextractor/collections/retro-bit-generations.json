@@ -11,8 +11,7 @@
   "status": "untested",
   "match": [
     "retro-bit generations",
-    "retro bit generations",
-    "generations"
+    "retro bit generations"
   ],
   "expected": [
     "10-Yard Fight (USA) (Retro-Bit Generations)",

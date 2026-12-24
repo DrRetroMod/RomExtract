@@ -9,10 +9,7 @@
   "status": "untested",
   "match": [
     "super mario all-stars",
-    "super mario all stars",
-    "rmcp01",
-    "rmcj01",
-    "rmce01"
+    "super mario all stars"
   ],
   "expected": [
     "Super Mario All-Stars (Europe) (Super Mario All-Stars - 25th Anniversary)",
