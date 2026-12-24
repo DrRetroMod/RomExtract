@@ -305,6 +305,28 @@ class Codecs(unittest.TestCase):
         self.assertEqual(fds[0x3A], 3)
         self.assertEqual(fds[0x4A:0x4F], b"\x04ABCD")
 
+    def test_quick_disk_found_anywhere_gets_its_fds_copy(self):
+        """A Quick Disk image a collection stores as a plain file (Animal Crossing's
+        Clu Clu Land) also gets its .fds copy, when that copy is a known dump."""
+        side = bytearray(0x10000)
+        side[0:0x38] = b"\x01*NINTENDO-HVC*" + bytes(0x38 - 15)
+        side[0x3A:0x3C] = b"\x02\x01"
+        hdr = bytearray(16)
+        hdr[0] = 3
+        hdr[0xD:0xF] = struct.pack("<H", 4)
+        side[0x3E:0x4E] = hdr
+        side[0x50:0x55] = b"\x04ABCD"
+        qd = bytes(side)
+        fds = codecs.qd_to_fds(qd)
+        db = HashDB()
+        db.add([Entry(zlib.crc32(fds), len(fds), None, None, "Test Disk (Japan)", "T.fds", "fds", False, "No-Intro")])
+        sc = Scanner(db, crypto.Keyring(), {"unverified": True}, log=lambda m: None)
+        sc._convert_quick_disk(qd, "fds", BytesBlob(qd, "disk.qd"))
+        self.assertEqual([f.data for f in sc.found.values()], [fds])
+        sc2 = Scanner(db, crypto.Keyring(), {"unverified": True, "reconstruct": False}, log=lambda m: None)
+        sc2._convert_quick_disk(qd, "fds", BytesBlob(qd, "disk.qd"))
+        self.assertFalse(sc2.found)
+
 
 class Detection(unittest.TestCase):
     def test_nes_inside_noise(self):

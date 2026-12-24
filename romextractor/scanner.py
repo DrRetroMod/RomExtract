@@ -14,6 +14,7 @@ import zlib
 from typing import Callable, Dict, List, Optional
 
 from . import bios as bios_mod
+from . import codecs
 from . import releases
 from . import containers, detect, nesheader, snesaudio
 from .blob import Blob, BytesBlob, FileBlob, SliceBlob, TempFileBlob
@@ -920,6 +921,25 @@ class Scanner:
             elif self.include_unverified:
                 self._emit(cdata, cand.systems[0], "unverified", None, blob, cand.title, note, changes=what)
 
+    def _convert_quick_disk(self, data: bytes, system, blob) -> None:
+        """A Quick Disk image found anywhere (a collection's own file, not only one
+        spotted by its header) also gets its .fds copy, when that copy is a known dump."""
+        if system != "fds" or not self.fix["reconstruct"] or getattr(self, "_converting", False):
+            return
+        if len(data) % 0x10000 or len(data) > 8 * 0x10000 or data[1:15] != b"*NINTENDO-HVC*" \
+                or data[0] != 1 or data[0x3A] != 2 or data[0x38] == 2:
+            return
+        fds = codecs.qd_to_fds(data)
+        e = self.db.lookup(fds)
+        if not e:
+            return
+        self._converting = True
+        try:
+            self._emit(fds, e.system or "fds", "verified", e, blob, note="converted from QD",
+                       changes=["Converted: converted from QD (an extra file; the original is saved too)"])
+        finally:
+            self._converting = False
+
     # ------------------------------------------------------------ output ---
     def _emit(self, data: bytes, system, status, entry, blob: Blob, title="", note="",
               changes=None, original=None, sound=None, stored=None, limitations=None):
@@ -1030,6 +1050,7 @@ class Scanner:
         self.log("  %s %s [%s] %s" % ("✓" if f.to_dict()["matched"] else "≈", f.display_name(), system_name(system or "bios"), status))
         for c in f.changes:
             self.log("      %s %s" % ("as found:" if c.startswith("Kept as found") else "changed:", c))
+        self._convert_quick_disk(f.data, system, blob)
         if status == "bios" and self.fix["derive_bios"]:
             for d, how in bios_mod.derive(f.data):
                 k = bios_mod.identify(d)
