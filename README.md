@@ -6,7 +6,7 @@
 </h1>
 
 > [!WARNING]
-> **RomExtract is in alpha (0.0.22).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
+> **RomExtract is in alpha (0.0.23).** It only reads your files and writes to the output folder you choose, but expect rough edges and formats that aren't handled yet.
 
 Find, verify and extract the original ROMs inside retro game collections you own. You can give it a disc image, a Switch package, an install folder, an archive or a single file. It unpacks whatever it understands, recognises ROMs by their structure, and confirms each one by hash against No-Intro and Redump.
 
@@ -107,6 +107,8 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested on the Australian disc: all 46 verified) |
 | Sega Genesis Collection | PS2/PSP | Not tested yet |
 | Mega Drive Ultimate Collection | Xbox 360 | Supported (tested on the European disc: all 42 verified) |
+| Mega Games 6 | Mega Drive cartridge | Supported (tested on the European cart: all 6 games run on their own, unverified) |
+| 2 Games in 1 and Crash & Spyro Super Packs | Game Boy Advance cartridge | Supported (tested on 4 European carts: 1 game verified, the other 7 run on their own, unverified) |
 | Sonic Adventure DX (Game Gear games) | GC / PC | Supported (tested: all 14 verified) |
 | Sonic Mega Collection | GameCube | Supported (tested on the European disc: 18 verified incl. the S&K lock-on combinations; one Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
