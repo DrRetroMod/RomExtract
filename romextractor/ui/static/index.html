@@ -495,9 +495,9 @@ function contentsRow(item, preview){
   if(item.additional&&!item.untitled)notes.push("additional");
   if(item.untitled)notes.push(untitledWhy(item));
   if(isBios(item))notes.push(biosWhy(item));
-  const variants=(item.variants||[]).map(v=>v.file+" · "+detailOf(v));
-  for(const copy of item.copies||[])variants.push("Original copy · "+(copy.path||copy.sha1));
-  const details=variants.length?`<details><summary>Related copies (${variants.length})</summary>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
+  const variants=(item.variants||[]).map(v=>"Another version of this BIOS: "+v.file+(detailOf(v)?" · "+detailOf(v):""));
+  for(const copy of item.copies||[])variants.push("Exactly as found, before any fixes: "+(copy.path||copy.sha1));
+  const details=variants.length?`<details><summary title="The main file is the matched, fixed-up ROM. These are the other files saved for it.">Also saved (${variants.length})</summary><div class="muted">The main ROM is the one that matches No-Intro / Redump. These are the extra files kept alongside it:</div>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
   const title=[item.file,item.reference,item.content_id].filter(Boolean).join(" · ");
   return `<li title="${esc(title)}">${item.found?markOf(item):mark("n")}<span>${esc(item.name)} <span class="m">${esc(notes.filter(Boolean).join(" · "))}</span>${details}</span></li>`;
 }
