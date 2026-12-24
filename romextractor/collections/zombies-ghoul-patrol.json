@@ -1,0 +1,126 @@
+{
+  "id": "zombies-ghoul-patrol",
+  "title": "Zombies Ate My Neighbors and Ghoul Patrol",
+  "group": "Disney / DotEmu",
+  "platform": "Nintendo Switch, PlayStation 4, Xbox One (store download); PC build also described",
+  "source": "Game install folder",
+  "how": "Add the game's files. The two SNES games are stored whole inside the game's executable. For the PC builds (Steam or GOG, version 1.0 or 1.1) RomExtract cuts them out at known places in ZAMN_GP.exe and checks them by hash. Console builds are searched for SNES headers.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "status": "untested",
+  "match": [
+    "zombies",
+    "ghoul patrol",
+    "zamn"
+  ],
+  "expected": [
+    "Zombies Ate My Neighbors (USA)",
+    "Ghoul Patrol (USA)"
+  ],
+  "bios": [],
+  "splices": [
+    {
+      "file": "ZAMN_GP.exe",
+      "games": [
+        {
+          "name": "Zombies Ate My Neighbors (USA)",
+          "system": "snes",
+          "crc": "2BF3626F",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x1B0974C",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Ghoul Patrol (USA)",
+          "system": "snes",
+          "crc": "EA16B5A2",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x19A03C0",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Zombies Ate My Neighbors (USA)",
+          "system": "snes",
+          "crc": "2BF3626F",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x1B0654C",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Ghoul Patrol (USA)",
+          "system": "snes",
+          "crc": "EA16B5A2",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x199D1C0",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Zombies Ate My Neighbors (USA)",
+          "system": "snes",
+          "crc": "2BF3626F",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x1B0BD4C",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Ghoul Patrol (USA)",
+          "system": "snes",
+          "crc": "EA16B5A2",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x19A29C0",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Zombies Ate My Neighbors (USA)",
+          "system": "snes",
+          "crc": "2BF3626F",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x1B0894C",
+              "0x100000"
+            ]
+          ]
+        },
+        {
+          "name": "Ghoul Patrol (USA)",
+          "system": "snes",
+          "crc": "EA16B5A2",
+          "size": 1048576,
+          "sections": [
+            [
+              "0x199F5C0",
+              "0x100000"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Offsets are from a Steam discussion preserved in a RED-Project thread: they give identical copies of the verified NTSC-U dumps. The offsets for the four PC builds (Steam 1.0 and 1.1, GOG 1.0 and 1.1) are all listed; only the one that matches your copy comes out, because each game is checked by its hash. The Steam discussions about this collection were removed by the storefront. Not yet checked against a real copy."
+}

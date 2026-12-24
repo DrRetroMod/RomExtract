@@ -212,6 +212,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Collection of Mana / Seiken Densetsu Collection, Collection of SaGa | Module | Mana: M2 archive (the same reader as Castlevania). SaGa: Unity bundles. Untried. |
 | Namcot Collection and Namco Museum Archives (the console games only) | Module | M2 archive, already read. The arcade games in the Archives are out of scope. Untried. |
 | Snow Bros. Classic Collection, Ninja JaJaMaru Retro Collection, Aleste Collection, Darius Cozmic Collection (console), SNK 40th Anniversary (NES games only), Metal Gear Solid Master Collection Vol. 1 (NES games), QUByte Classics, SEGA Ages (Switch), Retro-Bit Generations | Module | Checklists from No-Intro's own product tags. File layouts for most are not described yet. Untried. |
+| Zombies Ate My Neighbors and Ghoul Patrol | Module | Both SNES games sit whole in ZAMN_GP.exe on the PC builds (offsets for Steam and GOG, versions 1.0 and 1.1 are in the module); console builds are searched for SNES headers. Untried. |
 | Tomba! Special Edition | Module | Disc images stored as plain .car files; no BIOS is shipped. Untried. |
 | Gleylancer (Ratalaika) | Module | Mega Drive ROM as a plain file in the NSP; translation is patched in at run time so it will not match the original. Untried. |
 | Yakuza Kiwami 3 & Dark Ties, Lost Judgment, Like a Dragon Gaiden | Module | Master System boot ROMs are cut out of the emulator libraries. The games are in .par archives, which are not opened yet. |
