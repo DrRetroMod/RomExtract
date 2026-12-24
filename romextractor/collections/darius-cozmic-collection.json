@@ -20,5 +20,5 @@
     "Darius Twin (World) (En) (Darius Cozmic Collection)",
     "Darius Twin (World) (Ja) (Darius Cozmic Collection)"
   ],
-  "notes": "The console games only: PC Engine, Mega Drive and SNES versions. The arcade collection is out of scope. Not yet checked against a real copy."
+  "notes": "The console games only: PC Engine, Mega Drive and SNES versions. The arcade collection is out of scope. Not yet checked against a real copy. RED-Project users report Darius Extra Version (Mega Drive) and Sagaia (Game Boy) coming out of the same M2 archive (alldata.psb.m, key 25G/xpvTbsb+6) as the Konami collections, so the archive reader already applies."
 }

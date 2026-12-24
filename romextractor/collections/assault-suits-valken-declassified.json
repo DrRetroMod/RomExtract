@@ -1,0 +1,21 @@
+{
+  "id": "assault-suits-valken-declassified",
+  "title": "Assault Suits Valken Declassified",
+  "group": "Extreme / Masaya",
+  "platform": "Nintendo Switch (physical or store download)",
+  "source": "Switch cartridge or NSP",
+  "status": "untested",
+  "how": "Add the game's XCI or NSP (decrypted with your own console keys). The two SNES games are in M2's alldata.bin and alldata.psb.m, which RomExtract reads; they come out under system/roms.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "match": [
+    "valken",
+    "assault suits"
+  ],
+  "expected": [
+    "Assault Suits Valken (World) (En) (Switch)",
+    "Juusou Kihei Valken (World) (Ja) (Switch)"
+  ],
+  "notes": "RED-Project users unpacked it with the same archive key as the Konami collections. One report says the English version returns to the title screen after a new game starts in some emulators. Not yet checked against a real copy."
+}

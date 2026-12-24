@@ -194,15 +194,17 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Toaplan, S-Tributes, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
 | Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Clock Tower, Last Ninja, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
 | Castlevania Anniversary Collection, Castlevania Advance Collection, Contra Anniversary Collection | Module | Switch, PS4 and Xbox One releases. Checklists and hashes from RED-Project; the M2 archive reader already covers `alldata.bin`. The Advance ROMs come out without sound, and restoring it needs third-party patches that can't be shipped. Untried on a real copy. |
-| Castlevania Dominus Collection | Generic | No module yet. |
+| Castlevania Dominus Collection | Not covered yet | The M2 archive key used by the other Konami collections does not work and no key has been found; it may not be ROM-based. |
 | Mega Man Legacy Collection 1 (Steam build) | Module | `Proteus.exe` is cut into six NES games (Japanese and US) with iNES headers added; the table is checked for size and overlap by tests. Not checked against a real executable. |
 | Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection | Module | Capcom's own emulation, layout not described; the module lists the dumps No-Intro has so stored-whole copies are recognised. Untried. |
-| Mega Man Legacy Collection 2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Untried. |
+| Mega Man Legacy Collection 2, Star Force Legacy Collection | Generic | Switch and PS4 releases. Mega Man 7 has two 2.3 MB `rm07_common.lzs` files that might hold a ROM; the format is unknown. Untried. |
+| Mega Man Zero/ZX Legacy Collection | Not ROMs | A RED-Project reply says the games are native ports. |
 | Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur | Module | Checklists and hashes from RED-Project. Jaguar ROMs are now recognised by hash (new Atari Jaguar system). Untried on a real copy. |
 | TMNT: The Cowabunga Collection, Toy Story Retro Roundup!, Yu-Gi-Oh! Early Days Collection, The Disney Afternoon Collection | Module | Digital Eclipse releases; assets.pie is already read. Early Days also ships two boot ROMs (collected as BIOS). Toy Story's ROMs have Nintendo and Sega mentions removed, so they will not match the original dumps. Untried. |
 | Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
 | Neo Geo Pocket Color Selection Vol. 1 | Module | Plain files; the BIOS names are in the module. Untried on a real copy. |
-| Neo Geo Pocket Color Selection Vol. 2 | Generic | No module yet. |
+| Neo Geo Pocket Color Selection Vol. 2 | Module | No checklist (no DAT yet); carries the same two boot ROMs as Volume 1. Untried. |
+| Assault Suits Valken Declassified | Module | Two SNES games in the M2 archive (same key as Konami's). Untried. |
 | Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Module | Set 1 is plain files and Set 2 is `.pak`, which the existing PSCD reader handles. Hashes and checklist from RED-Project; Gold Edition variants may need more work. Untried on a real copy. |
 | Collection of Mana / Seiken Densetsu Collection, Collection of SaGa | Module | Mana: M2 archive (the same reader as Castlevania). SaGa: Unity bundles. Untried. |
 | Namcot Collection and Namco Museum Archives (the console games only) | Module | M2 archive, already read. The arcade games in the Archives are out of scope. Untried. |

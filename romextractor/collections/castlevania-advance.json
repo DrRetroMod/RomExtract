@@ -117,5 +117,5 @@
       "system": "snes"
     }
   ],
-  "notes": "Each Game Boy Advance game is listed once per region (EU, JP, US) and carries a patch date in its file name. Only the regions present on your copy will come out. Not yet checked against a real copy."
+  "notes": "Each Game Boy Advance game is listed once per region (EU, JP, US) and carries a patch date in its file name. Only the regions present on your copy will come out. Not yet checked against a real copy. The GBA ROMs in this collection come out with the sound data removed, so they will not match the original dumps; putting the sound back needs third-party patches that cannot be shipped here."
 }

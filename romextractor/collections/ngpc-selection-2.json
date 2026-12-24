@@ -1,0 +1,23 @@
+{
+  "id": "ngpc-selection-2",
+  "title": "Neo Geo Pocket Color Selection Vol. 2",
+  "group": "SNK",
+  "platform": "Nintendo Switch (store download)",
+  "source": "Switch install",
+  "status": "untested",
+  "how": "Add the game's files. Like Volume 1, the games are plain files under a SNK/NGPC folder; RomExtract matches them by hash and keeps the ones no database lists as unverified.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "match": [
+    "neo geo pocket color selection vol",
+    "neogeo pocket color selection vol2",
+    "ngpc selection"
+  ],
+  "expected": [],
+  "bios": [
+    "Neo Geo Pocket BIOS",
+    "Neo Geo Pocket Color BIOS"
+  ],
+  "notes": "RED-Project has no DAT for this volume yet, so there is no checklist. The two Neo Geo Pocket boot ROMs are the same ones Volume 1 carries. Not yet checked against a real copy."
+}

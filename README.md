@@ -204,6 +204,8 @@ These are the changes it can make:
 
 ## BIOS and boot ROMs
 
+BIOS and boot ROMs are listed inside the game that carries them (its "BIOS and boot ROMs" section in the checklist), not on a page of their own. A collection module can name them by hash, or by file name and size when no hash is published (`bios_files`).
+
 Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, Stadium 2's own Game Boy Color boot ROM (1,008 bytes, not the console's), or the Sonic & Knuckles patch ROM (`sk2chip.bin`) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
 
 - A few well-known ones are recognised on their own.

@@ -15,7 +15,7 @@ from romextractor.scanner import Scanner  # noqa: E402
 from romextractor.systems import SYSTEMS  # noqa: E402
 
 NEW = ["castlevania-anniversary", "castlevania-advance", "contra-anniversary", "mega-man-legacy",
-       "ngpc-selection-1", "sega-genesis-classics", "bubsy-purrfect-collection", "bubsy-two-fur",
+       "ngpc-selection-1", "ngpc-selection-2", "assault-suits-valken-declassified", "sega-genesis-classics", "bubsy-purrfect-collection", "bubsy-two-fur",
        "rayman-anniversary", "jurassic-park-classic-games", "marvel-maximum-collection",
        "super-bomberman-collection", "gimmick-special-edition", "boy-and-his-blob", "jaws-retro-edition",
        "nickelodeon-splat-pack", "rugrats-retro-rewind", "ren-and-stimpy-collection",
