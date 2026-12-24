@@ -25,6 +25,7 @@ SYSTEMS = {
     "a5200":    ("Atari - 5200", "a52", False),
     "a7800":    ("Atari - 7800", "a78", True),
     "lynx":     ("Atari - Lynx", "lnx", True),
+    "jaguar":   ("Atari - Jaguar", "j64", False),
     "pce":      ("NEC - PC Engine - TurboGrafx 16", "pce", False),
     "odyssey2": ("Magnavox - Odyssey2", "bin", False),
     "vb":       ("Nintendo - Virtual Boy", "vb", False),
@@ -32,7 +33,7 @@ SYSTEMS = {
 }
 
 # Systems that have no reliable header: only emitted when a hash matches.
-HEADERLESS = {"coleco", "intv", "a2600", "a5200", "pce", "odyssey2", "sg1000", "vb"}
+HEADERLESS = {"coleco", "intv", "a2600", "a5200", "pce", "odyssey2", "sg1000", "vb", "jaguar"}
 
 EXT_TO_SYSTEM = {
     "nes": "nes", "unf": "nes", "fds": "fds", "qd": "fds", "sfc": "snes", "smc": "snes",
@@ -40,7 +41,7 @@ EXT_TO_SYSTEM = {
     "mb": "gbamb", "min": "pokemini", "md": "md", "gen": "md", "smd": "md", "68k": "md",
     "sgd": "md", "32x": "32x", "sms": "sms", "gg": "gg", "sg": "sg1000", "ngp": "ngp",
     "ngc": "ngpc", "col": "coleco", "cv": "coleco", "rom": None, "int": "intv",
-    "a26": "a2600", "a52": "a5200", "a78": "a7800", "lnx": "lynx", "pce": "pce", "vb": "vb",
+    "a26": "a2600", "a52": "a5200", "a78": "a7800", "lnx": "lynx", "j64": "jaguar", "jag": "jaguar", "pce": "pce", "vb": "vb",
 }
 
 

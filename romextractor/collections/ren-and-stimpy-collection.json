@@ -1,0 +1,86 @@
+{
+  "id": "ren-and-stimpy-collection",
+  "title": "Ren & Stimpy: Happy, Happy, Joy, Joy Collection",
+  "group": "Limited Run",
+  "platform": "Nintendo Switch or PlayStation 5 (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "ren & stimpy",
+    "ren and stimpy",
+    "happy happy joy joy"
+  ],
+  "expected": [
+    "nesBuckeroos",
+    "snesBuckeroos",
+    "gbSpaceCadetAdventurus",
+    "gbVeediots",
+    "snesVeediots",
+    "snesFireDogs",
+    "snesTimeWarp"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "nesBuckeroos.nes",
+      "crc": "049B5B52",
+      "size": 262160,
+      "md5": "0450dd083adcc15006daac704d50db74",
+      "sha1": "495343492cadae25047897c0771da4d49f21322b",
+      "system": "nes"
+    },
+    {
+      "name": "snesBuckeroos.sfc",
+      "crc": "003C9F3C",
+      "size": 2097152,
+      "md5": "2245cd69cda5e8f326225d45f22195b5",
+      "sha1": "d054ff9a6fe37828c01bf8243fe8983df5b74198",
+      "system": "snes"
+    },
+    {
+      "name": "gbSpaceCadetAdventurus.gb",
+      "crc": "69B3D97B",
+      "size": 262144,
+      "md5": "c1c21560849cdd73a8180643fb63940f",
+      "sha1": "3ed44915849255b20aff296ad97a48d9f162127c",
+      "system": "gb"
+    },
+    {
+      "name": "gbVeediots.gb",
+      "crc": "73E2AE11",
+      "size": 262144,
+      "md5": "2d3eed56bb78aefe06c7072513990329",
+      "sha1": "0cd34fc58af151e950a45b5d4c546a1f6139261d",
+      "system": "gb"
+    },
+    {
+      "name": "snesVeediots.sfc",
+      "crc": "90790FF4",
+      "size": 2097152,
+      "md5": "0b6f0043e0304d140cf7ac3f543f1069",
+      "sha1": "9326a9adcd274128f904388faaf31e6c0f735974",
+      "system": "snes"
+    },
+    {
+      "name": "snesFireDogs.sfc",
+      "crc": "E03D8B26",
+      "size": 1048576,
+      "md5": "8db151dc94c169c1b5d6dab224ac520d",
+      "sha1": "0568e788a5bd0bd097b2348bdc5c3709c5896a6d",
+      "system": "snes"
+    },
+    {
+      "name": "snesTimeWarp.sfc",
+      "crc": "A90D3E38",
+      "size": 2097152,
+      "md5": "44dfa4c11fb4a5fcc133cc4f14ba56bf",
+      "sha1": "65baddfc16eb986ad56be7d34e9fad28ae087e2c",
+      "system": "snes"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

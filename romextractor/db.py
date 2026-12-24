@@ -385,7 +385,7 @@ RDB_WANTED = [
     "Nintendo - Pokemon Mini", "Nintendo - Virtual Boy", "Sega - Mega Drive - Genesis",
     "Sega - 32X", "Sega - Master System - Mark III", "Sega - Game Gear", "Sega - SG-1000",
     "SNK - Neo Geo Pocket", "SNK - Neo Geo Pocket Color", "Coleco - ColecoVision",
-    "Mattel - Intellivision", "Atari - 2600", "Atari - 5200", "Atari - 7800", "Atari - Lynx",
+    "Mattel - Intellivision", "Atari - 2600", "Atari - 5200", "Atari - 7800", "Atari - Lynx", "Atari - Jaguar",
     "NEC - PC Engine - TurboGrafx 16", "Magnavox - Odyssey2",
 ]
 

@@ -20,7 +20,7 @@ import zlib
 from typing import Callable, List, Optional
 
 from .blob import Blob, BytesBlob, FileBlob, TempFileBlob, TransformBlob
-from . import codecs, crypto, discs, marchive, switch
+from . import codecs, crypto, discs, fat, marchive, switch
 
 MAX_STREAM = 1 << 30
 
@@ -1229,6 +1229,8 @@ register(Unpacker("xdvdfs", lambda b, c: b.size > 0x10000 and any(
     lambda b, c: discs.xdvdfs_files(b), description="Xbox / Xbox 360 disc"))
 register(Unpacker("iso9660", lambda b, c: b.read(0x8001, 5) == b"CD001",
                   lambda b, c: discs.iso9660_files(b), description="ISO9660 (PS2/PC discs)"))
+register(Unpacker("fat", fat.fat_probe, lambda b, c: fat.fat_open(b),
+                  description="FAT disk image (Evercade and other flash cartridges, SD images)"))
 
 
 # --------------------------------------------------------------- Switch ---

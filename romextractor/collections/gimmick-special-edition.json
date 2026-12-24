@@ -1,0 +1,30 @@
+{
+  "id": "gimmick-special-edition",
+  "title": "Gimmick! Special Edition",
+  "group": "Limited Run",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "gimmick"
+  ],
+  "expected": [
+    "Gimmick! (Japan) (En)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Gimmick.nes",
+      "crc": "EE8879D5",
+      "size": 393232,
+      "md5": "5ff815533e1044d2c1035a65be37f8f1",
+      "sha1": "bb19be49dad26236b03c91d086e90abdbc94da1d",
+      "system": "nes"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

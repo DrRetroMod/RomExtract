@@ -1,0 +1,121 @@
+{
+  "id": "castlevania-advance",
+  "title": "Castlevania Advance Collection",
+  "group": "Konami",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "castlevania advance",
+    "castlevania_advance"
+  ],
+  "expected": [
+    "Castlevania (Europe) (Castlevania Advance Collection)",
+    "Akumajou Dracula - Circle of the Moon (Japan) (Castlevania Advance Collection)",
+    "Castlevania - Circle of the Moon (USA) (Castlevania Advance Collection)",
+    "Castlevania - Harmony of Dissonance (Europe) (Castlevania Advance Collection)",
+    "Castlevania - Byakuya no Concerto (Japan) (Castlevania Advance Collection)",
+    "Castlevania - Harmony of Dissonance (USA) (Castlevania Advance Collection)",
+    "Castlevania - Aria of Sorrow (Europe) (En,Fr,De) (Castlevania Advance Collection)",
+    "Castlevania - Akatsuki no Minuet (Japan) (Castlevania Advance Collection)",
+    "Castlevania - Aria of Sorrow (USA) (Castlevania Advance Collection)",
+    "Akumajou Dracula XX (Japan) (Castlevania Advance Collection)",
+    "Castlevania - Dracula X (USA) (Castlevania Advance Collection)",
+    "Castlevania - Vampire's Kiss (Europe) (Castlevania Advance Collection)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "01_Circle_EU.patch_210614m.bin",
+      "crc": "050E2164",
+      "size": 8388608,
+      "md5": "4081d5667d931445a0a26153100e9fc3",
+      "sha1": "30a2fd3fe95a8a84b02da7ddbc8b2a90e0553d9b"
+    },
+    {
+      "name": "01_Circle_JP.patch_210623m.bin",
+      "crc": "1E60EC88",
+      "size": 8388608,
+      "md5": "a7f1cc981555e953032a5444f2b2e0e6",
+      "sha1": "0952d6265017fc7c905d0ce0982681922e3140d5"
+    },
+    {
+      "name": "01_Circle_US.patch_210614m.bin",
+      "crc": "14C1AB7C",
+      "size": 8388608,
+      "md5": "87a1bd6577b6702f97a60fc55772ad74",
+      "sha1": "9483aa48b384ff3142c47fe81c13ca874a608eb0"
+    },
+    {
+      "name": "02_Byakuya_EU.patch_210520m.bin",
+      "crc": "E0C4FD69",
+      "size": 8388608,
+      "md5": "9dc72587c935d493a4363f598faea56e",
+      "sha1": "3997c7a3bd3b47165f78fe96e1d20e8037fea555"
+    },
+    {
+      "name": "02_Byakuya_JP.patch_210520m.bin",
+      "crc": "247EEB20",
+      "size": 8388608,
+      "md5": "5ebc0f4becb9e921af11a46653ff6d81",
+      "sha1": "094ed1081bc7aa69ac2214718f54b7f99517cad8"
+    },
+    {
+      "name": "02_Byakuya_US.patch_210520m.bin",
+      "crc": "3A1E789A",
+      "size": 8388608,
+      "md5": "35db4a2bacdec253672db68e73a41005",
+      "sha1": "58a562662f416846b7e3575da2844f2fda72f6c1"
+    },
+    {
+      "name": "03_Akatsuki_EU.patch_210623m.bin",
+      "crc": "E8156354",
+      "size": 8388608,
+      "md5": "5914890e4fa2157e4df5388a038730f1",
+      "sha1": "02dc76fdfe464877202b3d59cd102d626d194fe6"
+    },
+    {
+      "name": "03_Akatsuki_JP.patch_210623m.bin",
+      "crc": "F5C8D8E8",
+      "size": 8388608,
+      "md5": "784b6d3c7eeb2c98078f5b7d7d637f75",
+      "sha1": "7f513361dcb5321a1d430f2fd291eb8aac9ce319"
+    },
+    {
+      "name": "03_Akatsuki_US.patch_210623m.bin",
+      "crc": "CA9B82DD",
+      "size": 8388608,
+      "md5": "899b136ff8391f574b52be34ddb683fc",
+      "sha1": "f2869a861f1be637a1d1b57009cb42cc06b82e09"
+    },
+    {
+      "name": "AkumajouDraculaXX_0408.SFC",
+      "crc": "D0E9F4F9",
+      "size": 2097152,
+      "md5": "6f2bcf23475bb7b169cc29d56ce4d185",
+      "sha1": "9404f5b4ceb7d388db644c1d8d0798036aa5d5b7",
+      "system": "snes"
+    },
+    {
+      "name": "CastlevaniaDraculaX_0409.SFC",
+      "crc": "49728D27",
+      "size": 2097152,
+      "md5": "b8e5a664c3198412e2da4ce787e3b770",
+      "sha1": "31546aea85d2b20ae2bd224c6dfeaf57f0a46e95",
+      "system": "snes"
+    },
+    {
+      "name": "CastlevaniaVampiresKiss_0409.SFC",
+      "crc": "592E68FA",
+      "size": 2097152,
+      "md5": "d4110cb12d297fba1eed539797978405",
+      "sha1": "dcca983e783851ac6e8d77fa16eb1eaeb4a1cba5",
+      "system": "snes"
+    }
+  ],
+  "notes": "Each Game Boy Advance game is listed once per region (EU, JP, US) and carries a patch date in its file name. Only the regions present on your copy will come out. Not yet checked against a real copy."
+}

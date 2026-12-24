@@ -1,0 +1,40 @@
+{
+  "id": "jaws-retro-edition",
+  "title": "JAWS: Retro Edition",
+  "group": "Limited Run",
+  "platform": "Nintendo Switch or PlayStation 5 (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "jaws retro",
+    "jaws_retro"
+  ],
+  "expected": [
+    "Jaws",
+    "Jaws - Enhanced Edition (World) (Steam)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Jaws.nes",
+      "crc": "3704DC46",
+      "size": 65552,
+      "md5": "458f741fb3ac8f0bde60ad0df25b42a9",
+      "sha1": "4d8b51b6116c0e009e1dad26f387bc957067f159",
+      "system": "nes"
+    },
+    {
+      "name": "JawsEE.nes",
+      "crc": "3EA0D8A6",
+      "size": 196624,
+      "md5": "7f4f773541fe70867f991b49e7f8563a",
+      "sha1": "2d26f98a047f06134a2c09edc1632bf0beab84bd",
+      "system": "nes"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

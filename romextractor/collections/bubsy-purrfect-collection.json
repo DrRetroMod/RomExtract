@@ -1,0 +1,90 @@
+{
+  "id": "bubsy-purrfect-collection",
+  "title": "Bubsy: The Purrfect Collection",
+  "group": "Atari",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "purrfect collection",
+    "bubsy purrfect"
+  ],
+  "expected": [
+    "Bubsy in - Claws Encounters of the Furred Kind (World) (The Purrfect Collection)",
+    "Yamaneko Bubsy no Daibouken (Japan) (The Purrfect Collection)",
+    "Bubsy II (World) (The Purrfect Collection)",
+    "Bubsy in - Fractured Furry Tales (World)",
+    "Bubsy 3D - Furbitten Planet"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Bubsy1SNES.sfc",
+      "crc": "2526FD7A",
+      "size": 2097152,
+      "md5": "da9e1ba86705de2a09dbed9c69e0bced",
+      "sha1": "6e461b93f82d2c7271e92df080ed98f86e0af0f9",
+      "system": "snes"
+    },
+    {
+      "name": "BubsyJP.sfc",
+      "crc": "2CCF2681",
+      "size": 2097152,
+      "md5": "acef13f027de29098660d7b9ce4366f5",
+      "sha1": "02ba5662fb33e846e6160a95735312b8c45881a6",
+      "system": "snes"
+    },
+    {
+      "name": "Bubsy1GEN.md",
+      "crc": "92ED7344",
+      "size": 2097152,
+      "md5": "eadd7ba6a8e3afad2b7da85d52a44970",
+      "sha1": "804b32ec216bdc1ca2aad33af7e4bd0a324d82f2",
+      "system": "md"
+    },
+    {
+      "name": "Bubsy2GB.gb",
+      "crc": "52436A3D",
+      "size": 262144,
+      "md5": "3a26bd9e9e3bf4f52b4803934071f71d",
+      "sha1": "1fb725f0ae0e63a218ef2c41e39aae2243d47282",
+      "system": "gb"
+    },
+    {
+      "name": "Bubsy2GEN.md",
+      "crc": "0C3EB60D",
+      "size": 2097152,
+      "md5": "dbc476a44579ae16799d5d52cffb48bb",
+      "sha1": "d6d8ba8fe300d0b360a5c0e389cf66807e834081",
+      "system": "md"
+    },
+    {
+      "name": "Bubsy2SNES.sfc",
+      "crc": "DA10BCA5",
+      "size": 2097152,
+      "md5": "bf457c617fe0fa2ede2c51afe011a28c",
+      "sha1": "d7ee2cb172ad6e8ea3604a4a2c1a02487719ef7a",
+      "system": "snes"
+    },
+    {
+      "name": "BubsyJAG.j64",
+      "crc": "2E17D5DA",
+      "size": 2097152,
+      "md5": "c3ad2c75c5339125661845720da3895d",
+      "sha1": "752d6e1ed185f9db49230f42319a573a44e32397",
+      "system": "jaguar"
+    },
+    {
+      "name": "Bubsy 3D - Furbitten Planet.bin",
+      "crc": "0A5E646C",
+      "size": 742658112,
+      "md5": "9ca7ad7f64c462fe51e816b732a34c01",
+      "sha1": "2d8ee0d6e7c2bd0364451e2c8c98fd57f7fd3994"
+    }
+  ],
+  "notes": "Includes a PlayStation disc image (Bubsy 3D: Furbitten Planet) and an Atari Jaguar ROM. Not yet checked against a real copy."
+}

@@ -55,6 +55,7 @@ SYSTEMS: Dict[str, Tuple[str, bool, List[str], List[str]]] = {
     "coleco": ("ColecoVision", False, ["colecovision"], ["ColecoVision", "Coleco ColecoVision"]),
     "intv": ("Intellivision", False, ["intellivision"], ["Mattel Intellivision"]),
     "a7800": ("Atari 7800", False, ["atari7800"], ["Atari 7800"]),
+    "jaguar": ("Atari Jaguar", False, ["atarijaguar", "jaguar"], ["Atari Jaguar"]),
     "pokemini": ("Pokémon Mini", False, ["pokemini"], ["Nintendo Pokemon Mini"]),
     "vb": ("Virtual Boy", False, ["virtualboy"], ["Nintendo Virtual Boy"]),
     "supervision": ("Watara Supervision", False, ["supervision"], ["Watara Supervision"]),
@@ -83,7 +84,7 @@ for _sid, _names in {
     "nds": ["Nintendo DS"], "n3ds": ["Nintendo 3DS"], "wii": ["Wii"], "switch": ["Switch"],
     "sms": ["Master System - Mark III", "Master System"], "gg": ["Game Gear"], "32x": ["32X"],
     "dreamcast": ["Dreamcast"], "saturn": ["Saturn"], "coleco": ["ColecoVision"], "intv": ["Intellivision"],
-    "a2600": ["Atari 2600", "2600"], "a7800": ["Atari 7800", "7800"], "pokemini": ["Pokemon Mini"],
+    "a2600": ["Atari 2600", "2600"], "a7800": ["Atari 7800", "7800"], "jaguar": ["Atari Jaguar", "Jaguar"], "pokemini": ["Pokemon Mini"],
     "vb": ["Virtual Boy"], "supervision": ["Supervision"], "ngp": ["Neo Geo Pocket", "Neo Geo Pocket Color"],
     "pce": ["PC Engine - TurboGrafx-16", "PC Engine"], "pc": ["Windows", "IBM PC and Compatibles", "DOS"],
 }.items():

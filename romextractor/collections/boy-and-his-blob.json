@@ -1,0 +1,57 @@
+{
+  "id": "boy-and-his-blob",
+  "title": "A Boy and His Blob (collection)",
+  "group": "Limited Run",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "boy and his blob",
+    "boy_and_his_blob"
+  ],
+  "expected": [
+    "Boy And His Blob",
+    "Rescue of Princess Blobette",
+    "FushigiNaBlobby"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Boy And His Blob.nes",
+      "crc": "EAF3472F",
+      "size": 262160,
+      "md5": "48b467e35f7a30a6dae472d0255db30f",
+      "sha1": "b221b123303843ec163c1be31fd6a9bd056fc46c",
+      "system": "nes"
+    },
+    {
+      "name": "Rescue of Princess Blobette.nes",
+      "crc": "A14997F8",
+      "size": 262160,
+      "md5": "ef7b6e1c17662797aa272076b4cd93e4",
+      "sha1": "3f6c5a2f0ed91049866b2a2e7ad5a2f4dbe29bd6",
+      "system": "nes"
+    },
+    {
+      "name": "Boy And His Blob.gb",
+      "crc": "526F43AD",
+      "size": 65536,
+      "md5": "6d9857f008022ec30769bb2546d88528",
+      "sha1": "1c5878171c27ffe9af05e4eb128ec68d0ec4c903",
+      "system": "gb"
+    },
+    {
+      "name": "FushigiNaBlobby.gb",
+      "crc": "62C684CD",
+      "size": 65536,
+      "md5": "16330bc60255413f6b76399f80ecb01b",
+      "sha1": "70c14513b10aac3cd11b49c7ee48c6f718fd57f9",
+      "system": "gb"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

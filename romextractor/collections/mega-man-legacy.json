@@ -1,0 +1,299 @@
+{
+  "id": "mega-man-legacy",
+  "title": "Mega Man Legacy Collection",
+  "group": "Capcom",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download), Nintendo 3DS",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "mega man legacy",
+    "megaman legacy",
+    "mega man_legacy"
+  ],
+  "expected": [
+    "Rockman (Japan) (En)",
+    "Mega Man (World) (Mega Man Legacy Collection)",
+    "Rockman 2 - Dr. Wily no Nazo (Japan)",
+    "Mega Man 2 (World) (Mega Man Legacy Collection)",
+    "Rockman 3 - Dr. Wily no Saigo! (Japan)",
+    "Mega Man 3 (World) (Mega Man Legacy Collection)",
+    "Rockman 4 - Aratanaru Yabou!! (Japan)",
+    "Mega Man 4 (World) (Mega Man Legacy Collection)",
+    "Rockman 5 - Blues no Wana! (Japan)",
+    "Mega Man 5 (World) (Mega Man Legacy Collection)",
+    "Rockman 6 - Shijou Saidai no Tatakai!! (Japan)",
+    "Mega Man 6 (World) (Mega Man Legacy Collection)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Rockman 1 (J).nes",
+      "crc": "77D3C5F8",
+      "size": 131088,
+      "md5": "31b6014705c24cc87dde2273278f1cd0",
+      "sha1": "a62f997da28e2776dc4fe7b6a32f9179e971e4c0",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 1 (U) (Legacy Collection).nes",
+      "crc": "B889DEEA",
+      "size": 131088,
+      "md5": "25c0027afe1f960d5f48878b272b677c",
+      "sha1": "fd7690e5ef2693fc30ec80062f7e4060e4fd33e5",
+      "system": "nes"
+    },
+    {
+      "name": "Rockman 2 (J).nes",
+      "crc": "EE7F1751",
+      "size": 262160,
+      "md5": "4c992bbddcc0702e531eb8c9dad78e53",
+      "sha1": "883ccf8256558b783bd3ac85492f9001cfdaa54d",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 2 (U) (Legacy Collection).nes",
+      "crc": "4072A491",
+      "size": 262160,
+      "md5": "8d2bd80a536a628725f56de750fa3aa9",
+      "sha1": "61fcaf303709f87df7ab1ae9a225b9934c9d2704",
+      "system": "nes"
+    },
+    {
+      "name": "Rockman 3 (J).nes",
+      "crc": "FCD80415",
+      "size": 393232,
+      "md5": "b24d6fb41b89a7575093ba27882ec018",
+      "sha1": "df033bec111bbd9466bc972cfabb79770bd27576",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 3 (U) (Legacy Collection).nes",
+      "crc": "7CBFC9BC",
+      "size": 393232,
+      "md5": "e7d60d6e1eb6ee8da8eae261466f87ec",
+      "sha1": "1e0d2578a3aa26320760f7ff04ef17c83873c727",
+      "system": "nes"
+    },
+    {
+      "name": "Rockman 4 (J).nes",
+      "crc": "9378FDB4",
+      "size": 524304,
+      "md5": "75e1d0a0b90c1099be6a650d5cd6e205",
+      "sha1": "8783fd948330a130ba2074f3dff435d479b6a19c",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 4 (U) (Legacy Collection).nes",
+      "crc": "6DB3D71F",
+      "size": 524304,
+      "md5": "96311ba196bb5ba1f59a2bd23215e76f",
+      "sha1": "fe3a72adfc1e0094c1655e11331530c1958c3e10",
+      "system": "nes"
+    },
+    {
+      "name": "Rockman 5 (J).nes",
+      "crc": "7E9259BF",
+      "size": 524304,
+      "md5": "a850e746c243b873c6e558605b378908",
+      "sha1": "1616c4b3b25b6dbb14eee506f0eca32e7e477f3b",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 5 (U) (Legacy Collection).nes",
+      "crc": "EBF521A2",
+      "size": 524304,
+      "md5": "f5d14b2570b1a715b63caf191c774b63",
+      "sha1": "f4c62aee99978484a1e9238c299addd1d4514eb0",
+      "system": "nes"
+    },
+    {
+      "name": "Rockman 6 (J).nes",
+      "crc": "4F7F15F5",
+      "size": 524304,
+      "md5": "d9a4eed8b3c13a6bd74b2e9d20385afb",
+      "sha1": "a1457985695066da2e3748eabaeb86e1adf78311",
+      "system": "nes"
+    },
+    {
+      "name": "Mega Man 6 (U) (Legacy Collection).nes",
+      "crc": "BEDE169E",
+      "size": 524304,
+      "md5": "d5f9c0eb0a2fb45d15965813b737b939",
+      "sha1": "8dd6ba340a1289c7e89fa54bf9065b4abaf64e19",
+      "system": "nes"
+    }
+  ],
+  "notes": "The six games are plain slices of Proteus.exe in the Steam build (no compression), which RomExtract cuts out and gives an iNES header. That layout is for the PC build only; the console builds are not described yet. RED-Project lists each game as a Japanese and a 'Legacy Collection' US version. Not yet checked against a real copy.",
+  "splices": [
+    {
+      "file": "Proteus.exe",
+      "size": 6083696,
+      "games": [
+        {
+          "name": "Rockman 1 (Japan)",
+          "system": "nes",
+          "crc": "E0141A24",
+          "size": 131088,
+          "header": "4E45531A080021000000000000000000",
+          "sections": [
+            [
+              "0x512230",
+              "0x20000"
+            ]
+          ]
+        },
+        {
+          "name": "Rockman 2 (Japan)",
+          "system": "nes",
+          "crc": "30B91650",
+          "size": 262160,
+          "header": "4E45531A100010000000000000000000",
+          "sections": [
+            [
+              "0x2F20F0",
+              "0x40000"
+            ]
+          ]
+        },
+        {
+          "name": "Rockman 3 (Japan)",
+          "system": "nes",
+          "crc": "07A6F576",
+          "size": 393232,
+          "header": "4E45531A101041000000000000000000",
+          "sections": [
+            [
+              "0x332130",
+              "0x60000"
+            ]
+          ]
+        },
+        {
+          "name": "Rockman 4 (Japan)",
+          "system": "nes",
+          "crc": "F9EE29F8",
+          "size": 524304,
+          "header": "4E45531A200041000000000000000000",
+          "sections": [
+            [
+              "0x392170",
+              "0x80000"
+            ]
+          ]
+        },
+        {
+          "name": "Rockman 5 (Japan)",
+          "system": "nes",
+          "crc": "9D01E44C",
+          "size": 524304,
+          "header": "4E45531A102040000000000000000000",
+          "sections": [
+            [
+              "0x4121B0",
+              "0x80000"
+            ]
+          ]
+        },
+        {
+          "name": "Rockman 6 (Japan)",
+          "system": "nes",
+          "crc": "AB1D7979",
+          "size": 524304,
+          "header": "4E45531A200040000000000000000000",
+          "sections": [
+            [
+              "0x4921F0",
+              "0x80000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 1 (USA)",
+          "system": "nes",
+          "crc": "2F4E0136",
+          "size": 131088,
+          "header": "4E45531A080021000000000000000000",
+          "sections": [
+            [
+              "0x2AEEB0",
+              "0x20000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 2 (USA)",
+          "system": "nes",
+          "crc": "9EB4A590",
+          "size": 262160,
+          "header": "4E45531A100010000000000000000000",
+          "sections": [
+            [
+              "0x8ED70",
+              "0x40000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 3 (USA)",
+          "system": "nes",
+          "crc": "7C81030B",
+          "size": 393232,
+          "header": "4E45531A101040000000000000000000",
+          "sections": [
+            [
+              "0xCEDB0",
+              "0x40000"
+            ],
+            [
+              "0x10EDB0",
+              "0x20000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 4 (USA)",
+          "system": "nes",
+          "crc": "89D1BB93",
+          "size": 524304,
+          "header": "4E45531A200040000000000000000000",
+          "sections": [
+            [
+              "0x12EDF0",
+              "0x80000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 5 (USA)",
+          "system": "nes",
+          "crc": "08669C51",
+          "size": 524304,
+          "header": "4E45531A102040000000000000000000",
+          "sections": [
+            [
+              "0x1AEE30",
+              "0x80000"
+            ]
+          ]
+        },
+        {
+          "name": "Mega Man 6 (USA)",
+          "system": "nes",
+          "crc": "5ABC7A12",
+          "size": 524304,
+          "header": "4E45531A200040000000000000000000",
+          "sections": [
+            [
+              "0x22EE70",
+              "0x80000"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

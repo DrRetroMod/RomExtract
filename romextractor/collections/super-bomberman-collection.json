@@ -1,0 +1,129 @@
+{
+  "id": "super-bomberman-collection",
+  "title": "Super Bomberman Collection",
+  "group": "Konami",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "super bomberman collection"
+  ],
+  "expected": [
+    "Bomberman (Japan) (En) (Super Bomberman Collection)",
+    "Bomberman II (Japan) (En) (Super Bomberman Collection)",
+    "Super Bomberman (Japan)",
+    "Super Bomberman (USA)",
+    "Super Bomberman 2 (Japan)",
+    "Super Bomberman 2 (USA)",
+    "Super Bomberman 3 (Japan)",
+    "Super Bomberman 3 (Europe)",
+    "Super Bomberman 4 (Japan)",
+    "Super Bomberman 4 (USA)",
+    "Super Bomberman 5 (Japan)",
+    "Super Bomberman 5 (USA)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Bomberman.nes",
+      "crc": "0344672E",
+      "size": 40976,
+      "md5": "e38d7f0a8e42e422e906b15f2329855b",
+      "sha1": "3dc81fe5ce50132d39b564991d94929f9b1ad390",
+      "system": "nes"
+    },
+    {
+      "name": "Bomberman 2.nes",
+      "crc": "506240E2",
+      "size": 131088,
+      "md5": "aefd486e8853b53295b42eca52da4e32",
+      "sha1": "a6b69a1f8a935339eb0237783e7d3afea138b25c",
+      "system": "nes"
+    },
+    {
+      "name": "Super Bomberman.jp.sfc",
+      "crc": "BD966092",
+      "size": 1048576,
+      "md5": "86f145861400641dd5631a26874779eb",
+      "sha1": "c0dedd43e6c6e97cae7415c6b884858e272f8848",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman.us.sfc",
+      "crc": "B9108D2A",
+      "size": 1048576,
+      "md5": "826d51b2028108cc8708dad3a8002187",
+      "sha1": "de47f8e7807940538044c3959f0bc21ed1fe6e2c",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 2.jp.sfc",
+      "crc": "89CDF520",
+      "size": 2097152,
+      "md5": "7e37f5583342b63b98664edf5d6a38e6",
+      "sha1": "c3b8f6ad9b8246b40107ce9652893fa1561d4221",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 2.us.sfc",
+      "crc": "1D03978A",
+      "size": 2097152,
+      "md5": "8a77e035ea41894c2f74217a1c3d1853",
+      "sha1": "724412b732d7563ed1ff1895a5d398e2235b8636",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 3.jp.sfc",
+      "crc": "896AF562",
+      "size": 2097152,
+      "md5": "ac27400022a5f707e580ce7bb8fa5930",
+      "sha1": "bfecb74044c7731a9c683e906a189bba9fdf86de",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 3.eu.sfc",
+      "crc": "9F40AAA3",
+      "size": 2097152,
+      "md5": "919eecb8b443e3948223a5f865819287",
+      "sha1": "53468092ddae3cdc922f89906ef6dd438a149e1f",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 4.jp.sfc",
+      "crc": "1B4B05C1",
+      "size": 4194304,
+      "md5": "a8d9fd0109c3ee2bdbd219819ad1eb09",
+      "sha1": "aef341bb6b79bee2d5fbbd52745e1dd273d48957",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 4.us.sfc",
+      "crc": "4DC7D0D3",
+      "size": 4194304,
+      "md5": "390fbd3349b4b763dbc365dab718f9cb",
+      "sha1": "38f4394986bd39fcbe32a722a3fe103ee6177d9b",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 5.jp.sfc",
+      "crc": "4834FBBD",
+      "size": 4194304,
+      "md5": "1e4b0a1905a949d4911a0d29b553e178",
+      "sha1": "8d91cfd67749b67e9e3b9f81f2d751aeb47390ba",
+      "system": "snes"
+    },
+    {
+      "name": "Super Bomberman 5.us.sfc",
+      "crc": "C25AB56A",
+      "size": 4194304,
+      "md5": "bf19b8012b3e43b111cc05f9481b72ae",
+      "sha1": "417d5ace7e51baafb69d20ce15ff0894d91c70c5",
+      "system": "snes"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

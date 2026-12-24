@@ -1,0 +1,13 @@
+{
+  "id": "evercade-cartridge",
+  "title": "Evercade cartridges",
+  "group": "Evercade",
+  "platform": "Evercade cartridge (dump)",
+  "source": "A dump of the cartridge's flash disk (.img / .bin), made with a cartridge reader or an EverSD in a Super Pocket",
+  "how": "An Evercade cartridge carries a small FAT disk with the emulator cores, one folder of games and artwork, and a launch script. Point RomExtract at the dump: the FAT disk (directly or through its partition table) is read and every file is searched for ROMs, which are matched by hash. Only the game files are kept.",
+  "needs": [],
+  "status": "untested",
+  "match": ["evercade"],
+  "expected": [],
+  "notes": "Based on community descriptions of the cartridge layout (one FAT16 partition, games in a game folder, with Amiga and arcade sets kept in their own folders). Not checked against a real cartridge dump. Arcade (MAME) sets on a cartridge are outside this app's scope."
+}

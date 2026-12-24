@@ -1,0 +1,13 @@
+{
+  "id": "nintendo-power-1998-cd",
+  "title": "Nintendo Power (1998, Japan) CD-ROM",
+  "group": "Nintendo",
+  "platform": "CD-ROM",
+  "source": "Disc image (.iso / .bin+.cue / .chd)",
+  "how": "The disc is an ordinary CD-ROM that holds retail SNES ROMs as files. Point RomExtract at the image: the file system is read and each ROM is matched by hash. ROMs that no database lists are kept as unverified.",
+  "needs": [],
+  "status": "untested",
+  "match": ["nintendo power"],
+  "expected": [],
+  "notes": "Listed by No-Intro's \"Official ROM dumps\" page as an internal disc with retail ROMs, with a Redump link. No database names its contents yet, so there is no checklist. Not checked against a real disc."
+}

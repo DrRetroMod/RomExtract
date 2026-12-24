@@ -1,0 +1,159 @@
+{
+  "id": "ngpc-selection-1",
+  "title": "Neo Geo Pocket Color Selection Vol. 1",
+  "group": "SNK",
+  "platform": "Nintendo Switch (store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "neo geo pocket color selection",
+    "ngpc selection"
+  ],
+  "expected": [
+    "Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana (Japan)",
+    "Crush Roller (World) (En,Ja)",
+    "Dark Arms - Beast Buster 1999 (World) (En,Ja)",
+    "Fatal Fury F-Contact - Pocket Fighting Series (World) (En,Ja)",
+    "King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja)",
+    "Last Blade, The - Beyond the Destiny (USA, Europe)",
+    "Metal Slug - 1st Mission (World) (En,Ja)",
+    "Metal Slug - 2nd Mission (World) (En,Ja)",
+    "Neo Turf Masters (World) (En,Ja)",
+    "Samurai Shodown_ 2 (JUE) [_]",
+    "SNK Gals' Fighters (Japan)",
+    "SNK Gals' Fighters (USA, Europe)",
+    "SNK vs. Capcom - The Match of the Millennium (World) (En,Ja)"
+  ],
+  "bios": [
+    "Neo Geo Pocket BIOS",
+    "Neo Geo Pocket Color BIOS"
+  ],
+  "known": [
+    {
+      "name": "Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana (Japan).ngc",
+      "crc": "12AFACB0",
+      "size": 2097152,
+      "md5": "2c7076bd626b8360f8d3834384323f30",
+      "sha1": "aa17bd65849707cf13ca4891df44200f58d13599",
+      "system": "ngpc"
+    },
+    {
+      "name": "Crush Roller (World) (En,Ja).ngc",
+      "crc": "F20FF9F2",
+      "size": 1048576,
+      "md5": "100f6086bbcd6bccd2ac6f79242f5a87",
+      "sha1": "b68e7f5f43d35feda39f0c46ebd6baadc942ac4f",
+      "system": "ngpc"
+    },
+    {
+      "name": "Dark Arms - Beast Buster 1999 (World) (En,Ja).ngc",
+      "crc": "6F353F34",
+      "size": 2097152,
+      "md5": "fe0e58d34d650ae5174ca03d3efc67b0",
+      "sha1": "727d8100fa7c4a39a6be9133bd903b868b4cc834",
+      "system": "ngpc"
+    },
+    {
+      "name": "Fatal Fury F-Contact - Pocket Fighting Series (World) (En,Ja).ngc",
+      "crc": "A9119B5A",
+      "size": 2097152,
+      "md5": "690a3397f20e31b2c4a2833f51670245",
+      "sha1": "ecfccd7e971d8e9d46b97aa05dc7eb61d69e16cd",
+      "system": "ngpc"
+    },
+    {
+      "name": "King of Fighters R-2 - Pocket Fighting Series (World) (En,Ja).ngc",
+      "crc": "47E490A2",
+      "size": 2097152,
+      "md5": "b361ed78f6126f94179dc69fe4c58781",
+      "sha1": "7f2257fe6f9b90292d0332c06b9d68bfaeb2ed08",
+      "system": "ngpc"
+    },
+    {
+      "name": "Last Blade, The - Beyond the Destiny (Europe).ngc",
+      "crc": "94FCFD1E",
+      "size": 2097152,
+      "md5": "83fa4cb3c629aa57c12f9cec52c5a53d",
+      "sha1": "b7df1e56bc47266b65226413095e38896b38da07",
+      "system": "ngpc"
+    },
+    {
+      "name": "Metal Slug - 1st Mission (World) (En,Ja).ngc",
+      "crc": "4FF91807",
+      "size": 2097152,
+      "md5": "4d3efef436c67d4f4e031951b97d64c8",
+      "sha1": "3540bb6efbbc4f37992d2a871b8d83b4fca0e76e",
+      "system": "ngpc"
+    },
+    {
+      "name": "Metal Slug - 2nd Mission (World) (En,Ja).ngc",
+      "crc": "AC549144",
+      "size": 4194304,
+      "md5": "a58f7c41cd9e6c96cd5b4b477f022570",
+      "sha1": "9c1a829d4678dd9c51fdfe30c76b7f9670311bfb",
+      "system": "ngpc"
+    },
+    {
+      "name": "Neo Turf Masters (World) (En,Ja).ngc",
+      "crc": "317A66D2",
+      "size": 2097152,
+      "md5": "e055837bb0e227c1ddc3e68b0aa89ae9",
+      "sha1": "d425bb812290b93a800032925d7be14f75820159",
+      "system": "ngpc"
+    },
+    {
+      "name": "ngp_bios.ngp",
+      "crc": "6232DF8D",
+      "size": 65536,
+      "md5": "d87d876c4391935c9d48ef352a3ff02d",
+      "sha1": "2f6429b68446536d8b03f35d02f1e98beb6460a0",
+      "system": "ngp",
+      "bios": true
+    },
+    {
+      "name": "ngpcbios.rom",
+      "crc": "6EEB6F40",
+      "size": 65536,
+      "md5": "3655aacebb43a963607d4cf821fc1301",
+      "sha1": "edc13192054a59be49c6d55f83b70e2510968e86",
+      "bios": true
+    },
+    {
+      "name": "Samurai Shodown_ 2 (JUE) [_].ngc",
+      "crc": "4F7FB156",
+      "size": 2097152,
+      "md5": "8d6a36acd3b171970d87d2fca6796a4a",
+      "sha1": "2ec4da369d3b91af15defa64429bd9daac7ee9b5",
+      "system": "ngpc"
+    },
+    {
+      "name": "SNK Gals' Fighters (Japan).ngc",
+      "crc": "6A9FFA47",
+      "size": 2097152,
+      "md5": "3540951dfdba4697ee5f9d8b9356c18b",
+      "sha1": "2f806c926a19b261c42e5a60d1ddd5d132ada942",
+      "system": "ngpc"
+    },
+    {
+      "name": "SNK Gals' Fighters (USA, Europe).ngc",
+      "crc": "B02C2BE7",
+      "size": 2097152,
+      "md5": "08922d2bdc6c80d56ddf50836ccad77c",
+      "sha1": "09a74b42ef9b63aca675aead5854512ad0b585a1",
+      "system": "ngpc"
+    },
+    {
+      "name": "SNK vs. Capcom - The Match of the Millennium (World) (En,Ja).ngc",
+      "crc": "B173030A",
+      "size": 4194304,
+      "md5": "dfea3ad9af4a631de6f97d86589b971e",
+      "sha1": "7629ea5520d3daee4ef658d4f4b48f45e17217ae",
+      "system": "ngpc"
+    }
+  ],
+  "notes": "Includes the Neo Geo Pocket and Pocket Color boot ROMs, collected as BIOS. Not yet checked against a real copy."
+}

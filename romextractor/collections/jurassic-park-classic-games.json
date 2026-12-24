@@ -1,0 +1,84 @@
+{
+  "id": "jurassic-park-classic-games",
+  "title": "Jurassic Park Classic Games Collection",
+  "group": "Limited Run",
+  "platform": "Nintendo Switch or PlayStation 5 (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "jurassic park classic"
+  ],
+  "expected": [
+    "jp1n",
+    "Jurassic Park (World) (Limited Run Games)",
+    "jp1s",
+    "jp1m",
+    "jp2s",
+    "Jurassic Park Part 2 - The Chaos Continues (World) (En,Fr,De,It) (Limited Run Games)",
+    "jp2m"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "jp1n.nes",
+      "crc": "9FE3FE12",
+      "size": 262160,
+      "md5": "bd9ad7116f352107ff5a5d80b6008857",
+      "sha1": "f452fbd862fd9bb7376175147bfd6ff6c1be3b74",
+      "system": "nes"
+    },
+    {
+      "name": "jp1g.gb",
+      "crc": "005E5E3F",
+      "size": 262144,
+      "md5": "2e9fa0faf7589fdb355427808ded931c",
+      "sha1": "fd5df64a376786d7bd287cadc2dc1ef66bfa637a",
+      "system": "gb"
+    },
+    {
+      "name": "jp1s.sfc",
+      "crc": "F6EF008E",
+      "size": 2097152,
+      "md5": "1203cc506ba2159ad29704f31311a032",
+      "sha1": "de9f07e375191b0e9ea60c7180a24e3f94039006",
+      "system": "snes"
+    },
+    {
+      "name": "jp1m.gen",
+      "crc": "29CF48DE",
+      "size": 2097152,
+      "md5": "830851664156354197fd9543b97a59ef",
+      "sha1": "067cab7bceaab25eeb9b44ad90f73ea8a9f9bf69",
+      "system": "md"
+    },
+    {
+      "name": "jp2s.sfc",
+      "crc": "B0882828",
+      "size": 2097152,
+      "md5": "19e50b031c296c43fbbbcebe66bd6633",
+      "sha1": "204a03c9b26793db19a4756725d9ed7cfdaf0ceb",
+      "system": "snes"
+    },
+    {
+      "name": "jp2g.gb",
+      "crc": "095C3D47",
+      "size": 262144,
+      "md5": "d6cb91d1abe2a3ee95a5f12c05161663",
+      "sha1": "09c1bd947fc57fd49354c0b30cd8cc13a4a5ef22",
+      "system": "gb"
+    },
+    {
+      "name": "jp2m.gen",
+      "crc": "926FFA86",
+      "size": 2097152,
+      "md5": "3e1582234a21f250375a3d222f6d03ed",
+      "sha1": "bca8ddb200a224529d2357e693af222a875e3e5f",
+      "system": "md"
+    }
+  ],
+  "notes": "Not yet checked against a real copy."
+}

@@ -175,8 +175,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Makai Toushi SaGa (WonderSwan Color) | Generic | |
 | Neo Geo CD | Out of scope | |
-| Nintendo Power (Japan, 1998 internal CD-ROM; SNES retail ROMs) | Generic | Listed by No-Intro with a Redump link. Untried. |
-| Evercade cartridges (Namco, Sunsoft, Turrican, Rare Collection 1 and others) | Not covered yet | No-Intro says they probably hold emulated ROMs. Format unknown. |
+| Nintendo Power (Japan, 1998 internal CD-ROM; SNES retail ROMs) | Module | Module with no checklist (no database names the contents). The disc's file system is read by the ISO9660 unpacker. Untried on a real disc. |
+| Evercade cartridges (Namco, Sunsoft, Turrican, Rare Collection 1 and others) | Module | A cartridge dump is a FAT disk; the new FAT/MBR unpacker reads it (checked against a macOS-made FAT16 image, not a real cartridge). Arcade sets on a cartridge are out of scope. |
 | PS Vita, PS4/PS5/Xbox One/Series (Rare Replay, MediEvil, Cotton Saturn Tribute and others) | Generic | Only once the game files are decrypted. |
 
 ## 18. Nintendo Switch
@@ -188,11 +188,15 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Super Mario 3D All-Stars, NWC: NES Edition, Fire Emblem Shadow Dragon, Pokémon FireRed/LeafGreen | Generic | |
 | Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Darius, Toaplan, S-Tributes, Namco Museum Archives 1–2, SNK 40th Anniversary, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
 | Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Disney Afternoon, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Snow Bros, Clock Tower, Last Ninja, Sega Ages, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
-| Castlevania Anniversary Collection, Castlevania Advance Collection, Castlevania Dominus Collection, Contra Anniversary Collection | Generic | Switch, PS4 and Xbox One releases. On RED-Project. Needs decrypted game files; untried. |
-| Mega Man Legacy Collection 1–2, Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection 1–2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Executable offsets for some are in the README. Untried. |
-| TMNT: The Cowabunga Collection, Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur, Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
-| Neo Geo Pocket Color Selection Vol. 1 and 2 | Generic | Switch release. Handheld games, not arcade. Untried. |
-| Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Generic | Switch, PS4 and Xbox One releases. Some compressed variants are not yet extractable per the toolbox. Untried. |
+| Castlevania Anniversary Collection, Castlevania Advance Collection, Contra Anniversary Collection | Module | Switch, PS4 and Xbox One releases. Checklists and hashes from RED-Project; the M2 archive reader already covers `alldata.bin`. The Advance ROMs come out without sound, and restoring it needs third-party patches that can't be shipped. Untried on a real copy. |
+| Castlevania Dominus Collection | Generic | No module yet. |
+| Mega Man Legacy Collection 1 (Steam build) | Module | `Proteus.exe` is cut into six NES games (Japanese and US) with iNES headers added; the table is checked for size and overlap by tests. Not checked against a real executable. |
+| Mega Man Legacy Collection 2, Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection 1–2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Untried. |
+| Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur | Module | Checklists and hashes from RED-Project. Jaguar ROMs are now recognised by hash (new Atari Jaguar system). Untried on a real copy. |
+| TMNT: The Cowabunga Collection, Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
+| Neo Geo Pocket Color Selection Vol. 1 | Module | Plain files; the BIOS names are in the module. Untried on a real copy. |
+| Neo Geo Pocket Color Selection Vol. 2 | Generic | No module yet. |
+| Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Module | Set 1 is plain files and Set 2 is `.pak`, which the existing PSCD reader handles. Hashes and checklist from RED-Project; Gold Edition variants may need more work. Untried on a real copy. |
 | Nintendo Classics / Switch Online | Out of scope | |
 
 ## 19. Older PC and Mac releases

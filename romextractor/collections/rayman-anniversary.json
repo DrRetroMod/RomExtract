@@ -1,0 +1,94 @@
+{
+  "id": "rayman-anniversary",
+  "title": "Rayman 30th Anniversary Edition",
+  "group": "Ubisoft",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "rayman anniversary",
+    "rayman 30th",
+    "rayman_anniversary"
+  ],
+  "expected": [
+    "Rayman_SLUS00005_SCEA_EN_patched",
+    "Rayman (Europe) (Proto)",
+    "Rayman (World)",
+    "Rayman_Jag_Proto",
+    "Rayman (USA) (En,Fr,De,Es,It,Nl)",
+    "Rayman Advance (USA) (En,Fr,De,Es,It)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Rayman_SLUS00005_SCEA_EN_patched.bin",
+      "crc": "EAB3D724",
+      "size": 619255728,
+      "md5": "b01baa120903025f07e64a50454b572b",
+      "sha1": "c24e6bb3a9304f1f4efb9cf038719f4c82d10919"
+    },
+    {
+      "name": "rayman_prototype.sfc",
+      "crc": "366D9177",
+      "size": 1048576,
+      "md5": "d613e071ddd175a39d674c07579dcd4d",
+      "sha1": "cc97835e5789e6b708cadf6d7213ac0bae5716e9",
+      "system": "snes"
+    },
+    {
+      "name": "Rayman (1995) (UBI Soft).jag",
+      "crc": "A9F8A00E",
+      "size": 4194304,
+      "md5": "c0ebfa0c65145bc59ca3bad632d85a39",
+      "sha1": "d22912992fd966365a1221886e0fc5303ef04a59",
+      "system": "jaguar"
+    },
+    {
+      "name": "Rayman_Jag_Proto.jag",
+      "crc": "6AC6ACF5",
+      "size": 2088960,
+      "md5": "0a5372fd4da20a0b9286213185f1f5a8",
+      "sha1": "e9e181ca7d8e6aaa8183944fc8294edbcd36c614",
+      "system": "jaguar"
+    },
+    {
+      "name": "cgb_boot.bin",
+      "crc": "87D2B4F9",
+      "size": 2304,
+      "md5": "6b68be48dab6a7298a8c07e00c136b4e",
+      "sha1": "9884b972110a63c9e86fb3bd241bd2e39ca82bb9",
+      "system": "bios",
+      "bios": true
+    },
+    {
+      "name": "dmg_boot.bin",
+      "crc": "4942F9D4",
+      "size": 256,
+      "md5": "60f1d849a435e9053b8ac0fd5776804a",
+      "sha1": "da853c8102acfff6b8e5a973ce0cd181f3dbb709",
+      "system": "bios",
+      "bios": true
+    },
+    {
+      "name": "gbc_rayman.gbc",
+      "crc": "EDA12F0D",
+      "size": 4194304,
+      "md5": "b941941050fc32406eca4733926a3779",
+      "sha1": "5a6999c0ca4be80a6259664fdffbc79fd4bb1ed6",
+      "system": "gbc"
+    },
+    {
+      "name": "rayman_advance.gba",
+      "crc": "8ABA5AB8",
+      "size": 8388608,
+      "md5": "616f80f482ade86d88021b41587aa600",
+      "sha1": "ff8a41c781735d2b4fe6cde65e82fb5a68f77f8b",
+      "system": "gba"
+    }
+  ],
+  "notes": "Includes a PlayStation disc image that RED-Project marks as patched, so it may not match Redump. Not yet checked against a real copy."
+}

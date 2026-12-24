@@ -1,0 +1,47 @@
+{
+  "id": "bubsy-two-fur",
+  "title": "Bubsy Two-Fur",
+  "group": "Atari",
+  "platform": "Nintendo Switch, PlayStation 4 or Xbox One (physical or store download)",
+  "source": "Game files (Switch XCI/NSP, or decrypted install folder)",
+  "how": "Add the game's files: a Switch XCI/NSP (decrypted with your own console keys), or an install folder from another console that you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash. Hashes from RED-Project.",
+  "needs": [
+    "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
+  ],
+  "status": "untested",
+  "match": [
+    "bubsy two-fur",
+    "bubsy two fur",
+    "bubsy_two"
+  ],
+  "expected": [
+    "bubsy_0",
+    "Bubsy in - Claws Encounters of the Furred Kind (World) (Steam)",
+    "Bubsy II (World) (Steam)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "bubsy_0",
+      "crc": "A0F1EA97",
+      "size": 262144,
+      "md5": "bd40d25691872d6324b5cae99a90ba0e",
+      "sha1": "ebca69fde1658b9f197acc1b5d12e621ccea3b6a"
+    },
+    {
+      "name": "bubsy_1",
+      "crc": "C19F0876",
+      "size": 2097152,
+      "md5": "8cba8604cf93352dbf518592f67204c1",
+      "sha1": "e6bad5b0708b16d898ba3fe848baa5451824f3aa"
+    },
+    {
+      "name": "bubsy_2",
+      "crc": "9582F89F",
+      "size": 2097152,
+      "md5": "b7dcd461c6c7e97e4254daf0888b27c3",
+      "sha1": "1f4cb2040b793179d5ba219d366363816558306b"
+    }
+  ],
+  "notes": "The three games are stored without file extensions (bubsy_0, bubsy_1, bubsy_2). Not yet checked against a real copy."
+}
