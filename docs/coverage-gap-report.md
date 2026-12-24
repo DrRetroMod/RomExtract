@@ -56,8 +56,8 @@ Removed by rule 3 (PC-store only): Videopac Collection 1, Raiden Legacy, R-Type/
 
 ## Open decisions
 - **Arcade collections** (Namco Museum, Capcom Classics, Taito Legends, Midway Arcade Treasures, SNK): rule 5. Decided out: they go to the separate Neo Geo extractor.
-- **Evercade**: absent from coverage.md. In scope as a physical cartridge; needs investigation.
-- **coverage.md section 20** and the PC modules (Intellivision Collection, Activision Action Pack, Smash Pack PC): check each against rule 3.
+- **Evercade**: now has a module and checklist; format read by the new FAT reader.
+- **coverage.md section 20** and the PC modules: reviewed. The PC-disc modules are physical releases and stay; the PC-store-only Intellivision Collection module was removed.
 
 ## Reverse direction: coverage.md has things the online lists lack
 Sega Ages 2500 line, PSP PC Engine Best Collection, Kunio-kun / Hudson Best Collection

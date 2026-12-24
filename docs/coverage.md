@@ -239,11 +239,11 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 ## 20. Modern PC releases
 
-Under scope rule 3, rows here are in scope only where the game also has a console or physical release. Rows that are PC-store only need review; the Intellivision Collection module predates the rule.
+Under scope rule 3, rows here are in scope only where the game also has a console or physical release. Reviewed 2026-12-24: the PC-disc modules (Activision Action Pack, Atari 80, Sega Classic Gold, Smash Pack 1 and 2) are physical releases and stay; the PC-store-only Intellivision Collection module was removed. For the list below, the generic scan works on any copy, but a title counts as covered only where it also has a console release.
 
 | Game | Status | Notes |
 |---|---|---|
-| Intellivision Collection | Module | |
+| Intellivision Collection of Classic Games | Out of scope | PC-store only (the same games are in Intellivision Lives!, which is covered). Module removed. |
 | Super 3D Noah's Ark, Jim Power, Legend, Iron Commando, Dorke and Ymp, River City Girls Zero, Demons of Asteborg, Astebros, Snow Bros, Earnest Evans, Clock Tower Rewind, Rendering Ranger R2, Return of Double Dragon, Double Dragon Advance, Glover, Justice Ninja Casey, Feudal Bros, Psycho Dream, Griffin, Scurge: Hive, Dino Land, Final Zone, Traysia, Marron's Day, Sunsoft Is Back!, Route-16 Turbo, Abarenbou Tengu & Zombie Nation, Gargoyles Remastered, Top Racer | Generic | Most of these ship the ROM as a plain file. |
 | Tomba! 2 | Generic | PS1 disc image. |
 | Arcade releases and individual Neo Geo releases | Out of scope | |
