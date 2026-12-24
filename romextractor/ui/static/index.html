@@ -133,6 +133,7 @@ td.mono{font-family:var(--mono);font-size:11.5px}
 .exp{columns:2;column-gap:24px;margin:0;padding:0;list-style:none}
 @media (max-width:1050px){.exp{columns:1}}
 .exp li{break-inside:avoid;padding:3px 0;display:flex;gap:7px;align-items:baseline}
+.sub{margin:16px 0 4px;font-size:14px}.sub .muted{font-weight:400}.sub-hint{margin:0 0 6px}
 .exp li .m{color:var(--muted);font-size:11px}
 .tick{width:16px;flex:none;text-align:center}
 .tick.y{color:var(--ok)}.tick.n{color:var(--muted)}
@@ -469,6 +470,17 @@ function mark(k){return `<span class="tick ${k}" role="img" aria-label="${MARKS[
 const markOf=r=>mark(isMatch(r)?"y":"a");
 const detailOf=r=>[r.label||"",r.reference||"",...(r.limitations||[])].filter(Boolean).join(" · ");
 const editionSystem={nes:"NES",fds:"Famicom Disk System",gbamb:"GBA multiboot"};
+// ROMs that came out of a collection but match no No-Intro / Redump entry: listed apart, each with why.
+const isBios=i=>i.kind==="bios"||i.system==="bios";
+const isUntitled=i=>!isBios(i)&&i.additional&&i.found&&!i.matched&&i.verification!=="verified";
+function untitledWhy(i){
+  if(i.limitations&&i.limitations.length)return "";   // its own note already says what is different
+  return "Found in the collection but matches no known dump: a modified, demo, test or not yet catalogued copy";
+}
+function biosWhy(i){
+  if(!i.found||i.matched||i.verification==="verified")return "";
+  return (i.limitations&&i.limitations.length)?"":"Matches no known dump, so it may be modified";
+}
 function contentsRow(item, preview){
   const notes=[];
   if(item.system)notes.push(editionSystem[item.system]||item.system.toUpperCase());
@@ -480,7 +492,9 @@ function contentsRow(item, preview){
     notes.push(preview?"Not found in preview":"Not extracted");
     if(item.elsewhere!=null)notes.push(item.elsewhere?"available from "+gameNames([item.elsewhere])[0]:"available from an unknown source");
   }
-  if(item.additional)notes.push("additional");
+  if(item.additional&&!item.untitled)notes.push("additional");
+  if(item.untitled)notes.push(untitledWhy(item));
+  if(isBios(item))notes.push(biosWhy(item));
   const variants=(item.variants||[]).map(v=>v.file+" · "+detailOf(v));
   for(const copy of item.copies||[])variants.push("Original copy · "+(copy.path||copy.sha1));
   const details=variants.length?`<details><summary>Related copies (${variants.length})</summary>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
@@ -489,7 +503,9 @@ function contentsRow(item, preview){
 }
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
-  const items=cv?cv.contents:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
+  const all=cv?cv.contents:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
+  const untitled=all.filter(isUntitled).map(i=>Object.assign({},i,{untitled:true})),bios=all.filter(isBios),main=all.filter(i=>!isBios(i)&&!isUntitled(i)),items=all;
+  const section=(title,list,hint)=>list.length?`<h3 class="sub">${title} <span class="muted">· ${list.length}</span></h3>${hint?`<p class="hint sub-hint">${hint}</p>`:""}<ul class="exp">${list.map(item=>contentsRow(item,cv&&cv.preview)).join("")}</ul>`:"";
   const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?` <span class="badge ${v.result=="partial"?"partial":"supported"}">tested${v.found?" · "+esc(v.found):""}</span>`:' <span class="muted">not tested yet</span>'}</li>`).join("");
   const progress=[];
   if(cv){
@@ -509,7 +525,10 @@ function openColl(id){
      ${vers?`<details><summary>Versions (${(c.versions||[]).length})</summary><ul class="needs">${vers}</ul></details>`:""}
      <div class="row"><button class="btn primary" onclick="show('extract')">Scan this game…</button><span class="hint">Defined in <code>${esc(c.file)}</code>${c.builtin?"":" (your collection)"}</span></div></div>
    ${items.length?`<div class="card"><h2>Contents ${progress.length?`<span class="muted" style="font-weight:400">· ${progress.join(" · ")} ${cv.preview?"found in preview":"extracted"}</span>`:""}</h2>
-     <ul class="exp">${items.map(item=>contentsRow(item,cv&&cv.preview)).join("")}</ul></div>`:""}`;
+     ${section("ROMs",main)}
+     ${section("BIOS and boot ROMs",bios,"Files a console or emulator needs to start games: BIOS dumps, boot ROMs and chips such as the Sonic 2 lock-on patch ROM. They are saved as found.")}
+     ${section("Unidentified ROMs",untitled,"These came out of this game but match no No-Intro or Redump entry, so they have no official title. They are saved in the Unverified folder, exactly as found. Common reasons: the game changed the ROM, it is a demo or test build, or nobody has catalogued it yet.")}
+     </div>`:""}`;
   show("collection");
 }
 
