@@ -231,6 +231,24 @@ class Scanner:
         except OSError:
             return False
 
+    OUTPUT_MARKERS = ("extraction-report.json", "romextract-manifest.json")
+
+    @classmethod
+    def _holds_output(cls, folder: str) -> bool:
+        """A folder RomExtract saved to (this scan's or an earlier one's): its own results are never games."""
+        return any(os.path.isfile(os.path.join(folder, m)) for m in cls.OUTPUT_MARKERS)
+
+    def _inside_output(self, path: str) -> bool:
+        d = os.path.dirname(os.path.abspath(path))
+        for _ in range(12):
+            if self._holds_output(d) or (self.out_dir and os.path.normcase(d) == os.path.normcase(self.out_dir)):
+                return True
+            parent = os.path.dirname(d)
+            if parent == d:
+                break
+            d = parent
+        return False
+
     def scan_paths(self, paths: List[str]):
         self.inputs_total = len(paths)
         self.ctx.clear_stale_temp()
@@ -245,6 +263,9 @@ class Scanner:
             self.ctx.clear_temp()
 
     def _scan_input(self, p: str):
+        if self._inside_output(os.path.join(p, "x") if os.path.isdir(p) else p) and os.path.exists(p):
+            self.log("Skipping %s: it is RomExtract's own output, not a game" % p)
+            return
         if os.path.isdir(p):
             def unreadable(e):
                 self.ctx.warn("Can't read %s: %s%s" % (e.filename or p, e.strerror or e, (
@@ -252,7 +273,8 @@ class Scanner:
                     if sys.platform == "darwin" and isinstance(e, PermissionError) else "")))
             for root, dirs, files in os.walk(p, onerror=unreadable):
                 dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-                for d in [d for d in dirs if self._is_output(os.path.join(root, d))]:
+                for d in [d for d in dirs if self._is_output(os.path.join(root, d))
+                          or self._holds_output(os.path.join(root, d))]:
                     self.log("Skipping the output folder %s" % os.path.join(root, d))
                     dirs.remove(d)
                 for fn in sorted(files):

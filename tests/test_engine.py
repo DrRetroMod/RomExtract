@@ -7,6 +7,7 @@ import io
 import hashlib
 import json
 import os
+import shutil
 import plistlib
 import random
 import struct
@@ -717,6 +718,28 @@ class Saving(unittest.TestCase):
         return sorted(os.path.relpath(os.path.join(r, f), root or self.out)
                       for r, _d, fs in os.walk(root or self.out) for f in fs
                       if f not in ("romextract-manifest.json", "romextract-manifest.txt", "romextract.dat", "unmatched.csv"))
+
+    def test_its_own_output_is_never_a_game(self):
+        """An earlier scan's output folder (any name, anywhere) is skipped, as a folder or as a file inside one."""
+        game, data = self.rom(0)
+        earlier = os.path.join(self.dir, "games", "Old Output")      # inside the scanned folder, another name
+        os.makedirs(os.path.join(earlier, "Sega - Mega Drive"))
+        _, saved = self.rom(1)                                  # a real game, saved there earlier
+        with open(os.path.join(earlier, "Sega - Mega Drive", "Saved.md"), "wb") as f:
+            f.write(saved)
+        shutil.rmtree(os.path.join(self.dir, "games", "game1"))
+        with open(os.path.join(earlier, "extraction-report.json"), "w") as f:
+            f.write("{}")
+        sc = self.scanner()
+        sc.scan_paths([os.path.dirname(game)])                  # the folder that holds both
+        self.assertEqual(len(sc.found), 1)
+        self.assertTrue(any("Old Output" in l and "Skipping" in l for l in self.lines))
+        sc2 = self.scanner()
+        sc2.scan_paths([os.path.join(earlier, "Sega - Mega Drive", "Saved.md")])   # a file inside it
+        self.assertEqual(len(sc2.found), 0)
+        sc3 = self.scanner()
+        sc3.scan_paths([earlier])                               # the folder itself
+        self.assertEqual(len(sc3.found), 0)
 
     def test_saved_after_each_game(self):
         paths = [self.rom(i)[0] for i in range(3)]
