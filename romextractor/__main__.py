@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from . import VERSION_LABEL
@@ -20,6 +21,7 @@ def main(argv=None):
 
     gn = sub.add_parser("gba-nes", help="research: look for NES games inside GBA Classic NES / Famicom Mini dumps")
     gn.add_argument("inputs", nargs="+")
+    gn.add_argument("--extract", metavar="DIR", help="also write the NES program found in Classic NES Series carts (as found, unverified)")
 
     sc = sub.add_parser("scan", help="scan files/folders and extract verified ROMs")
     sc.add_argument("inputs", nargs="+")
@@ -144,6 +146,14 @@ def main(argv=None):
             for h in hits:
                 print("%s: %s (%s at 0x%X, CRC32 %s)" % (path, h["name"], h["how"], h["offset"], h["crc"]))
             found += len(hits)
+            if a.extract:
+                for c in gba_nes.classic(rom)[:1]:
+                    os.makedirs(a.extract, exist_ok=True)
+                    name = os.path.splitext(os.path.basename(path))[0] + " (NES program, as found).bin"
+                    with open(os.path.join(a.extract, name), "wb") as out:
+                        out.write(c["body"])
+                    print("%s: wrote %s (%s at 0x%X)" % (path, name, c["how"], c["offset"]))
+                    found += 1
             if not hits:
                 print("%s: no NES game found in the layouts this probe knows" % path)
         return 0 if found else 1

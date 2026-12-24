@@ -71,7 +71,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Classic NES Series | Needs work | The NES games are converted to a GBA-specific layout, not stored as NES ROMs. Checked on all 11 carts. `python3 -m romextractor gba-nes DUMP.gba` probes a dump for raw, LZ77 and run-length NES data and reports only hash matches (experimental, not in scans yet). |
+| Classic NES Series | Needs work | The game is one stream in a custom LZ compression (decoder worked out from the cart's own start-up code). It decodes to the NES program, but Nintendo patched each game for the GBA (about 150 of Excitebike's 24,576 bytes differ), so it doesn't match No-Intro's NES dumps and has no iNES header. `python3 -m romextractor gba-nes --extract DIR CART.gba` writes the program as found (experimental, not in scans yet). Where the stream sits is exact for some carts and a best guess for others. |
 | Famicom Mini series (incl. the Disk System titles) | Needs work | Same converted layout. The Famicom Mini FDS BIOS (CRC `6C1BCC70`) is recognised when found. |
 | Hudson Best Collection 1–6, Kunio-kun Nekketsu Collection 1–2, Jajamaru Jr. Denshouki | Generic | Vaiski's romextract has extraction scripts for these (GPL-3.0, not used here). Not yet a module. |
 | Metroid: Zero Mission | Needs work | The NES Metroid is in the cart but rearranged; RomExtract keeps it as an unverified 128 KB file. |

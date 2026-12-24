@@ -1,17 +1,22 @@
-"""Probe for NES / Famicom games inside Game Boy Advance cartridges.
+"""NES / Famicom games inside Game Boy Advance cartridges.
 
-The Classic NES Series and Famicom Mini carts are said to hold their games in
-a GBA-specific layout rather than as iNES files, and nobody has documented it.
-This module does not claim to know that layout. It looks for the likeliest
-ways such a layout would hide a game and reports what hashes to a No-Intro NES
-entry, so a real cart dump shows which guess (if any) is right:
+Classic NES Series and Famicom Mini carts keep the game as one compressed
+stream, with a small table in the cart header area telling the loader where
+it is. Worked out from the cart's own start-up code (no source existed):
 
-  * the data stored as it is (headerless PRG+CHR), at any 4-byte offset;
-  * the same data wrapped in the GBA BIOS compression types: LZ77 (0x10) and
-    run-length (0x30).
+  * The loader scans the ROM, 4 bytes at a time, for the word 0x040000D4
+    (a literal for the DMA registers). Call that offset `ip`.
+  * The game's stream starts at `ip + 4 * u16[ip - 10]` and the emulator's own
+    stream starts at the ROM address stored at `ip + 4`.
+  * The stream is a byte-oriented LZ: a flag byte read MSB first, a set bit is
+    one literal byte, a clear bit is a match of two bytes `b0 b1`. The offset
+    is `((b0 & 15) << 8 | b1) + 1`; the length is `(b0 >> 4) + 2`, or when
+    `b0 < 16`, a third byte `n` follows and the length is `n + 18`.
+  * The output is the PRG then CHR data with no iNES header, so the header is
+    rebuilt by `nesheader` and the result accepted only when it matches a
+    No-Intro CRC.
 
-A candidate counts only when `nesheader.rebuild` reaches a No-Intro CRC, so
-nothing unverified is ever reported as a hit.
+Other layouts (raw, BIOS LZ77, run-length) are still probed as before.
 """
 from __future__ import annotations
 
@@ -83,12 +88,62 @@ def rle(data: bytes, pos: int) -> Optional[bytes]:
     return bytes(out[:size])
 
 
+def classic_lz(data: bytes, pos: int, end: int) -> Optional[bytes]:
+    """Decode the Classic NES Series stream from `pos` until the source reaches `end`."""
+    out = bytearray()
+    try:
+        while pos < end:
+            flags = data[pos]
+            pos += 1
+            for bit in range(7, -1, -1):
+                if pos >= end:
+                    break
+                if flags >> bit & 1:
+                    out.append(data[pos])
+                    pos += 1
+                else:
+                    b0, b1 = data[pos], data[pos + 1]
+                    pos += 2
+                    if b0 >= 0x10:
+                        length = (b0 >> 4) + 2
+                    else:
+                        length = data[pos] + 0x12
+                        pos += 1
+                    offset = ((b0 & 0xF) << 8 | b1) + 1
+                    if offset > len(out):
+                        return None
+                    for _ in range(length):
+                        out.append(out[-offset])
+    except IndexError:
+        return None
+    return bytes(out)
+
+
+def classic_stream(rom: bytes) -> Optional[Tuple[int, int]]:
+    """(start, end) of the game's compressed stream, from the loader's table."""
+    for ip in range(0x10, min(len(rom) - 8, 0x2000), 4):
+        if rom[ip:ip + 4] == b"\xd4\x00\x00\x04":
+            start = ip + 4 * int.from_bytes(rom[ip - 10:ip - 8], "little")
+            end = int.from_bytes(rom[ip + 4:ip + 8], "little") - 0x08000000
+            if 0 < start < end <= len(rom):
+                return start, end
+            return None
+    return None
+
+
 def _targets(db) -> List:
     return [e for es in db.by_crc.values() for e in es if e.system == "nes" and e.crc is not None]
 
 
 def candidates(rom: bytes) -> Iterator[Tuple[str, int, bytes]]:
     """(how, offset, body) for every plausible NES body in a GBA ROM."""
+    span = classic_stream(rom)
+    if span:
+        body = classic_lz(rom, *span)
+        if body:
+            # The stream may end in padding: try every whole-bank length.
+            for size in range(len(body) // 0x2000 * 0x2000, MIN_BODY - 1, -0x2000):
+                yield "Classic NES Series LZ", span[0], body[:size]
     for pos in range(0, len(rom) - 4, 4):
         for how, fn in (("LZ77", lz77), ("RLE", rle)):
             if rom[pos] == (0x10 if how == "LZ77" else 0x30):
@@ -110,3 +165,38 @@ def probe(rom: bytes, db) -> List[dict]:
             hits.append({"name": hit[0].name, "how": how, "offset": pos, "size": len(hit[1]),
                          "crc": "%08X" % hit[0].crc, "data": hit[1]})
     return hits
+
+
+def _vectors_ok(body: bytes, prg: int) -> bool:
+    nmi, reset, irq = (int.from_bytes(body[prg - 6 + i:prg - 4 + i], "little") for i in (0, 2, 4))
+    return min(nmi, reset, irq) >= 0x8000 and len({nmi, reset, irq}) > 1 and reset != 0xFFFF
+
+
+def classic(rom: bytes) -> List[dict]:
+    """The NES program inside a Classic NES Series cart, as found.
+
+    Nintendo patched these games for the GBA (a few hundred bytes differ from
+    the NES releases), so the result rarely matches No-Intro's NES dumps and
+    should be kept as unverified. Where the loader's table points at the
+    stream the offset is exact; otherwise every 4-byte position is tried and a
+    stream counts only when it decodes cleanly and its PRG ends in plausible
+    NES vectors. Experimental: some carts put the stream elsewhere.
+    """
+    found = []
+    span = classic_stream(rom)
+    starts = [(span[0], span[1], "table")] if span and span[0] > 0x200 else []
+    for start, end, how in starts:
+        body = classic_lz(rom, start, end)
+        for prg in (16384, 32768, 65536, 131072, 262144):
+            if body and prg <= len(body) and _vectors_ok(body, prg):
+                found.append({"how": how, "offset": start, "prg": prg, "body": body})
+                break
+    if not found:
+        for start in range(0x118, len(rom) - 8, 4):
+            body = classic_lz(rom, start, min(len(rom), start + 0x9000))
+            if body and len(body) >= 16384:
+                for prg in (16384, 32768, 65536, 131072):
+                    if prg <= len(body) and _vectors_ok(body, prg):
+                        found.append({"how": "scan", "offset": start, "prg": prg, "body": body})
+                        break
+    return found

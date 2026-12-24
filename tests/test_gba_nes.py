@@ -49,3 +49,16 @@ class GbaNes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClassicLz(unittest.TestCase):
+    def test_literals_and_matches(self):
+        # flags 0b11100000: three literals, then matches; first match: offset 3, length 3+? (b0=0x10 -> len 3)
+        src = bytes([0b11100000, 1, 2, 3, 0x10, 0x02, 0x00]) + bytes([0xFF]) * 4
+        from romextractor import gba_nes
+        self.assertEqual(gba_nes.classic_lz(src, 0, 6), bytes([1, 2, 3, 1, 2, 3]))
+
+    def test_extended_length(self):
+        from romextractor import gba_nes
+        src = bytes([0b10000000, 7, 0x00, 0x00, 4])   # literal 7, then offset 1, length 4+18
+        self.assertEqual(gba_nes.classic_lz(src, 0, 5), bytes([7]) * 23)
