@@ -9,13 +9,14 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Generic** | No module. The scanner still finds ROMs if they are stored whole, or inside a container it can open (zip, 7z, Yaz0/Yay0, RARC, U8, CPK, AFS, NitroFS, UnityFS, M2 archives and more), and names them by No-Intro hash. Untried. |
 | **Needs work** | The ROMs are stored in a converted or custom-compressed form that nobody has documented yet. |
 | **Not ROMs** | The games are rewritten ports or reimplementations; there is no original ROM inside. |
-| **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-store-only releases). |
+| **Not covered yet** | In scope, but no module and no known extraction method. Needs investigation. |
+| **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-storefront-only releases). |
 
 ## Scope
 
 1. **In:** games with a physical release (disc, cartridge, CD-ROM) that embeds other games' ROMs.
 2. **In:** digital releases sold only on console stores (Nintendo eShop, PlayStation Store, Xbox store/XBLA).
-3. **Out:** compilations sold only on PC stores (Steam, Epic, GOG, Amazon, Mac App Store, Battle.net). A title that also has a console or physical release is in scope through that release.
+3. **Out:** games whose only source is a digital PC storefront: files installed by Steam, Epic, GOG, Amazon, the Mac App Store or Battle.net. It is the store that rules a game out, not the PC. A PC disc or disc image (Sega Mega Drive Classic Collection – Gold Edition, Atari: 80 Classic Games, Sega Smash Pack) is in scope. A game that also has a console or physical release is in scope through that release, and only that release. If RomExtract would be reading the store's build, it's out even when you own a boxed copy (Atari Vault).
 4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
 5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
 6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game, and unverified ROMs with valid headers (they may be builds No-Intro lacks).
@@ -174,6 +175,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Makai Toushi SaGa (WonderSwan Color) | Generic | |
 | Neo Geo CD | Out of scope | |
+| Nintendo Power (Japan, 1998 internal CD-ROM; SNES retail ROMs) | Generic | Listed by No-Intro with a Redump link. Untried. |
+| Evercade cartridges (Namco, Sunsoft, Turrican, Rare Collection 1 and others) | Not covered yet | No-Intro says they probably hold emulated ROMs. Format unknown. |
 | PS Vita, PS4/PS5/Xbox One/Series (Rare Replay, MediEvil, Cotton Saturn Tribute and others) | Generic | Only once the game files are decrypted. |
 
 ## 18. Nintendo Switch
@@ -183,8 +186,13 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch), partial | 10 of 11. |
 | Animal Crossing: New Horizons | Generic | The FDS BIOS variants are recognised by CRC if found. |
 | Super Mario 3D All-Stars, NWC: NES Edition, Fire Emblem Shadow Dragon, Pokémon FireRed/LeafGreen | Generic | |
-| Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Darius, Toaplan, S-Tributes and other arcade collections | Out of scope | |
+| Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Darius, Toaplan, S-Tributes, Namco Museum Archives 1–2, SNK 40th Anniversary, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
 | Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Disney Afternoon, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Snow Bros, Clock Tower, Last Ninja, Sega Ages, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
+| Castlevania Anniversary Collection, Castlevania Advance Collection, Castlevania Dominus Collection, Contra Anniversary Collection | Generic | Switch, PS4 and Xbox One releases. On RED-Project. Needs decrypted game files; untried. |
+| Mega Man Legacy Collection 1–2, Mega Man X Legacy Collection 1–2, Battle Network Legacy Collection 1–2, Zero/ZX Legacy Collection, Star Force Legacy Collection | Generic | Switch and PS4 releases. Executable offsets for some are in the README. Untried. |
+| TMNT: The Cowabunga Collection, Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur, Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
+| Neo Geo Pocket Color Selection Vol. 1 and 2 | Generic | Switch release. Handheld games, not arcade. Untried. |
+| Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Generic | Switch, PS4 and Xbox One releases. Some compressed variants are not yet extractable per the toolbox. Untried. |
 | Nintendo Classics / Switch Online | Out of scope | |
 
 ## 19. Older PC and Mac releases

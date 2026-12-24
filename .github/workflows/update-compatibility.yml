@@ -1,0 +1,56 @@
+name: Update compatibility tracker
+
+# When a module is added, changed or marked tested, rebuild the tracker repo
+# (DrRetroMod/RomExtract-Compatibility) from it.
+# Needs a repository secret COMPAT_TOKEN: a fine-grained token with
+# "Contents: read and write" on the tracker repo only.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "romextractor/collections/**"
+      - ".github/workflows/update-compatibility.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: update-compatibility
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out RomExtract (full history and tags, for "Module since")
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: ROM Extractor
+
+      - name: Check out the tracker
+        uses: actions/checkout@v4
+        with:
+          repository: DrRetroMod/RomExtract-Compatibility
+          token: ${{ secrets.COMPAT_TOKEN }}
+          path: RomExtract-Compatibility
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild
+        working-directory: RomExtract-Compatibility
+        run: python3 tools/build.py --romextract "../ROM Extractor"
+
+      - name: Commit and push if anything changed
+        working-directory: RomExtract-Compatibility
+        run: |
+          git config user.name "DrRetroMod"
+          git config user.email "DrRetroMod@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Tracker already up to date"; exit 0; fi
+          v=$(cat games/.synced)
+          git commit -m "Synced with RomExtract $v"
+          git push
