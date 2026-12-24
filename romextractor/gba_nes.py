@@ -225,9 +225,9 @@ def ines_header(prg: int, chr_: int, mapper: int, vertical: bool = True) -> byte
 def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
     """The NES program inside a Classic NES Series cart, as found.
 
-    Nintendo patched these games for the GBA (a few hundred bytes differ from
-    the NES releases), so the result rarely matches No-Intro's NES dumps and
-    should be kept as unverified. Every copy of the loader's literal
+    The result matches none of No-Intro's NES dumps so far (whether the games
+    were changed for the GBA or only come from another region is not known), so
+    it is kept as unverified. Every copy of the loader's literal
     (0x040000D4) carries a 16-bit count at -10 bytes; `ip + 4 * count` is
     where a stream starts. A stream counts only when it decodes cleanly and
     its PRG ends in plausible NES vectors. The length comes from the loader's
