@@ -28,7 +28,7 @@ the docs, not by running scans, so "missing" means "not named in coverage.md", n
 2. **In:** digital releases sold only on console stores (Nintendo eShop, PlayStation Store, Xbox store/XBLA).
 3. **Out:** compilations sold only on PC stores (Steam, Epic, GOG, Amazon, Mac App Store, Battle.net). A title that also has a console or physical release is in scope through that release.
 4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
-5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
+5. **Out:** arcade/MAME sets. Decided 2026-12-24: they belong in the user's separate Neo Geo extractor, which they may expand to arcade later. Console games inside arcade compilations stay in scope.
 6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game (listed in that game's own row and module, not on a page of their own), and unverified ROMs with valid headers (they may be builds No-Intro lacks).
 7. **Not ROMs:** rewritten ports and reimplementations are listed as such but not extracted.
 
@@ -55,7 +55,7 @@ Physical or physical-capable (worth adding as Generic / Needs work / Out of scop
 Removed by rule 3 (PC-store only): Videopac Collection 1, Raiden Legacy, R-Type/R-Type II, Mortal Kombat: Legacy Kollection, Atari Vault, Irem Arcade Hits, the Steam-only builds of Mega Man/Disney/etc. Mini consoles removed by rule 4.
 
 ## Open decisions
-- **Arcade collections** (Namco Museum, Capcom Classics, Taito Legends, Midway Arcade Treasures, SNK): rule 5. They are the largest physical-media family and could become their own module.
+- **Arcade collections** (Namco Museum, Capcom Classics, Taito Legends, Midway Arcade Treasures, SNK): rule 5. Decided out: they go to the separate Neo Geo extractor.
 - **Evercade**: absent from coverage.md. In scope as a physical cartridge; needs investigation.
 - **coverage.md section 20** and the PC modules (Intellivision Collection, Activision Action Pack, Smash Pack PC): check each against rule 3.
 

@@ -18,7 +18,7 @@ What RomExtract does for each game on the preservation master list. Test results
 2. **In:** digital releases sold only on console stores (Nintendo eShop, PlayStation Store, Xbox store/XBLA).
 3. **Out:** games whose only source is a digital PC storefront: files installed by Steam, Epic, GOG, Amazon, the Mac App Store or Battle.net. It is the store that rules a game out, not the PC. A PC disc or disc image (Sega Mega Drive Classic Collection – Gold Edition, Atari: 80 Classic Games, Sega Smash Pack) is in scope. A game that also has a console or physical release is in scope through that release, and only that release. If RomExtract would be reading the store's build, it's out even when you own a boxed copy (Atari Vault).
 4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
-5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
+5. **Out:** arcade/MAME sets. Decided 2026-12-24: they belong in the user's separate Neo Geo extractor, which they may expand to arcade later. Console games inside arcade compilations stay in scope.
 6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game (listed in that game's own row and module, not on a page of their own), and unverified ROMs with valid headers (they may be builds No-Intro lacks).
 7. **Not ROMs:** rewritten ports and reimplementations are listed as such but not extracted.
 
