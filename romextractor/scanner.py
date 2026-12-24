@@ -439,7 +439,7 @@ class Scanner:
         others only the parts and join them as you play. A joined game on the
         disc is used as it is. For the rest, rebuild the combination (S&K + game
         [+ S&K's 256 KB Sonic 2 patch ROM]) and keep it when it matches a known dump."""
-        if not self.fix["reconstruct"]:
+        if not self.fix["reconstruct"] or self._is_lock_on_dump(self._current):
             return
         md = [f for f in new if f.system == "md" or (f.data[0x100:0x104] == b"SEGA" and len(f.data) >= 0x40000)]
         sk = [f for f in md if b"SONIC & KNUCKLES" in f.data[0x120:0x1D0].upper() and len(f.data) >= 0x200000]
@@ -1216,6 +1216,8 @@ class Scanner:
             if self._current not in self.parents:
                 self.parents[self._current] = name
             return
+        if status != "bios" and self._is_lock_on_dump(self._current):
+            return          # a lock-on dump is one joined game: its halves are not extractions
         bios = None
         if entry and status == "bios" and bios_mod.EDITED in entry.name:
             limitations = ["The collection modified this BIOS"]
@@ -1305,6 +1307,11 @@ class Scanner:
                            changes=["Derived (an extra file; the BIOS as found is saved too): %s" % how])
         self.progress({"file": self._current, "files": self.stats["files"],
                        "found": len(self.found), "last": f.to_dict()})
+
+    def _is_lock_on_dump(self, current: str) -> bool:
+        """Is the scanned file itself a Sonic & Knuckles lock-on combination (one joined game)? Only its
+        lock-on cartridge ROM is kept (as a BIOS); the games in it are already in the dump."""
+        return "lock-on" in (self.parents.get(current) or "").lower()
 
     def _is_parent(self, data: bytes, blob: Blob, changes) -> bool:
         """Is this the scanned game itself, rather than something found in it?"""
