@@ -14,7 +14,7 @@ What RomExtract does for each game on the preservation master list. Test results
 
 ## Where we are (0.0.18, 2026-12-24)
 
-79 collection modules ship with the app. 21 rows are **Tested** against a real copy; every module added since 0.0.17 is untried, because no copy of those games was available to scan. New in this release: readers for FAT disk images, Switch executables (NSO) and zips inside them, Atari Jaguar support, loose boot ROMs named by a module (`bios_files`), and BIOS and boot ROMs now listed with the game that carries them.
+82 collection modules ship with the app. 24 rows are **Tested** against a real copy; every module added since 0.0.17 is untried, because no copy of those games was available to scan. New in this release: readers for FAT disk images, Switch executables (NSO) and zips inside them, Atari Jaguar support, loose boot ROMs named by a module (`bios_files`), and BIOS and boot ROMs now listed with the game that carries them.
 
 | Status | Rows below |
 |---|---|
@@ -100,6 +100,9 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Game | Status | Notes |
 |---|---|---|
 | Classic NES Series | Works | All 12 carts tested (each a No-Intro verified dump), each giving its complete NES program; module `classic-nes-series`. Start, end and size are read from the cart's own loader record. The six two-player carts hold three program images and only the last contains the game. Zelda II keeps its CHR apart, uncompressed, as two sets of GBA tiles; both are converted back without loss and saved. The programs are GBA editions, not the NES dumps: graphics redrawn for the 160-line screen, new copyright text, and in Bomberman, Castlevania, Metroid, Zelda and Zelda II some instructions replaced by opcode `$42`, a call into the cart's emulator. The iNES header is added (mapper and mirroring from the original NES board). In Mesen all boot; Castlevania's title is garbled and Super Mario Bros. freezes on its title, because its sprite 0 now points at a blank tile. FCEUmm stops at `$42`. `python3 -m romextractor gba-nes --extract DIR CART.gba` does the same on its own. |
+| 2 Games in 1 – Scooby-Doo! Mystery Mayhem + Cyber Chase (Europe) | **Tested** | Module `gba-2-games-in-1`. Mystery Mayhem: exact No-Intro match once the header the menu replaced is put back. Cyber Chase: its 4,415 addresses are moved back by 4 MB. On its own it gave the same picture and sound in mGBA as on the cart, into the first level, but it isn't an exact dump, so it's saved unverified. |
+| Crash & Spyro Super Pack Volumes 1–3 (Europe) | **Tested** | All six games run on their own in mGBA, saved unverified. The Spyro games keep the compilation's header, because their original title isn't on the cart. The Crash games have their addresses moved back, and the calls the publisher added to the save code taken out. Compared with the cart for 50 seconds: Crash 2 identical; Nitro Kart differs in single picture frames; Crash Fusion in single picture frames and about 12 frames of sound, cause not found. Later parts weren't played. |
+| Other multi-game GBA carts | Generic | Split the same way. The first game is set to start itself; the others are kept as found until a module marks them as confirmed. Untried. |
 | Famicom Mini series (incl. the Disk System titles) | Needs a dump to test | Expected to use the Classic NES Series loader, so the cartridge titles (01–20) should extract, with a guessed mapper for titles not in the Classic NES Series. The Disk System titles (21–30) probably hold disk data and need their own work. The Famicom Mini FDS BIOS (CRC `6C1BCC70`) is recognised when found. |
 | Hudson Best Collection 1–6, Kunio-kun Nekketsu Collection 1–2, Jajamaru Jr. Denshouki | Generic | Vaiski's romextract has extraction scripts for these (GPL-3.0, not used here). Not yet a module. |
 | Metroid: Zero Mission | Needs work | The NES Metroid is in the cart but rearranged; RomExtract keeps it as an unverified 128 KB file. |
@@ -195,6 +198,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
+| Mega Games 6 (Europe, Mega Drive) | **Tested** | Module `mega-games`. All six games (Super Hang-On, Columns, World Cup Italia '90, Golden Axe, Streets of Rage, The Revenge of Shinobi) run on their own, saved unverified: none is an exact dump. Addresses, video copy commands and sound banks are moved back to the start of a cartridge; three games get their start-up table, and two of those a header, made again. In Genesis Plus GX each matched the cart in picture and sound for 90 seconds at several button timings. Later parts weren't played. Golden Axe's address list was checked against a separate dump of the original. |
+| Other Mega Games carts | Generic | Split the same way if their menu works alike; only the first game is made to run, the others are kept as found. Untried. |
 | Makai Toushi SaGa (WonderSwan Color) | Generic | |
 | Neo Geo CD | Out of scope | |
 | Nintendo Power (Japan, 1998 internal CD-ROM; SNES retail ROMs) | Module | Module with no checklist (no database names the contents). The disc's file system is read by the ISO9660 unpacker. Untried on a real disc. |

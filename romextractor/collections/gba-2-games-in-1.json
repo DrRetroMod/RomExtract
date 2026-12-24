@@ -1,0 +1,153 @@
+{
+  "id": "gba-2-games-in-1",
+  "title": "2 Games in 1 and Super Packs (GBA)",
+  "group": "Nintendo",
+  "platform": "Game Boy Advance cartridge",
+  "source": "Cartridge dump (.gba)",
+  "how": "Add your cartridge dump (.gba, or a .zip of it). Each game on the cart is saved as a ROM of its own.",
+  "needs": [],
+  "status": "partial",
+  "match": [
+    "2 games in 1",
+    "crash & spyro super",
+    "spyro superpack",
+    "crash superpack"
+  ],
+  "expected": [
+    "Scooby-Doo! - Mystery Mayhem (Europe) (En,Fr,De)",
+    "Scooby-Doo and the Cyber Chase (USA, Europe)",
+    "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)",
+    "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)",
+    "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)",
+    "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)",
+    "Spyro Fusion (Europe) (En,Fr,De,Es,It)",
+    "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)"
+  ],
+  "bios": [],
+  "versions": [
+    {
+      "label": "Scooby-Doo! Mystery Mayhem + Cyber Chase (Europe)",
+      "ids": [
+        "BCVP"
+      ],
+      "expected": [
+        "Scooby-Doo! - Mystery Mayhem (Europe) (En,Fr,De)",
+        "Scooby-Doo and the Cyber Chase (USA, Europe)"
+      ],
+      "tested": true,
+      "notes": "Mystery Mayhem is an exact No-Intro match. Cyber Chase is saved unverified; it was played in mGBA to the first level.",
+      "result": "partial"
+    },
+    {
+      "label": "Crash & Spyro Super Pack Volume 1 (Europe)",
+      "ids": [
+        "B5AP"
+      ],
+      "expected": [
+        "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)",
+        "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)"
+      ],
+      "tested": true,
+      "result": "partial",
+      "notes": "Season of Ice and Crash Bandicoot 2 run, both unverified. In mGBA, Crash 2 on its own gave the same picture and sound as on the cart, into the first level."
+    },
+    {
+      "label": "Crash & Spyro Super Pack Volume 2 (Europe)",
+      "ids": [
+        "B52P"
+      ],
+      "expected": [
+        "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)",
+        "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)"
+      ],
+      "tested": true,
+      "result": "partial",
+      "notes": "Season of Flame and Crash Nitro Kart run, both unverified. In mGBA, Nitro Kart on its own gave the same sound as on the cart, and the same picture but for single frames, through the menus and the opening story."
+    },
+    {
+      "label": "Crash & Spyro Super Pack Volume 3 (Europe)",
+      "ids": [
+        "B53P"
+      ],
+      "expected": [
+        "Spyro Fusion (Europe) (En,Fr,De,Es,It)",
+        "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)"
+      ],
+      "tested": true,
+      "result": "partial",
+      "notes": "Spyro Fusion and Crash Bandicoot Fusion run, both unverified. In mGBA, Crash Fusion on its own matched the cart in picture and sound but for a few frames, through the opening story."
+    }
+  ],
+  "cart_games": {
+    "BCVP": [
+      {
+        "name": "Scooby-Doo! - Mystery Mayhem"
+      },
+      {
+        "name": "Scooby-Doo and the Cyber Chase",
+        "move": true
+      }
+    ],
+    "B5AP": [
+      {
+        "name": "Spyro - Season of Ice"
+      },
+      {
+        "name": "Crash Bandicoot 2 - N-Tranced",
+        "move": true
+      }
+    ],
+    "B52P": [
+      {
+        "name": "Spyro 2 - Season of Flame"
+      },
+      {
+        "name": "Crash Nitro Kart",
+        "move": true
+      }
+    ],
+    "B53P": [
+      {
+        "name": "Spyro Fusion"
+      },
+      {
+        "name": "Crash Bandicoot Fusion",
+        "move": true
+      }
+    ]
+  },
+  "repairs": [
+    {
+      "crc": "DA94C751",
+      "patch": [
+        [0, 46],
+        [1, 0],
+        [2, 0],
+        [161, 67],
+        [162, 79],
+        [163, 79],
+        [164, 66],
+        [165, 89],
+        [167, 65],
+        [168, 89],
+        [169, 72],
+        [170, 69],
+        [171, 77],
+        [173, 77],
+        [174, 77],
+        [189, 38]
+      ],
+      "why": "the cart's menu replaced the game's header"
+    }
+  ],
+  "notes": "The first game on these carts has the compilation's header; the second was rebuilt to run from the middle of the cart, so its addresses have to be moved back. Carts not listed here are split the same way.",
+  "inexact": {
+    "Scooby-Doo and the Cyber Chase (USA, Europe)": "its addresses are moved back to the start of a cartridge. It plays, but something else was edited too, so it isn't an exact dump",
+    "Spyro - Season of Ice (Europe) (En,Fr,De,Es,It)": "saved with the compilation's title and code in its header, because the original ones aren't on the cart. It runs, but isn't an exact dump",
+    "Crash Bandicoot 2 - N-Tranced (Europe) (En,Fr,De,Es,It,Nl)": "its addresses are moved back to the start of a cartridge. The cart has no list of them, so some may be wrong. It plays, but isn't an exact dump",
+    "Spyro 2 - Season of Flame (Europe) (En,Fr,De,Es,It)": "saved with the compilation's title and code in its header, because the original ones aren't on the cart. It runs, but isn't an exact dump",
+    "Crash Nitro Kart (Europe) (En,Fr,De,Es,It,Nl)": "its addresses are moved back to the start of a cartridge. The cart has no list of them, so some may be wrong. It plays, but isn't an exact dump",
+    "Spyro Fusion (Europe) (En,Fr,De,Es,It)": "saved with the compilation's title and code in its header, because the original ones aren't on the cart. It runs, but isn't an exact dump",
+    "Crash Bandicoot Fusion (Europe) (En,Fr,De,Es,It)": "its addresses are moved back to the start of a cartridge. The cart has no list of them, so some may be wrong. It plays, but isn't an exact dump"
+  }
+}

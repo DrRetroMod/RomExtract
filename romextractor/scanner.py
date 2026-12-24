@@ -17,7 +17,7 @@ from . import bios as bios_mod
 from . import codecs
 from . import discs
 from . import releases
-from . import containers, detect, nesheader, snesaudio
+from . import containers, detect, gba_multi, md_multi, nesheader, snesaudio
 from .blob import Blob, BytesBlob, FileBlob, SliceBlob, TempFileBlob
 from .crypto import Keyring
 from .db import Entry, HashDB, is_reference, not_no_intro as _not_no_intro
@@ -53,6 +53,12 @@ SKIP_EXT = {"nus3bank", "brstm", "bcstm", "bfstm", "png", "jpg", "jpeg", "gif", 
 
 
 BIOS_SEARCH_LIMIT = 64 << 20
+
+
+def _skipped(ext: str, start) -> bool:
+    """Not worth opening, judged by its extension. ".md" is a Mega Drive ROM as well as a text
+    file, so there `start()`, its first bytes, decides: text has no zero bytes."""
+    return ext in SKIP_EXT and not (ext == "md" and b"\0" in start())
 
 
 
@@ -353,12 +359,15 @@ class Scanner:
             except Exception as e:
                 self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
             return
-        if ext in SKIP_EXT or os.path.basename(path).startswith("."):
+        if os.path.basename(path).startswith("."):
             return
         try:
-            if os.path.getsize(path) < 16:
+            if ext in SKIP_EXT and ext != "md" or os.path.getsize(path) < 16:
                 return
             fb = FileBlob(path, name)
+            if _skipped(ext, lambda: fb.read(0, 0x200)):
+                fb.close()
+                return
         except OSError as e:
             self.log("Cannot read %s: %s" % (path, e))
             return
@@ -448,7 +457,7 @@ class Scanner:
         if self.cancelled.is_set() or depth > MAX_DEPTH or blob.size < 16:
             return
         self.stats["blobs"] += 1
-        if depth and blob.ext in SKIP_EXT:
+        if depth and _skipped(blob.ext, lambda: blob.read(0, 0x200)):
             return
         before = len(self.found)
 
@@ -469,6 +478,10 @@ class Scanner:
         if 0x8000 <= blob.size <= 16 << 20 and (blob.ext in ("rom", "sfc") or getattr(blob, "sound", None)) \
                 and self._split_sound(blob):
             return
+        if 2 * gba_multi.MIN_GAME <= blob.size <= 32 << 20 and blob.read(4, 16) == gba_multi.LOGO:
+            self._split_gba(blob)
+        if 0x100000 <= blob.size <= 8 << 20 and blob.read(0x100, 4) == b"SEGA":
+            self._split_md(blob)
         if blob.size <= WHOLE_LIMIT and self._identify_whole(blob):
             # Big cartridges can carry other ROMs (e.g. Pokemon Stadium holds
             # a Game Boy boot ROM for its emulator), so still look inside.
@@ -589,6 +602,98 @@ class Scanner:
             what += "; %s could not be%s" % (format(st["missing"], ","), "" if sound[1] else
                                              " (the loop table, a .var file, wasn't with the game)")
         return out, what
+
+    def _split_gba(self, blob: Blob):
+        """The games of a "2 Games in 1" cart, each as a ROM of its own."""
+        data = blob.data()
+        games = gba_multi.split(data)
+        if not games:
+            return
+        blob.gba_games = {g.base for g in games}        # not reported again by the header search
+        known = next((m.cart_games[games[0].code] for m in self.modules
+                      if games[0].code in getattr(m, "cart_games", {})), [])
+        self.log("  %d games on this cart" % len(games))
+        for n, g in enumerate(games):
+            info = known[n] if len(known) == len(games) else {}
+            found = data[g.base:g.base + g.size]
+            title = info.get("name") or ("Game 1" if n == 0 else "%s %s" % (g.title, g.code))
+            piece = blob.slice(g.base, g.size, "game %d" % (n + 1))
+            fixed, e, changes, original, _ = self._normalise(found, self.db.lookup(found))
+            if e is not None:
+                self._emit(fixed, e.system or "gba", "verified", e, piece, changes=changes, original=original)
+                continue
+            limits = []
+            if n == 0:
+                new = gba_multi.first_game(found)
+                what = "Start address in the header set to the game instead of the cart's menu (4 bytes)"
+                limits.append("The header still has the compilation's title and game code, because the "
+                              "original ones aren't on the cart")
+                as_is = "It opens the cart's menu, not the game, so it won't run on its own"
+            else:
+                new, moved, hooked = gba_multi.relocate(found, g.base, data[max(0, g.base - 0x100):g.base]) \
+                    if info.get("move") else (None, 0, 0)
+                what = "%s addresses moved back by %s, from the game's place in the cart to the start of a " \
+                       "cartridge" % (format(moved, ","), _human(g.base))
+                if hooked:
+                    what += "; %d calls the publisher added to the save code taken out" % hooked
+                if new and len(new) > len(found):
+                    what += "; filled up to %s" % _human(len(new))
+                limits.append("The cart has no list of the game's addresses, so they were worked out. "
+                              "Some may be wrong or missed")
+                as_is = "Its addresses are set for its place in the cart, so it won't run on its own"
+            e = self.db.lookup(new) if new and self.fix["fix_edits"] else None
+            if e is None and not self.include_unverified:
+                continue
+            if new and self.fix["fix_edits"]:
+                self._emit(new, "gba", "verified" if e else "unverified", e, piece, title,
+                           changes=[what], original=found, limitations=[] if e else limits)
+            else:
+                self._emit(found, "gba", "unverified", None, piece, title, limitations=[as_is],
+                           changes=changes + (["Kept as found (undoing known edits is off)"] if new and not changes else []))
+
+    def _split_md(self, blob: Blob):
+        """The games of a Mega Games cart, each as a ROM of its own."""
+        data = blob.data()
+        games = md_multi.split(data)
+        if not games:
+            return
+        blob.md_games = {g.base for g in games if g.base}
+        crc = "%08X" % (zlib.crc32(data) & 0xFFFFFFFF)
+        known = next((m.cart_games[crc] for m in self.modules if crc in getattr(m, "cart_games", {})), [])
+        self.log("  %d games on this cart" % len(games))
+        for n, g in enumerate(games):
+            info = known[n] if len(known) == len(games) else {}
+            found = data[g.base:g.base + g.size]
+            title = info.get("name") or "Game %d" % (n + 1)
+            piece = blob.slice(g.base, g.size, "game %d" % (n + 1))
+            offsets = lambda k: [int(x, 16) for x in info.get(k, "").split()]
+            made = md_multi.rebuild(data, g, offsets("add"), offsets("skip"), title) \
+                if g.base == 0 or info.get("move") else None
+            new, moved, chips, vectors = made or (None, 0, 0, False)
+            what, limits = [], []
+            if moved:
+                what.append("%s addresses moved back by %s, from the game's place in the cart to the start of a "
+                            "cartridge" % (format(moved + chips, ","), _human(g.base)))
+                limits.append("The cart has no list of the game's addresses, so they were worked out. "
+                              "Some may be wrong or missed")
+            if vectors:
+                what.append("Start-up table (256 bytes) made again from the cart's menu")
+            if vectors and g.base:
+                what.append("Header (256 bytes) made again, because the cart leaves it out")
+                limits.append("The header isn't the original one")
+            elif vectors:
+                limits.append("The header is the compilation's, because the original one isn't on the cart")
+            as_is = "Its addresses are set for its place in the cart, so it won't run on its own" if g.base \
+                else "It opens the cart's menu, not the game, so it won't run on its own"
+            e = self.db.lookup(new) if new and self.fix["fix_edits"] else None
+            if e is None and not self.include_unverified:
+                continue
+            if new and self.fix["fix_edits"]:
+                self._emit(new, "md", "verified" if e else "unverified", e, piece, title,
+                           changes=what, original=found, limitations=[] if e else limits)
+            else:
+                self._emit(found, "md", "unverified", None, piece, title, limitations=[as_is],
+                           changes=["Kept as found (undoing known edits is off)"] if new else [])
 
     def _split_sound(self, blob: Blob) -> bool:
         """SNES games from Nintendo's Virtual Console keep their sound samples in
@@ -1002,6 +1107,9 @@ class Scanner:
             return
         if not cand.strong or not self.include_unverified or systems[0] in HEADERLESS:
             return
+        if cand.base in getattr(blob, "gba_games", ()) and systems[0] == "gba" \
+                or cand.base in getattr(blob, "md_games", ()) and systems[0] == "md":
+            return                          # saved already, as a game of a multi-game cart
         size = cand.size_hint if cand.size_hint and cand.size_hint <= len(window) else \
             _fallback_size(window, cand.base == 0)
         data = window[:size]

@@ -69,6 +69,10 @@ class Collection:
         #   "patch": [[offset, original byte], ...],
         #   "fill": [[start, end (inclusive), byte], ...], "why": "..."}]
         self.repairs = d.get("repairs", [])
+        # Multi-game carts, by the cart's game code (GBA) or CRC32 (Mega Drive): {"BCVP": [{"name": ...}, ...]}, one per game
+        # in cart order. "move": true once a copy with its addresses moved back has been seen to play.
+        # Mega Drive also: "add" and "skip", offsets (hex) that md_multi.addresses misses or wrongly takes for one.
+        self.cart_games = d.get("cart_games", {})
         self.hints = d.get("hints", {})
         self.notes = d.get("notes", "")
         # Games that come out but can't match the original dump: {expected name: why}

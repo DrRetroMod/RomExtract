@@ -1,0 +1,87 @@
+{
+  "id": "mega-games",
+  "title": "Mega Games (Mega Drive)",
+  "group": "Sega",
+  "platform": "Mega Drive cartridge",
+  "source": "Cartridge dump (.md, .bin or .gen)",
+  "how": "Add your cartridge dump (.md, .bin or .gen, or a .zip of it). Each game on the cart is saved as a ROM of its own.",
+  "needs": [],
+  "status": "partial",
+  "match": [
+    "mega games",
+    "megagames"
+  ],
+  "expected": [
+    "Super Hang-On (Europe) (En,Ja) (Rev A)",
+    "Columns (USA, Europe)",
+    "World Cup Italia '90 (Europe)",
+    "Golden Axe (World) (Rev A)",
+    "Streets of Rage (World) (Rev A)",
+    "Revenge of Shinobi, The (USA, Europe) (Rev B)"
+  ],
+  "bios": [],
+  "versions": [
+    {
+      "label": "Mega Games 6 (Europe)",
+      "ids": [
+        "GM MK-1188"
+      ],
+      "expected": [
+        "Super Hang-On (Europe) (En,Ja) (Rev A)",
+        "Columns (USA, Europe)",
+        "World Cup Italia '90 (Europe)",
+        "Golden Axe (World) (Rev A)",
+        "Streets of Rage (World) (Rev A)",
+        "Revenge of Shinobi, The (USA, Europe) (Rev B)"
+      ],
+      "tested": true,
+      "result": "partial",
+      "notes": "All six games run on their own, saved unverified. In Genesis Plus GX each gave the same picture and sound as on the cart for 90 seconds, into the game itself. Later parts weren't played."
+    }
+  ],
+  "cart_games": {
+    "B66FB80D": [
+      {
+        "name": "Super Hang-On"
+      },
+      {
+        "name": "Columns",
+        "move": true,
+        "add": "5134 513c 5144",
+        "skip": "1a94 1aae"
+      },
+      {
+        "name": "World Cup Italia '90",
+        "move": true,
+        "skip": "2a2ee"
+      },
+      {
+        "name": "Golden Axe",
+        "move": true,
+        "add": "1944 33b0 5210 13d8a 13e3a 13f6e 25e2e 25e32 35308 3530e 35312 3ee56 3ee8a 3ee8e 3eea2",
+        "skip": "15ce 1620 1662 175c 1c08 5682 568c 58a2 a140 173a0 37a26 398d2 3a232 3a274 3a876 3c1fa 3d9d8 43a1e 53e2e 56a82 576ca 59b60 723a8 732fc 79ffe 7a030 7a03a"
+      },
+      {
+        "name": "Streets of Rage",
+        "move": true,
+        "add": "1ed0 b740 b780 3f684",
+        "skip": "3f912 73c66"
+      },
+      {
+        "name": "Revenge of Shinobi, The",
+        "move": true,
+        "add": "ce70 d30a 300de 711e4",
+        "skip": "10d7e 10e26 10e60 10eb8 10ef0 10f24 10f5c 10f9a 10fa4 111d0 111dc 13800 138aa 13b9a 13ba6 1d7fc 21bda 24998 249c2 249cc 249dc 249e6 24d12 3c55c 3c584 3d126 3d18e 3d1d6 3db16 6b4fe 70d60 70de2 710a2 710ae"
+      }
+    ]
+  },
+  "notes": "Every game but the first was rebuilt to run from its place in the cart, so its addresses have to be moved back. Super Hang-On, Columns and World Cup Italia '90 also lost their start-up table, which is made again from the cart's menu. Other Mega Games carts are split the same way if their menu works alike, and their games kept as found; none has been tried.",
+  "inexact": {
+    "Super Hang-On (Europe) (En,Ja) (Rev A)": "its start-up table is made again from the cart's menu, and the header is the compilation's, because the original ones aren't on the cart. It plays the same as on the cart, but isn't an exact dump",
+    "Columns (USA, Europe)": "its addresses are moved back to the start of a cartridge, and its start-up table and header, which the cart leaves out, are made again. It plays the same as on the cart, but isn't an exact dump",
+    "World Cup Italia '90 (Europe)": "its addresses are moved back to the start of a cartridge, and its start-up table and header, which the cart leaves out, are made again. It plays the same as on the cart, but isn't an exact dump",
+    "Golden Axe (World) (Rev A)": "its addresses are moved back to the start of a cartridge. It plays the same as on the cart, but isn't an exact dump",
+    "Streets of Rage (World) (Rev A)": "its addresses are moved back to the start of a cartridge. It plays the same as on the cart, but isn't an exact dump",
+    "Revenge of Shinobi, The (USA, Europe) (Rev B)": "its addresses are moved back to the start of a cartridge. It plays the same as on the cart, but isn't an exact dump"
+  }
+}
