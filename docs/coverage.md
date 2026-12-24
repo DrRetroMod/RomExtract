@@ -9,9 +9,19 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Generic** | No module. The scanner still finds ROMs if they are stored whole, or inside a container it can open (zip, 7z, Yaz0/Yay0, RARC, U8, CPK, AFS, NitroFS, UnityFS, M2 archives and more), and names them by No-Intro hash. Untried. |
 | **Needs work** | The ROMs are stored in a converted or custom-compressed form that nobody has documented yet. |
 | **Not ROMs** | The games are rewritten ports or reimplementations; there is no original ROM inside. |
-| **Out of scope** | Arcade/MAME sets, mini consoles, console firmware and Virtual Console/online-service catalogues. These would be a separate project. |
+| **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-store-only releases). |
 
-Only physical media is supported: discs, cartridges and CD-ROMs. Games sold through digital stores (Steam, Epic, GOG, Battle.net) have no module. The scanner may still pick up ROMs stored whole in a folder you give it.
+## Scope
+
+1. **In:** games with a physical release (disc, cartridge, CD-ROM) that embeds other games' ROMs.
+2. **In:** digital releases sold only on console stores (Nintendo eShop, PlayStation Store, Xbox store/XBLA).
+3. **Out:** compilations sold only on PC stores (Steam, Epic, GOG, Amazon, Mac App Store, Battle.net). A title that also has a console or physical release is in scope through that release.
+4. **Out:** mini consoles, console firmware, and Virtual Console / online-service catalogues (Switch Online and similar). These are a separate project.
+5. **Out for now:** arcade/MAME sets. Still an open decision, because they are the largest physical-media family.
+6. **Kept regardless:** BIOS and boot ROMs found in any in-scope game, and unverified ROMs with valid headers (they may be builds No-Intro lacks).
+7. **Not ROMs:** rewritten ports and reimplementations are listed as such but not extracted.
+
+The scanner may still pick up ROMs stored whole in any folder you give it, whatever the source.
 
 Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, since it may be a version No-Intro hasn't catalogued.
 
@@ -126,7 +136,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | TwinBee Portable, EA Replay, Activision Hits Remixed, Capcom Classics Reloaded (SNES parts), Atari Classics Evolved | Generic | |
 | PC Engine Best Collection (Soldier, Tengai Makyou, Ginga Ojousama) | Generic | HuCard `.pce` files and the Super System Card are picked up by hash. CD games use re-encoded audio, so they can't match the original discs. |
 | Salamander Portable, Gradius, Parodius, Capcom Puzzle World, Midway, Namco, SNK collections | Out of scope | Arcade. |
-| PSP digital releases | Out of scope | |
+| PSP digital releases (PlayStation Store) | Not covered yet | In scope under rule 2; no module. |
 
 ## 11. PlayStation 3 and 13. Xbox 360
 
@@ -193,6 +203,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Taito Legends, Bubble Bobble & Rainbow Islands, Midway, Irem | Out of scope | Arcade. |
 
 ## 20. Modern PC releases
+
+Under scope rule 3, rows here are in scope only where the game also has a console or physical release. Rows that are PC-store only need review; the Intellivision Collection module predates the rule.
 
 | Game | Status | Notes |
 |---|---|---|
