@@ -1,0 +1,74 @@
+{
+  "id": "konami-antiques-msx-ps1",
+  "title": "Konami Antiques MSX Collection Vol. 1–3 (PlayStation)",
+  "group": "Konami",
+  "platform": "PlayStation disc (Japan); the Saturn Ultra Pack holds all 30 games on one disc",
+  "source": "Disc image (.bin/.cue, .iso)",
+  "how": "Point RomExtract at the disc image. The MSX games are read from the disc's files and matched by hash against the No-Intro MSX list. MSX has no header, so a game that was changed for the disc is kept as found and listed as unverified.",
+  "needs": [
+    "Load the No-Intro MSX DAT, or MSX games can't be recognised."
+  ],
+  "status": "untested",
+  "match": [
+    "konami antiques",
+    "antiques msx",
+    "msx collection"
+  ],
+  "expected": [
+    "Antarctic Adventure",
+    "Gradius",
+    "Gofer no Yabou Episode II",
+    "Hyper Sports 2",
+    "Konami's Boxing",
+    "Konami's Ping-Pong",
+    "Mopi Ranger",
+    "Road Fighter",
+    "Sky Jaguar",
+    "Yie Ar Kung-Fu",
+    "Athletic Land",
+    "Gradius 2",
+    "Knightmare",
+    "Konami's Golf",
+    "Konami's Billiards",
+    "Hyper Sports 3",
+    "Magical Tree",
+    "Super Cobra",
+    "TwinBee",
+    "Yie Ar Kung-Fu II",
+    "Comic Bakery",
+    "King's Valley",
+    "Konami's Tennis",
+    "Konami's Soccer",
+    "Konami Rally",
+    "Parodius",
+    "Penguin Adventure",
+    "Pippols",
+    "Salamander",
+    "Time Pilot"
+  ],
+  "versions": [
+    {
+      "label": "Vol. 1 (Japan)",
+      "ids": [
+        "SLPM-86052"
+      ],
+      "tested": false
+    },
+    {
+      "label": "Vol. 2 (Japan)",
+      "ids": [
+        "SCPS-45155"
+      ],
+      "tested": false
+    },
+    {
+      "label": "Vol. 3 (Japan)",
+      "ids": [
+        "SLPM-86072",
+        "SCPS-45205"
+      ],
+      "tested": false
+    }
+  ],
+  "notes": "Three discs of ten games each (Nov 1997 – Mar 1998); the lists come from the Konami wiki and Wikipedia mirrors and some titles may differ. How the games are stored on the disc is not known yet, and no real disc has been scanned."
+}

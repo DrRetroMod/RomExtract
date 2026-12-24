@@ -1,0 +1,35 @@
+{
+  "id": "nintendo-3d-classics-3ds",
+  "title": "Nintendo 3D Classics (3DS eShop)",
+  "group": "Nintendo",
+  "platform": "Nintendo 3DS (eShop download)",
+  "source": "Console game files",
+  "how": "Add a decrypted 3DS install or CIA. The NES or Famicom game is searched for by header and matched by hash.",
+  "needs": [
+    "Needs decrypted game files."
+  ],
+  "status": "untested",
+  "match": [
+    "3d excitebike",
+    "3d kirby",
+    "3d xevious",
+    "3d urban champion",
+    "3d twinbee",
+    "3d kid icarus",
+    "3d classics excitebike",
+    "3d classics kirby",
+    "3d classics xevious",
+    "3d classics urban",
+    "3d classics twinbee",
+    "3d classics kid icarus"
+  ],
+  "expected": [
+    "Excitebike (World)",
+    "Urban Champion (World)",
+    "Kirby's Adventure (USA)",
+    "Kid Icarus (USA, Europe)",
+    "TwinBee (Japan)",
+    "Xevious (Japan)"
+  ],
+  "notes": "Six eShop releases (Arika) that wrap a NES or Famicom game with 3D effects; only the NES and Famicom titles are in scope. Whether each one holds the original ROM or a modified copy has not been checked; untried."
+}

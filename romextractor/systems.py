@@ -29,11 +29,13 @@ SYSTEMS = {
     "pce":      ("NEC - PC Engine - TurboGrafx 16", "pce", False),
     "odyssey2": ("Magnavox - Odyssey2", "bin", False),
     "vb":       ("Nintendo - Virtual Boy", "vb", False),
+    "msx":      ("Microsoft - MSX", "rom", False),
+    "msx2":     ("Microsoft - MSX2", "rom", False),
     "bios":     ("BIOS", "bin", False),
 }
 
 # Systems that have no reliable header: only emitted when a hash matches.
-HEADERLESS = {"coleco", "intv", "a2600", "a5200", "pce", "odyssey2", "sg1000", "vb", "jaguar"}
+HEADERLESS = {"coleco", "intv", "a2600", "a5200", "pce", "odyssey2", "sg1000", "vb", "jaguar", "msx", "msx2"}
 
 EXT_TO_SYSTEM = {
     "nes": "nes", "unf": "nes", "fds": "fds", "qd": "fds", "sfc": "snes", "smc": "snes",

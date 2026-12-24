@@ -1,0 +1,29 @@
+{
+  "id": "activision-classics-ps1",
+  "title": "A Collection of Activision Classic Games for the Atari 2600 (PlayStation)",
+  "group": "Activision",
+  "platform": "PlayStation disc (1998; also sold as Activision Classics)",
+  "source": "Disc image (.bin/.cue, .iso)",
+  "how": "Point RomExtract at the disc image and turn on Deep scan. The 30 Atari 2600 games run in an emulator on the disc; any stored as plain files or inside the program are matched by hash.",
+  "needs": [
+    "Turn on Deep scan: 2600 ROMs have no header.",
+    "Load the No-Intro Atari 2600 DAT."
+  ],
+  "status": "untested",
+  "match": [
+    "activision classic",
+    "activision classics",
+    "slus-00777"
+  ],
+  "expected": [],
+  "versions": [
+    {
+      "label": "USA",
+      "ids": [
+        "SLUS-00777"
+      ],
+      "tested": false
+    }
+  ],
+  "notes": "30 Atari 2600 games. How the games are stored on the disc is not known, and the full title list has not been checked, so none are listed here. Not the same disc as the PS2 Activision Anthology. Nothing scanned yet."
+}

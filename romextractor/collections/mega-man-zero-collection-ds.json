@@ -1,0 +1,22 @@
+{
+  "id": "mega-man-zero-collection-ds",
+  "title": "Mega Man Zero Collection (DS)",
+  "group": "Capcom",
+  "platform": "Nintendo DS cartridge",
+  "source": "DS ROM (.nds), also inside a .zip",
+  "how": "Add the .nds. The four Game Boy Advance games are searched for by header and matched by hash. Capcom adapted them for the DS, so a game that differs from the original GBA cartridge is kept as found and listed as unverified.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "mega man zero collection",
+    "rockman zero collection",
+    "megaman zero collection"
+  ],
+  "expected": [
+    "Mega Man Zero (USA)",
+    "Mega Man Zero 2 (USA)",
+    "Mega Man Zero 3 (USA)",
+    "Mega Man Zero 4 (USA)"
+  ],
+  "notes": "The four GBA Zero games. Not checked against a real copy, and I could not confirm how much the DS version changes."
+}

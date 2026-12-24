@@ -118,6 +118,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Atari Greatest Hits 1–2, Intellivision Lives! (DS) | Generic | 2600 and Intellivision ROMs have no header; turn on Deep scan. |
 | Namco Museum DS | Out of scope | Arcade. |
 | Retro Game Challenge, Dragon Ball DS 2, Ganbare Goemon Toukai Douchuu | Generic | |
+| Mega Man Zero Collection | Module | The four GBA Zero games. Untried; unknown how much the DS version changes. |
 
 ## 7. Nintendo 3DS
 
@@ -125,6 +126,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Mega Man Legacy Collection 3DS, Kunio-kun Famicom-Hen, J Legend Retsuden, Medarot Classics, Lost Heroes, PachiPara 3D, Fukkoku Archives | Generic | Needs decrypted game files. |
 | Sega 3D Classics | Module | Master System games inside the 3D remakes. Needs decrypted game files; untried. |
+| Nintendo 3D Classics (Excitebike, Kirby's Adventure, Kid Icarus, Urban Champion, TwinBee, Xevious) | Module | eShop NES/Famicom games. Needs decrypted game files; untried. |
 | 3DS Virtual Console | Out of scope | The 3DS VC FDS BIOS variants are recognised when found. |
 
 ## 8. PlayStation
@@ -133,6 +135,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | PS1 Namco Anthology Vol. 1 & 2 | Not ROMs | Famicom games are stored with their instructions changed for the PlayStation port (only Star Luster is intact), and the Mega Drive games are native ports, so the CRCs never match the cartridges. |
 | Chrono Trigger (JP), Final Fantasy Chronicles, Rockman Complete Works 1–6, Sonata, Memorial Series Sunsoft 1–6, Jaleco Collection, Tantei Jinguuji Saburou, Namco Anthology 1–2 | Generic | PlayStation disc images are read; nothing tried on a real disc yet. |
+| Konami Antiques MSX Collection Vol. 1–3 | Module | Ten MSX games per disc. MSX is now a known system (matched by hash only). Untried; storage format unknown. |
+| A Collection of Activision Classic Games for the Atari 2600 | Module | 30 Atari 2600 games under emulation. Untried; storage format unknown. |
 | Zanac X Zanac | Needs work | Reported as not extractable. |
 | Namco Museum 1–5/Encore, Capcom Generations, Atari/Williams Arcade collections | Out of scope | Arcade. |
 
@@ -159,6 +163,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | EA Replay (PSP) | Needs work | ROMs are in `roms.viv`, each starting with the bytes C7 82 and smaller than the cartridges: an unknown extra compression, and the games were edited for Sony's button rules. |
 | Sega Genesis / Mega Drive Collection (PSP) | Not covered yet | Games are `.PRX` files; no method found. |
 | Sega Genesis / Mega Drive Collection | Module | Same as PS2. |
+| Castlevania: The Dracula X Chronicles | Module | Original Rondo of Blood is an unlockable; probably re-encoded, so may not match. Untried. |
 | TwinBee Portable, Activision Hits Remixed, Capcom Classics Reloaded (SNES parts), Atari Classics Evolved | Generic | |
 | PC Engine Best Collection (Soldier, Tengai Makyou, Ginga Ojousama) | Generic | HuCard `.pce` files and the Super System Card are picked up by hash. CD games use re-encoded audio, so they can't match the original discs. |
 | Salamander Portable, Gradius, Parodius, Capcom Puzzle World, Midway, Namco, SNK collections | Out of scope | Arcade. |

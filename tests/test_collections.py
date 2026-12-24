@@ -26,11 +26,19 @@ NEW = ["castlevania-anniversary", "castlevania-advance", "contra-anniversary", "
        "namco-museum-archives-console", "metal-gear-master-collection", "retro-bit-generations",
        "qubyte-classics", "sega-ages-switch", "snk-40th-console", "sega-3d-classics-3ds",
        "mega-man-x-collection", "super-mario-all-stars-25th", "amiibo-touch-and-play", "nes-remix-wii-u",
-       "sega-ages-2500-ps2", "rgg-sega-classics", "tomba-special-edition", "gleylancer-ratalaika", "classic-nes-series"]
+       "sega-ages-2500-ps2", "rgg-sega-classics", "konami-antiques-msx-ps1", "activision-classics-ps1",
+       "mega-man-zero-collection-ds", "nintendo-3d-classics-3ds", "castlevania-dracula-x-chronicles", "tomba-special-edition", "gleylancer-ratalaika", "classic-nes-series"]
 
 
 def collections():
     return {c.id: c for c in modules.load_collections(log=lambda m: None)}
+
+
+class Msx(unittest.TestCase):
+    def test_msx_dats_map_to_systems(self):
+        from romextractor import dats
+        self.assertEqual(dats.NO_INTRO["Microsoft - MSX"], "msx")
+        self.assertIn("msx", SYSTEMS)
 
 
 class Shipped(unittest.TestCase):

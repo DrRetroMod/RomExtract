@@ -1,0 +1,16 @@
+{
+  "id": "castlevania-dracula-x-chronicles",
+  "title": "Castlevania: The Dracula X Chronicles (PSP)",
+  "group": "Konami",
+  "platform": "PSP disc",
+  "source": "Disc image (.iso, .cso)",
+  "how": "Add the disc image. The original PC Engine CD game Rondo of Blood is an unlockable on the disc. It is searched for in the disc's files; PC Engine CD games on PSP usually have re-encoded audio, so it may not match the Redump disc.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "dracula x chronicles",
+    "dracula x chronicle"
+  ],
+  "expected": [],
+  "notes": "The main game is a 3D remake and is not a ROM. Sources say the original Rondo of Blood and Symphony of the Night are on the disc; the original's audio is reported out of sync, so it was likely changed. Nothing scanned yet."
+}
