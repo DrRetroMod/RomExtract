@@ -52,7 +52,7 @@ Every scan that saves files also writes these next to them:
 - `romextract.dat`: a Logiqx DAT of what was saved, for ROM managers.
 - `unmatched.csv`: ROMs that matched no known dump, with the hashes and source a No-Intro or Redump submission needs.
 
-**Preservation mode** (Options, or `--preservation`) turns every fix and conversion off, so each ROM is saved exactly as found. `romextractor verify <folder>` re-hashes a folder against its manifest and reports anything changed, missing or not listed. In the app, a game's contents list has a "What happened to this file" panel for each ROM.
+**Preservation mode** (Options, or `--preservation`) turns every fix and conversion off, so each ROM is saved exactly as found. `romextractor verify <folder>` re-hashes a folder against its manifest and reports anything changed, missing or not listed. In the app, each ROM in a game's contents list shows its status, and a note when something was changed or an original was kept; the results screen has a "Show manifest" button for the full record.
 
 ## How it works
 

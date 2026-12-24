@@ -490,7 +490,10 @@ function contentsRow(item, preview){
   const notes=[];
   if(item.system)notes.push(editionSystem[item.system]||item.system.toUpperCase());
   if(item.found){
-    notes.push(item.label);
+    notes.push(item.status_label||item.label);
+    if(item.status_key==='fixed'||item.status_key==='reconstructed')notes.push(...(item.history||[]).filter(c=>!c.startsWith('Kept as found')).slice(0,2));
+    if((item.copies||[]).length)notes.push('the original bytes are also saved');
+    if((item.variants||[]).length)notes.push('another version of this BIOS is also saved');
     if(item.match&&!item.exact&&norm(item.match)!=norm(item.name.split(" (")[0]))notes.push("as "+item.match);
     notes.push(...(item.limitations||[]));
   }else{
@@ -500,18 +503,8 @@ function contentsRow(item, preview){
   if(item.additional&&!item.untitled)notes.push("additional");
   if(item.untitled)notes.push(untitledWhy(item));
   if(isBios(item))notes.push(biosWhy(item));
-  const history=[];
-  if(item.found&&item.status_label){history.push("Status: "+item.status_label+(statusMeaning[item.status_key]?" — "+statusMeaning[item.status_key]:""));
-    (item.found_in||[]).forEach(f=>history.push("Found in: "+f));
-    (item.history||[]).forEach(c=>history.push("Change: "+c));
-    (item.limitations||[]).forEach(c=>history.push("Difference: "+c));
-    if(item.reference)history.push("Matched: "+item.reference);}
-  const variants=(item.variants||[]).map(v=>"Another version of this BIOS: "+v.file+(detailOf(v)?" · "+detailOf(v):""));
-  for(const copy of item.copies||[])variants.push("Exactly as found, before any fixes: "+(copy.path||copy.sha1));
-  const histBlock=history.length?`<details><summary title="Where this file came from, what was changed in it, and how it was checked.">What happened to this file</summary>${history.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
-  const details=histBlock+(variants.length?`<details><summary title="The main file is the matched, fixed-up ROM. These are the other files saved for it.">Also saved (${variants.length})</summary><div class="muted">The main ROM is the one that matches No-Intro / Redump. These are the extra files kept alongside it:</div>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"");
   const title=[item.file,item.reference,item.content_id].filter(Boolean).join(" · ");
-  return `<li title="${esc(title)}">${item.found?markOf(item):mark("n")}<span>${esc(item.name)} <span class="m">${esc(notes.filter(Boolean).join(" · "))}</span>${details}</span></li>`;
+  return `<li title="${esc(title)}">${item.found?markOf(item):mark("n")}<span>${esc(item.name)} <span class="m" title="${esc(statusMeaning[item.status_key]||"")}">${esc(notes.filter(Boolean).join(" · "))}</span></span></li>`;
 }
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
@@ -611,7 +604,7 @@ function renderReport(){
   const c=REPORT.verification_counts;
   $("stats").innerHTML=[["verified","Verified"],["differences","Known differences"],["unverified","Unverified"]].map(([k,l])=>`<div class="stat"><b>${c[k]}</b><span>${l}</span></div>`).join("")+
    `<div class="stat"><b>${REPORT.counts.bios}</b><span>BIOS / boot ROMs</span></div><div class="stat"><b>${REPORT.elapsed}s</b><span>${REPORT.cancelled?"Stopped":"Time"}</span></div>`+
-   `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing saved</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
+   `<div class="row" style="margin-left:auto">${REPORT.dry_run?`<span class="muted">Preview — nothing saved</span>`:`<button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}')">Open output folder</button><button class="btn" onclick="reveal('${esc(REPORT.output).replace(/'/g,"\\'")}/romextract-manifest.txt')">Show manifest</button>`}<button class="btn" onclick="show('results')">See results →</button></div>`;
   $("status").textContent=REPORT.error?REPORT.error:REPORT.cancelled?`Stopped early${REPORT.inputs_total>1?` · ${REPORT.inputs_done} of ${REPORT.inputs_total} games finished`:""}`:"Finished";
   const discs=(REPORT.discs||[]).map(d=>d.name?`<p class="hint">✓ Disc is an exact Redump copy: ${esc(d.name)}</p>`:`<p class="hint">≈ Disc isn't an exact Redump copy: ${esc(d.input)}</p>`).join("");
   $("notices").innerHTML=discs+(REPORT.warnings||[]).map(w=>`<p class="notice">⚠ ${esc(w)}${/needs .*key/.test(w)?` <button class="btn" onclick="show('settings');$('keycard').scrollIntoView()">Add a key file…</button>`:""}</p>`).join("");
