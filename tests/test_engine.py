@@ -741,6 +741,27 @@ class Saving(unittest.TestCase):
         sc3.scan_paths([earlier])                               # the folder itself
         self.assertEqual(len(sc3.found), 0)
 
+    def test_a_rom_library_is_not_extracted_from_itself(self):
+        """Whole games in a folder named after a system are games you have, not extractions."""
+        _, data = self.rom(0)
+        lib = os.path.join(self.dir, "Roms", "Sega - Mega Drive - Genesis")
+        os.makedirs(lib)
+        with open(os.path.join(lib, "Some Game (USA).gen"), "wb") as f:
+            f.write(data)
+        sc = self.scanner()
+        sc.scan_paths([lib])
+        self.assertEqual(len(sc.found), 0)
+        self.assertEqual(len(sc.parents), 1)
+        self.assertEqual(self.files(), [])
+        # the same file in a folder that isn't a system's is a collection's game and is saved
+        other = os.path.join(self.dir, "Install Folder")
+        os.makedirs(other)
+        with open(os.path.join(other, "Some Game (USA).gen"), "wb") as f:
+            f.write(data)
+        sc = self.scanner()
+        sc.scan_paths([other])
+        self.assertEqual(len(sc.found), 1)
+
     def test_saved_after_each_game(self):
         paths = [self.rom(i)[0] for i in range(3)]
         sc = self.scanner()

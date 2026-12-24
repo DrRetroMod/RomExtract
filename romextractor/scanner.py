@@ -205,6 +205,7 @@ class Scanner:
         self.stats = {"files": 0, "blobs": 0, "bytes": 0, "start": time.time()}
         self._current = ""
         self._direct = False            # the file itself was added, not a folder it is in
+        self._library_rom = False           # the file being scanned is a whole game in a system folder (a ROM library)
         self.parents = {}               # scanned files that are ROMs themselves: not copied
         self.media = {}                 # input -> [files, bytes] of video and music not searched
         self.discs = []                 # whole disc images compared with Redump
@@ -309,7 +310,29 @@ class Scanner:
                     pass
         return False
 
+    def _claimed_by_module(self, path: str) -> bool:
+        """Does a collection module claim this file (its keywords are in the path)? Plain ROM
+        files in an install folder a module describes are that collection's games."""
+        low = re.sub(r"^/volumes/[^/]*/|^/users/[^/]*/", "/", path.lower())   # not the drive or user name
+        return any(k and k in low for m in self.modules for k in m.match)
+
+    @staticmethod
+    def _in_rom_library(path: str) -> bool:
+        """Is the file in a folder named after a system (Game Boy Advance, snes, ...)? That is a
+        folder of whole games you already have, not an install folder holding a collection."""
+        from . import library
+        d = os.path.dirname(os.path.abspath(path))
+        for _ in range(6):
+            parent = os.path.dirname(d)
+            if library.is_system(os.path.basename(d)):
+                return True
+            if parent == d:
+                break
+            d = parent
+        return False
+
     def _scan_file(self, path: str, root: str):
+        self._library_rom = not self._claimed_by_module(path) and self._in_rom_library(path)
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
         ext = path.rsplit(".", 1)[-1].lower() if "." in os.path.basename(path) else ""
         if ext == "gdi":
@@ -1140,7 +1163,11 @@ class Scanner:
 
     def _is_parent(self, data: bytes, blob: Blob, changes) -> bool:
         """Is this the scanned game itself, rather than something found in it?"""
-        if self._direct and blob.parent is None and len(data) == blob.size and not changes:
+        # A ROM that is the scanned file itself, unchanged, is a game you already have, not one
+        # extracted from something. That holds for a ROM given directly and for a folder of
+        # ROMs in a folder named after a system (a library). Plain files in any other folder, or that a
+        # collection module claims, are the collection's games and are saved.
+        if blob.parent is None and len(data) == blob.size and not changes and (self._direct or self._library_rom):
             return True
         if len(data) < 0x1000:
             return False
