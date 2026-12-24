@@ -157,12 +157,22 @@ def iso9660_files(blob: Blob) -> List[Blob]:
     root = pvd[156:156 + 34]
     out: List[Blob] = []
     seen = set()
+    # Dreamcast GD-ROM data tracks count sectors from the start of the disc,
+    # not the track (the high-density area starts at sector 45000).
+    root_ext = struct.unpack("<I", root[2:6])[0]
+    base = 0
+    for cand in (0, 45000, 150):
+        if root_ext >= cand:
+            d = blob.read((root_ext - cand) * 2048, 34)
+            if len(d) == 34 and d[0] == 34 and d[2:6] == root[2:6]:
+                base = cand
+                break
 
     def walk(extent, size, path, depth):
         if depth > 16 or (extent, size) in seen:
             return
         seen.add((extent, size))
-        data = blob.read(extent * 2048, min(size, 16 << 20))
+        data = blob.read((extent - base) * 2048, min(size, 16 << 20))
         p = 0
         while p < len(data):
             ln = data[p]
@@ -183,8 +193,8 @@ def iso9660_files(blob: Blob) -> List[Blob]:
             nm = name.decode("latin-1", "replace").split(";")[0]
             if flags & 2:
                 walk(ext, sz, path + nm + "/", depth + 1)
-            elif sz and ext * 2048 + sz <= blob.size:
-                out.append(blob.slice(ext * 2048, sz, path + nm))
+            elif sz and (ext - base) * 2048 + sz <= blob.size:
+                out.append(blob.slice((ext - base) * 2048, sz, path + nm))
 
     walk(struct.unpack("<I", root[2:6])[0], struct.unpack("<I", root[10:14])[0], "", 0)
     return out
@@ -216,6 +226,52 @@ class RawCdBlob(Blob):
             buf += s[24:2072] if s[15] == 2 else s[16:2064]
         st = off - first * 2048
         return bytes(buf[st:st + n])
+
+
+# ------------------------------------------------------------ GD-ROM ---
+class GdiBlob(Blob):
+    """The data of a Dreamcast GD-ROM, from its .gdi sheet: the high-density
+    area's data tracks joined at their real sector numbers (the first starts
+    at sector 45000), so the file system's absolute sector numbers line up.
+    Gaps between tracks (the audio tracks) read as zeros."""
+
+    def __init__(self, path: str):
+        import re
+        self.parent = None
+        self.name = os.path.splitext(os.path.basename(path))[0] + " [GD-ROM].iso"
+        folder = os.path.dirname(path)
+        self.parts = []                        # (first sector, sector count, RawCdBlob)
+        with open(path, "r", errors="replace") as fh:
+            lines = fh.read().splitlines()[1:]
+        for ln in lines:
+            m = re.match(r'\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+"?(.*?)"?\s+\d+\s*$', ln)
+            if not m:
+                continue
+            lba, kind, secsize, fn = int(m.group(2)), int(m.group(3)), int(m.group(4)), m.group(5)
+            if kind != 4 or secsize != 2352 or lba < 45000:
+                continue
+            f = os.path.join(folder, fn)
+            if not os.path.isfile(f):
+                continue
+            from .blob import FileBlob
+            raw = RawCdBlob(FileBlob(f))
+            self.parts.append((lba, raw.size // 2048, raw))
+        if not self.parts:
+            raise ValueError("no data tracks in the .gdi")
+        self.base = self.parts[0][0]
+        self.size = (self.parts[-1][0] + self.parts[-1][1] - self.base) * 2048
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        out = bytearray(n)
+        for lba, count, raw in self.parts:
+            lo, hi = (lba - self.base) * 2048, (lba - self.base + count) * 2048
+            a, b = max(off, lo), min(off + n, hi)
+            if a < b:
+                out[a - off:b - off] = raw.read(a - lo, b - a)
+        return bytes(out)
 
 
 # ------------------------------------------------------------- XDVDFS ---

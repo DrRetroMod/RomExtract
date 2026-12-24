@@ -1229,13 +1229,13 @@ register(Unpacker("xdvdfs", lambda b, c: b.size > 0x10000 and any(
     lambda b, c: discs.xdvdfs_files(b), description="Xbox / Xbox 360 disc"))
 register(Unpacker("iso9660", lambda b, c: b.read(0x8001, 5) == b"CD001",
                   lambda b, c: discs.iso9660_files(b), description="ISO9660 (PS2/PC discs)"))
-register(Unpacker("nso", nso.is_nso, lambda b, c: nso.nso_open(b, c), exclusive=False,
+register(Unpacker("nso", lambda b, c: nso.is_nso(b), lambda b, c: nso.nso_open(b, c), exclusive=False,
                   description="Switch executable (NSO), decompressed"))
 register(Unpacker("embedded-zip", lambda b, c: bool(c.hints.get("embedded_zip")) and 0x1000 < b.size <= (256 << 20)
                   and b.find(b"PK\x03\x04") >= 0,
                   lambda b, c: nso.embedded_zip_members(b), exclusive=False,
                   description="Zip files stored inside a binary (only for collections that ask for it)"))
-register(Unpacker("fat", fat.fat_probe, lambda b, c: fat.fat_open(b),
+register(Unpacker("fat", lambda b, c: fat.fat_probe(b), lambda b, c: fat.fat_open(b),
                   description="FAT disk image (Evercade and other flash cartridges, SD images)"))
 
 

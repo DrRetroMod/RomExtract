@@ -187,7 +187,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sega Ages Phantasy Star Collection, I Love Mickey/Donald, Thunder Force Gold Packs | Generic | |
 | Sega Smash Pack Vol. 1 (DC), Dream Passport 3 | Generic | |
 | Sonic Jam | Not ROMs | Tested: nothing found; the games are modified Saturn ports. |
-| Shenmue I/II | Not ROMs | Tested: nothing found; the arcade games appear to be reimplementations. |
+| Shenmue I/II | Not ROMs | Disc 1 (Europe) scanned deep through its .gdi: no ROMs found. Hang-On is Dreamcast code (`HANGON.BIN`, `HANGON.EMU`), Space Harrier a packed `HARRIER.PKS`. Arcade games are also out of scope (rule 5). |
 | Sega Classics Arcade Collection (Mega-CD) | Not ROMs | Tested: nothing inside. |
 | Yu Suzuki Game Works, arcade collections, Bang Bang Busters | Out of scope | |
 

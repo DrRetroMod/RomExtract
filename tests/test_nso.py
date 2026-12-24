@@ -134,5 +134,34 @@ class EmbeddedZip(unittest.TestCase):
         self.assertTrue(any(r["sha1"] == hashlib.sha1(rom).hexdigest() for r in rows), rows)
 
 
+class Registered(unittest.TestCase):
+    """The unpackers are called the way the scanner calls them: probe(blob, ctx), open(blob, ctx)."""
+
+    def _ctx(self):
+        from romextractor import containers
+        return containers.Context(crypto.Keyring(), log=lambda m: None)
+
+    def test_every_unpacker_probe_accepts_blob_and_context(self):
+        from romextractor import containers
+        ctx = self._ctx()
+        blob = BytesBlob(os.urandom(70000), "x.bin")
+        for u in containers.REGISTRY:
+            with self.subTest(u.name):
+                u.probe(blob, ctx)          # must not raise TypeError
+
+    def test_nso_and_fat_unpackers_work_through_the_registry(self):
+        from romextractor import containers
+        ctx = self._ctx()
+        by = {u.name: u for u in containers.REGISTRY}
+        exe = BytesBlob(build_nso(os.urandom(4000), b"r" * 50, b"d" * 50), "main")
+        self.assertTrue(by["nso"].probe(exe, ctx))
+        self.assertEqual(len(by["nso"].open(exe, ctx)), 1)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from test_fat import build_fat
+        disk = BytesBlob(build_fat({"a.bin": os.urandom(3000)}, 16), "d.img")
+        self.assertTrue(by["fat"].probe(disk, ctx))
+        self.assertEqual([f.name for f in by["fat"].open(disk, ctx)], ["a.bin"])
+
+
 if __name__ == "__main__":
     unittest.main()

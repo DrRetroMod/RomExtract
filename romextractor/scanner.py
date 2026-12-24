@@ -15,6 +15,7 @@ from typing import Callable, Dict, List, Optional
 
 from . import bios as bios_mod
 from . import codecs
+from . import discs
 from . import releases
 from . import containers, detect, nesheader, snesaudio
 from .blob import Blob, BytesBlob, FileBlob, SliceBlob, TempFileBlob
@@ -260,6 +261,9 @@ class Scanner:
                     # M2 packages: alldata.bin is read through its alldata.psb.m index
                     if fn.lower().endswith(".bin") and (fn[:-4] + ".psb.m") in files:
                         continue
+                    if fn.lower().endswith(".bin") and any(f.lower().endswith(".gdi") for f in files) \
+                            and self._gdi_track(root, fn):
+                        continue            # a GD-ROM's tracks are read through its .gdi sheet
                     self._scan_file(os.path.join(root, fn), p)
         elif os.path.isfile(p):
             self._direct = True
@@ -271,9 +275,39 @@ class Scanner:
             self.log("Not found: %s" % p)
             self.problems.append("Not found: %s" % p)
 
+    @staticmethod
+    def _gdi_track(root: str, fn: str) -> bool:
+        for f in os.listdir(root):
+            if f.lower().endswith(".gdi"):
+                try:
+                    with open(os.path.join(root, f), "r", errors="replace") as fh:
+                        if fn in fh.read():
+                            return True
+                except OSError:
+                    pass
+        return False
+
     def _scan_file(self, path: str, root: str):
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
         ext = path.rsplit(".", 1)[-1].lower() if "." in os.path.basename(path) else ""
+        if ext == "gdi":
+            try:
+                fb = discs.GdiBlob(path)
+            except (OSError, ValueError) as e:
+                self.log("Cannot read %s: %s" % (name, e))
+                return
+            fb.name = name
+            self.stats["files"] += 1
+            self._current = name
+            self.log("Scanning %s (%s)" % (name, _human(fb.size)))
+            self.ctx.hints = self._hints_for(path)
+            before = set(self.found)
+            try:
+                self.process(fb, 0)
+                self._lock_on(fb, [self.found[k] for k in self.found if k not in before])
+            except Exception as e:
+                self.log("  error in %s: %s: %s" % (name, type(e).__name__, e))
+            return
         if ext in SKIP_EXT or os.path.basename(path).startswith("."):
             return
         try:
