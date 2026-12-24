@@ -1,0 +1,18 @@
+{
+  "id": "sunsoft-is-back",
+  "title": "SUNSOFT is Back! Retro Game Selection",
+  "group": "Sunsoft",
+  "platform": "Nintendo Switch, PlayStation (store download)",
+  "source": "Game install folder (Unity assets)",
+  "status": "untested",
+  "how": "Add the game's files. Each Famicom game is a Unity text asset with a 24-byte wrapper in front (the same kind of wrapper Super Bomberman Collection uses); RomExtract finds the iNES header inside it and cuts the ROM out.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "match": [
+    "sunsoft is back",
+    "sunsoft"
+  ],
+  "expected": [],
+  "notes": "Wings of Madura, 53 Stations of the Tokaido and Ripple Island, in Japanese and English. The English Ripple Island has a different PRG size in its header than the Japanese one; if it will not boot, a report suggests the header bytes 4E 45 53 1A 10 00 10 08 00 00 00 07 00 00 00 01. Package details come from a RED-Project thread about the PC build. Not yet checked against a real copy."
+}

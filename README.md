@@ -48,7 +48,8 @@ python3 -m romextractor collections
 
 1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:
    - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (ISO with encrypted partitions decrypted on the fly, or RVZ, which needs no keys), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
-   - **Switch:** NSP, XCI, NCA and RomFS.
+   - **Switch:** NSP, XCI, NCA, RomFS and executables (NSO, LZ4-compressed). Zip files stored inside an executable are read when a collection asks for it.
+   - **Disk images:** FAT12/16/32 volumes, with or without a partition table (flash cartridges such as Evercade).
    - **Archives:** ZIP, gzip, xz, bzip2 and 7z.
    - **Nintendo formats:** RARC, U8, Yaz0, LZ10/LZ11, LZH8 (Wii Virtual Console), Wii U RPX and the data packs of Super Smash Bros. for Wii U.
    - **SEGA formats:** PRS, Sonic Mega Collection `.dat`, Sonic Classic Collection (DS) `Game.pak`, Mega Drive Classics PSCD `.pak` and PS2 Genesis Collection `.SR`.

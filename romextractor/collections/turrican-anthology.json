@@ -1,0 +1,21 @@
+{
+  "id": "turrican-anthology",
+  "title": "Turrican Anthology Vol. I & II",
+  "group": "Factor 5 / ININ",
+  "platform": "Nintendo Switch, PlayStation 4 (physical or store download)",
+  "source": "Switch cartridge or NSP",
+  "status": "untested",
+  "how": "Add the game's XCI or NSP. The games are zip files stored inside the game's own executable (the `main` file in exeFS, which is LZ4-compressed). RomExtract decompresses it, finds the zips and checks what comes out. This module turns the embedded-zip search on for its inputs.",
+  "needs": [
+    "Switch: your prod.keys and the ticket inside the NSP."
+  ],
+  "match": [
+    "turrican"
+  ],
+  "hints": {
+    "embedded_zip": true,
+    "weak_scan": true
+  },
+  "expected": [],
+  "notes": "A RED-Project user's analysis of Volume 1 lists, as members of zips in `main`: mt.bin, mtdc.bin, mtsa.bin (Mega Drive), st.sfc, st2.sfc, stdc.sfc, stsa.sfc (SNES), nf.bin and t1.aaf, t2.aaf, t3.aaf (Amiga). Their SNES and Amiga results only reached the Factor 5 logo and the sizes did not match known dumps (Mega Turrican DX is about 3 MB), so the files may be changed or incomplete; whatever comes out is kept as unverified. Not yet checked against a real copy."
+}

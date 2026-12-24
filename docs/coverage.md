@@ -213,7 +213,9 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Gleylancer (Ratalaika) | Module | Mega Drive ROM as a plain file in the NSP; translation is patched in at run time so it will not match the original. Untried. |
 | Yakuza Kiwami 3 & Dark Ties, Lost Judgment, Like a Dragon Gaiden | Module | Master System boot ROMs are cut out of the emulator libraries. The games are in .par archives, which are not opened yet. |
 | Sonic Origins Plus (12 Game Gear games) | Needs work | The ROMs are in an encrypted bindata archive; the cipher is described by third-party scripts and not implemented here. |
-| Turrican Anthology Vol. I & II, Earthion, Rocket Knight Adventures: Re-Sparked, SUNSOFT is Back!, Super Double Dragon / Double Dragon Advance | Not covered yet | Reports exist (ROMs in the exeFS `main` file, a compressed `game.bin`, loose files, Unity assets); none described well enough to implement yet. |
+| SUNSOFT is Back! | Module | Unity text assets with a 24-byte wrapper; the ROM is found by its iNES header. Untried. |
+| Turrican Anthology Vol. I & II | Module | Zips inside the LZ4-compressed `main` executable, now read (new NSO and embedded-zip readers). Reported results were incomplete, so anything extracted is unverified. Untried. |
+| Earthion, Rocket Knight Adventures: Re-Sparked, Super Double Dragon / Double Dragon Advance | Not covered yet | Earthion's `game.bin` is a compressed archive of seven ROMs with a custom vector table (the community unpacker is a script, not a format description). Rocket Knight is loose files on PC only. Double Dragon: no method found. |
 | Nintendo Classics / Switch Online | Out of scope | |
 
 ## 19. Older PC and Mac releases
