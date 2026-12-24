@@ -44,6 +44,16 @@ python3 -m romextractor dats
 python3 -m romextractor collections
 ```
 
+## Preservation records
+
+Every scan that saves files also writes these next to them:
+
+- `romextract-manifest.json` and `.txt`: for each saved file, where it came from, what was changed in it, its CRC32, MD5 and SHA-1, which known dump it matched, and one of six fixed statuses: **Verified exact**, **Verified after fix**, **Reconstructed**, **Identified by name only**, **Unverified, known differences** and **Unverified**. Games from a collection module nobody has checked against a real copy are marked as such.
+- `romextract.dat`: a Logiqx DAT of what was saved, for ROM managers.
+- `unmatched.csv`: ROMs that matched no known dump, with the hashes and source a No-Intro or Redump submission needs.
+
+**Preservation mode** (Options, or `--preservation`) turns every fix and conversion off, so each ROM is saved exactly as found. `romextractor verify <folder>` re-hashes a folder against its manifest and reports anything changed, missing or not listed. In the app, a game's contents list has a "What happened to this file" panel for each ROM.
+
 ## How it works
 
 1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:

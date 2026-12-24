@@ -60,6 +60,7 @@ DEFAULTS = {
     "fix_sound": True,          # put back SNES sound samples the Virtual Console stores apart
     "save_bios": True,          # also save the BIOS files and boot ROMs that are found
     "reconstruct": True,        # extra files: lock-on combinations, disk conversions
+    "preservation_mode": False, # no fixes of any kind: only the bytes as found (overrides the fix_ switches)
     "keep_as_found": True,      # also save the original bytes of anything changed (_As Found)
     "dry_run": False,
     # A library root (ES-DE roms/, LaunchBox Games/, or "Maker - System" folders):
@@ -242,7 +243,7 @@ def _log_header(settings, log):
     for p in settings.get("inputs", []):
         log("Input: %s" % p)
     log("Output: %s%s" % (settings.get("output"), " (preview only)" if settings.get("dry_run") else ""))
-    names = ("deep", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
+    names = ("preservation_mode", "deep", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
              "keep_as_found", "fix_sound", "fix_order", "fix_bios", "derive_bios", "save_bios")
     show = lambda v: "on" if v is True else "off" if v in (False, None) else v
     log("Options: " + ", ".join("%s %s" % (k, show(settings.get(k, DEFAULTS.get(k)))) for k in names))
@@ -303,8 +304,13 @@ def _run_scan(settings: dict, log: Callable[[str], None],
             **{k: settings.get(k, k not in ("fix_bios", "derive_bios"))
                for k in ("fix_headers", "fix_padding", "fix_bios", "derive_bios", "fix_edits",
                          "reconstruct", "keep_as_found", "fix_sound", "fix_order", "save_bios")},
+            "preservation_mode": bool(settings.get("preservation_mode")),
             "pie_key": settings.get("pie_key") or None, "bios_lib": lib,
             "out_dir": out, "dry_run": bool(settings.get("dry_run")), "earlier": saved.earlier(out, logs_dir())}
+    if opts["preservation_mode"]:        # nothing is changed: every fix off, as-found copies are the files themselves
+        for k in ("fix_headers", "fix_padding", "fix_bios", "derive_bios", "fix_edits", "reconstruct", "fix_sound", "fix_order"):
+            opts[k] = False
+        log("Preservation mode: no fixes, no conversions. Every file is saved as found.")
     inputs, libs = [], []
     for p in settings.get("inputs", []):
         lp = library.plan(p, colls, every_game=settings.get("library_games") == "all", log=log) \

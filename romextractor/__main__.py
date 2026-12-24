@@ -57,8 +57,12 @@ def main(argv=None):
                     help="folder of BIOS files you own, to find embedded copies (repeatable)")
     sc.add_argument("--no-retroarch", action="store_true", help="don't use RetroArch's databases")
     sc.add_argument("--pie-key", help="custom assets.pie key, hex")
+    sc.add_argument("--preservation", action="store_true",
+                    help="preservation mode: no fixes of any kind, as-found bytes only (same as --as-found, and it is recorded in the manifest)")
     sc.add_argument("-q", "--quiet", action="store_true")
 
+    vf = sub.add_parser("verify", help="re-hash an output folder against its manifest")
+    vf.add_argument("folder", help="an output folder with a romextract-manifest.json")
     sub.add_parser("dats", help="download or update the daily No-Intro and Redump DATs")
     mt = sub.add_parser("match", help="make already saved ROMs match No-Intro/Redump, as extra files")
     mt.add_argument("output", nargs="?", help="output folder of an earlier scan (default: the one in settings)")
@@ -70,6 +74,20 @@ def main(argv=None):
     ui.add_argument("--no-browser", action="store_true")
 
     a = ap.parse_args(argv)
+    if a.cmd == "verify":
+        from . import preservation
+        try:
+            r = preservation.verify(os.path.expanduser(a.folder))
+        except (OSError, ValueError) as e:
+            print("Can't read the manifest: %s" % e, file=sys.stderr)
+            return 2
+        print("Made by RomExtract %s on %s" % (r["version"], r["generated"]))
+        print("%d file(s) match, %d changed, %d missing, %d not in the manifest" % (
+            len(r["ok"]), len(r["changed"]), len(r["missing"]), len(r["extra"])))
+        for k, t in (("changed", "CHANGED"), ("missing", "MISSING"), ("extra", "not in manifest")):
+            for rel in r[k]:
+                print("  %s: %s" % (t, rel))
+        return 1 if r["changed"] or r["missing"] else 0
     if a.cmd == "dats":
         from .app import daily_dats
         from .dats import DatError
@@ -86,17 +104,18 @@ def main(argv=None):
         if a.output:
             s["output"] = a.output
         s["dry_run"] = a.dry_run
+        s["preservation_mode"] = bool(a.preservation)
         s["deep"] = a.deep
         s["unverified"] = not a.no_unverified
         s["library_games"] = "all" if a.all_games else "matched"
         for key, off in (("fix_headers", a.no_header_fix), ("fix_padding", a.no_padding),
                          ("fix_edits", a.no_undo_edits), ("reconstruct", a.no_reconstruct),
                          ("fix_sound", a.no_sound_rebuild), ("fix_order", a.no_reorder)):
-            if off or a.as_found:
+            if off or a.as_found or a.preservation:
                 s[key] = False
-        s["fix_bios"] = bool(a.restore_bios and not a.as_found)
+        s["fix_bios"] = bool(a.restore_bios and not (a.as_found or a.preservation))
         s["save_bios"] = not a.no_bios
-        s["derive_bios"] = bool(a.derive_bios and not a.as_found)
+        s["derive_bios"] = bool(a.derive_bios and not (a.as_found or a.preservation))
         if a.no_as_found_copies:
             s["keep_as_found"] = False
         s["dat_paths"] = list(s.get("dat_paths", [])) + a.dat

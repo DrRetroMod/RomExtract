@@ -1240,6 +1240,14 @@ class Scanner:
             except OSError as e:
                 report["error"] = report["error"] or "Couldn't save the report: %s" % (e.strerror or e)
                 self.log("⚠ Couldn't save extraction-report.json: %s" % (e.strerror or e))
+            try:
+                from . import __version__, VERSION_LABEL, preservation
+                status = {m.id: getattr(m, "status", None) for m in self.modules}
+                man = preservation.build_manifest(report, out_dir, VERSION_LABEL, status)
+                report["manifest"] = man["counts"]
+                preservation.write_all(out_dir, man, _write_file)
+            except OSError as e:
+                self.log("⚠ Couldn't save the manifest: %s" % (e.strerror or e))
         return report
 
 

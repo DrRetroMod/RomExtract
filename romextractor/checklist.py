@@ -15,15 +15,21 @@ SYSTEM_ORDER = {system: index for index, system in enumerate(SYSTEMS)}
 from .modules import Collection, norm, _title, version_for, _versions, parents, outer, _scanned_game
 
 
+from . import preservation
+
+
 def assessment(row):
     matched = row.get("matched")
     if matched is None:
         matched = is_match(row)
     limitations = row.get("limitations") or []
     verification = "verified" if matched else "differences" if limitations else "unverified"
+    status_key = preservation.status_of(dict(row, matched=bool(matched)))
     extraction = row.get("extraction") or ("saved" if row.get("path") else "found")
     return {"content_id": row.get("sha1"), "verification": verification, "matched": bool(matched), "extraction": extraction,
             "limitations": limitations,
+            "status_key": status_key, "status_label": preservation.label_of(status_key),
+            "history": [c for c in (row.get("changes") or []) if c], "found_in": row.get("sources") or [],
             "label": {"verified": "Verified", "differences": "Known differences", "unverified": "Unverified"}[verification],
             "reference": row.get("db"),
             "copies": [a for a in [row.get("as_found")] + (row.get("also_as_found") or []) if a]}

@@ -215,6 +215,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
         </div>
         <details class="fixes" style="margin-top:10px"><summary><b>Preservation</b> · what RomExtract may change <span class="muted" id="fix-sum"></span></summary>
           <p class="hint">Collections often store ROMs a little differently from the reference dumps (No-Intro, Redump). RomExtract can bring them in line; every change is listed on the result, and the original bytes are kept.</p>
+          <label class="opt"><input type="checkbox" id="o-preservation_mode"><span><b>Preservation mode</b><small>Change nothing. Every fix and conversion below is off, and each ROM is saved exactly as found. The manifest still records what each file is and whether it matches a known dump.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_headers"><span>Fix NES headers<small>Rebuild the 16-byte header the way No-Intro has it. The ROM data itself isn't touched.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_padding"><span>Pad trimmed ROMs<small>Some collections cut the unused end off a cartridge ROM. Pad it back (with FF or 00) to the full cartridge size.</small></span></label>
           <label class="opt"><input type="checkbox" id="o-fix_sound"><span>Put SNES sound back<small>Nintendo's Virtual Console keeps a SNES game's sound samples in a separate file (Super Smash Bros. Brawl and Wii U, Kirby's Dream Collection). Put them back where the cartridge has them.</small></span></label>
@@ -388,7 +389,7 @@ async function updateDats(){showDats(await api("/api/dats/update",{}));}
 async function load(){
   const st=await api("/api/state");S=st.settings;ENV=st.env;
   $("o-allgames").checked=S.library_games=="all";$("o-unverified").checked=S.unverified;$("o-save_bios").checked=S.save_bios!==false;$("o-deep").checked=S.deep;$("o-dry").checked=S.dry_run;goLabel();
-  FIXES.forEach(k=>$("o-"+k).checked=FIX_OFF.includes(k)?S[k]===true:S[k]!==false);fixSummary();
+  FIXES.forEach(k=>$("o-"+k).checked=FIX_OFF.includes(k)?S[k]===true:S[k]!==false);$("o-preservation_mode").checked=S.preservation_mode===true;applyPreservation();fixSummary();
   $("s-datauto").checked=S.dat_auto!==false;$("s-discs").checked=S.check_discs!==false;showDats(ENV.dats||{});
   $("s-retroarch").checked=S.use_retroarch;$("s-autokeys").checked=S.auto_keys;
   ["inputs","dat_paths","key_files","bios_dirs"].forEach(renderPaths);applyLook();renderOutput();renderNav();renderEnv();
@@ -411,10 +412,13 @@ function pastePath(k){const p=prompt("Full path to a file or folder:");if(p&&p.t
 function reveal(p){api("/api/reveal",{path:p});}
 const FIXES=["fix_headers","fix_padding","fix_sound","fix_order","fix_bios","derive_bios","fix_edits","reconstruct","keep_as_found"];
 const FIX_OFF=["fix_bios","derive_bios"];   // BIOS edits are opt-in
+function applyPreservation(){const on=$("o-preservation_mode").checked;
+  ["fix_headers","fix_padding","fix_sound","fix_order","fix_bios","derive_bios","fix_edits","reconstruct"].forEach(k=>{const e=$("o-"+k);if(on)e.checked=false;e.disabled=on;});}
 function fixSummary(){const on=FIXES.slice(0,7).filter(k=>$("o-"+k).checked).length;
   $("fix-sum").textContent=on==0?"· everything kept as found":"· "+on+" of 7 changes on";}
+document.addEventListener("change",e=>{if(e.target.id==="o-preservation_mode"){applyPreservation();fixSummary();}});
 document.addEventListener("change",e=>{if(FIXES.includes((e.target.id||"").slice(2)))fixSummary();});
-function collectOpts(){S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.save_bios=$("o-save_bios").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.dat_auto=$("s-datauto").checked;S.check_discs=$("s-discs").checked;S.auto_keys=$("s-autokeys").checked;}
+function collectOpts(){S.preservation_mode=$("o-preservation_mode").checked;S.library_games=$("o-allgames").checked?"all":"matched";FIXES.forEach(k=>S[k]=$("o-"+k).checked);S.unverified=$("o-unverified").checked;S.save_bios=$("o-save_bios").checked;S.deep=$("o-deep").checked;S.dry_run=$("o-dry").checked;S.use_retroarch=$("s-retroarch").checked;S.dat_auto=$("s-datauto").checked;S.check_discs=$("s-discs").checked;S.auto_keys=$("s-autokeys").checked;}
 async function saveSettings(show){collectOpts();await api("/api/settings",S);if(show){$("saved").textContent="Saved";setTimeout(()=>$("saved").textContent="",1500);const st=await api("/api/state");ENV=st.env;renderEnv();}}
 
 function renderEnv(){
@@ -481,6 +485,7 @@ function biosWhy(i){
   if(!i.found||i.matched||i.verification==="verified")return "";
   return (i.limitations&&i.limitations.length)?"":"Matches no known dump, so it may be modified";
 }
+const statusMeaning={exact:"Byte for byte as found, and it matches a known dump.",fixed:"Matches a known dump only after the changes listed. The bytes as found are kept too.",reconstructed:"An extra file built from other parts or converted; the parts are kept.","name-only":"Named by its file name and size: no hash for it is published.",differences:"Matches no known dump. It differs from one in the ways listed.",unverified:"Valid structure, but it matches no known dump (a modified, demo, test or uncatalogued copy)."};
 function contentsRow(item, preview){
   const notes=[];
   if(item.system)notes.push(editionSystem[item.system]||item.system.toUpperCase());
@@ -495,9 +500,16 @@ function contentsRow(item, preview){
   if(item.additional&&!item.untitled)notes.push("additional");
   if(item.untitled)notes.push(untitledWhy(item));
   if(isBios(item))notes.push(biosWhy(item));
+  const history=[];
+  if(item.found&&item.status_label){history.push("Status: "+item.status_label+(statusMeaning[item.status_key]?" — "+statusMeaning[item.status_key]:""));
+    (item.found_in||[]).forEach(f=>history.push("Found in: "+f));
+    (item.history||[]).forEach(c=>history.push("Change: "+c));
+    (item.limitations||[]).forEach(c=>history.push("Difference: "+c));
+    if(item.reference)history.push("Matched: "+item.reference);}
   const variants=(item.variants||[]).map(v=>"Another version of this BIOS: "+v.file+(detailOf(v)?" · "+detailOf(v):""));
   for(const copy of item.copies||[])variants.push("Exactly as found, before any fixes: "+(copy.path||copy.sha1));
-  const details=variants.length?`<details><summary title="The main file is the matched, fixed-up ROM. These are the other files saved for it.">Also saved (${variants.length})</summary><div class="muted">The main ROM is the one that matches No-Intro / Redump. These are the extra files kept alongside it:</div>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
+  const histBlock=history.length?`<details><summary title="Where this file came from, what was changed in it, and how it was checked.">What happened to this file</summary>${history.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
+  const details=histBlock+(variants.length?`<details><summary title="The main file is the matched, fixed-up ROM. These are the other files saved for it.">Also saved (${variants.length})</summary><div class="muted">The main ROM is the one that matches No-Intro / Redump. These are the extra files kept alongside it:</div>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"");
   const title=[item.file,item.reference,item.content_id].filter(Boolean).join(" · ");
   return `<li title="${esc(title)}">${item.found?markOf(item):mark("n")}<span>${esc(item.name)} <span class="m">${esc(notes.filter(Boolean).join(" · "))}</span>${details}</span></li>`;
 }

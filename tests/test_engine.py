@@ -715,7 +715,8 @@ class Saving(unittest.TestCase):
 
     def files(self, root=None):
         return sorted(os.path.relpath(os.path.join(r, f), root or self.out)
-                      for r, _d, fs in os.walk(root or self.out) for f in fs)
+                      for r, _d, fs in os.walk(root or self.out) for f in fs
+                      if f not in ("romextract-manifest.json", "romextract-manifest.txt", "romextract.dat", "unmatched.csv"))
 
     def test_saved_after_each_game(self):
         paths = [self.rom(i)[0] for i in range(3)]
