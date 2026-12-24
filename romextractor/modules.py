@@ -222,9 +222,9 @@ def _scanned_game(row: dict) -> bool:
 
 
 # Compatibility entry points. Checklist policy belongs to the application.
-def checklists(colls, rows, rels=None):
+def checklists(colls, rows, rels=None, history=None):
     from .checklist import checklists as calculate
-    return calculate(colls, rows, rels)
+    return calculate(colls, rows, rels, history)
 
 
 def coverage(coll, rows, rels=None, used=None):

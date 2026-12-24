@@ -1,9 +1,9 @@
 {
   "title": "Disney Classic Games Collection (incl. Jungle Book DLC)",
   "group": "Disney",
-  "platform": "Nintendo Switch (also Steam/GOG)",
-  "source": "Switch NSP/XCI of the base game and the DLC, or the Steam/GOG 'Bundle' folder (.mbundle)",
-  "how": "Add the base game and the DLC NSP/XCI (or the PC install folder). Switch packages are decrypted with your own console keys; the .mbundle archives inside are unpacked and every Game Boy, NES, SNES and Mega Drive ROM is verified. SameBoy's open-source boot ROMs are collected as BIOS.",
+  "platform": "Nintendo Switch cartridge",
+  "source": "Switch XCI/NSP of the base game and the DLC",
+  "how": "Add the base game and the DLC XCI/NSP. Switch packages are decrypted with your own console keys; the .mbundle archives inside are unpacked and every Game Boy, NES, SNES and Mega Drive ROM is verified. SameBoy's open-source boot ROMs are collected as BIOS.",
   "needs": [
     "Switch: your prod.keys (found automatically in Ryujinx/yuzu folders) and the ticket inside the NSP or title.keys."
   ],
@@ -15,11 +15,6 @@
       "tested": true,
       "found": "10/11",
       "result": "partial"
-    },
-    {
-      "label": "Steam / GOG",
-      "ids": [],
-      "tested": false
     }
   ],
   "match": [

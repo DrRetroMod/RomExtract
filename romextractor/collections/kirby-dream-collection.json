@@ -3,7 +3,7 @@
   "group": "Nintendo",
   "platform": "Wii disc",
   "source": "Wii disc image (.iso) or Dolphin-extracted folder",
-  "how": "The disc is decrypted and the Game Boy, NES, SNES and N64 games are found inside it. The Game Boy Color boot ROM is collected as BIOS. The SNES games' separate sound samples are put back.",
+  "how": "The disc is decrypted and the Game Boy, NES, SNES and N64 games are found inside it. The SNES games' separate sound samples are put back.",
   "needs": [
     "The Wii common key (keys file or Wii/Wii U otp.bin) unless you point at an extracted folder."
   ],
@@ -17,7 +17,7 @@
       "label": "Extracted folder",
       "ids": [],
       "tested": true,
-      "found": "5/6",
+      "found": "6 extracted, 5 verified",
       "result": "partial"
     },
     {
@@ -26,7 +26,7 @@
         "S72E01"
       ],
       "tested": true,
-      "found": "5/6",
+      "found": "6 extracted, 5 verified",
       "result": "partial"
     }
   ],
@@ -35,11 +35,17 @@
     "sukp01",
     "dream collection"
   ],
-  "bios": ["Game Boy Color boot ROM"],
+  "checklist_systems": {
+    "Kirby's Adventure*": "nes",
+    "Kirby Super Star*": "snes",
+    "Kirby's Dream Land 3*": "snes",
+    "Kirby 64*": "n64",
+    "Kirby's Dream Land*": "gb"
+  },
   "expected": [
     "Kirby's Dream Land (USA, Europe)",
-    "Kirby's Dream Land 2 (USA, Europe)",
-    "Kirby's Adventure (USA)",
+    "Kirby's Dream Land 2 (USA, Europe) (SGB Enhanced)",
+    "Kirby's Adventure (USA) (Rev 1)",
     "Kirby Super Star (USA)",
     "Kirby's Dream Land 3 (USA)",
     "Kirby 64 - The Crystal Shards (USA)"

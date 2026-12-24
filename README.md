@@ -38,7 +38,7 @@ To use it from the command line instead:
 
 ```bash
 python3 -m romextractor scan "~/Games/Animal Crossing.iso" -o ~/ROMs
-python3 -m romextractor scan ~/Games/Steam/TMNT --dry-run
+python3 -m romextractor scan ~/Games/Sega\ Smash\ Pack --dry-run
 python3 -m romextractor match ~/ROMs --apply
 python3 -m romextractor dats
 python3 -m romextractor collections
@@ -89,16 +89,12 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Pokémon Box: Ruby & Sapphire (GBA games + GBA BIOS) | GameCube | Supported (tested on the European Rev 1 disc: all 20 Ruby/Sapphire ROMs and the GBA BIOS) |
 | Animal Forest / Doubutsu no Mori (Famicom games) | N64 | Supported (7 verified, the rest kept as unverified) |
 | Atari: 80 Classic Games in One! | PC | Supported (tested: 70 of 71) |
-| ColecoVision Flashback (`AUTO` file) | Steam | Supported (tested from the installer: all 40 and the BIOS) |
-| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch / PC | Supported (Switch needs your keys; tested on Switch: 10 of 11) |
+| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch | Supported (Switch needs your keys; tested on Switch: 10 of 11) |
 | Intellivision Lives! | PS2 | Supported (tested on the European disc: all 75 verified, plus 2 BIOS files) |
 | Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
-| NEOGEO POCKET COLOR SELECTION Vol. 1 & 2, SNK vs Capcom MotM | Steam | Supported (tested: all 28 verified, plus the NGP/NGPC BIOS) |
 | Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested on the Australian disc: all 46 verified) |
-| Mega Drive & Genesis Classics | Steam | Not tested yet |
 | Sega Genesis Collection | PS2/PSP | Not tested yet |
 | Mega Drive Ultimate Collection | Xbox 360 | Supported (tested on the European disc: all 42 verified) |
-| SNK 40th Anniversary Collection (NES ports) | PC | Supported (tested: all 18 verified) |
 | Sonic Adventure DX (Game Gear games) | GC / PC | Supported (tested: all 14 verified) |
 | Sonic Mega Collection | GameCube | Supported (tested on the European disc: 18 verified incl. the S&K lock-on combinations; one Spinball is a modified build) |
 | Sonic Mega Collection Plus | PS2 / Xbox / PC | Supported (`.CPT` ROMs decrypted; tested on the European PS2 CHD) |
@@ -111,19 +107,9 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs, 3 of them in No-Intro, plus the Pokémon mini BIOS; versions 0.0.7 to 0.0.10 miss the other 9) |
 | Pokémon Stadium 1 & 2 (Game Boy Pocket boot ROM, and Stadium 2's own Game Boy Color one) | N64 | Supported (tested on both European carts) |
-| TMNT: The Cowabunga Collection | Steam | Not tested yet |
-| Wonder Boy: The Dragon's Trap | PC | Not tested yet |
-| DOOM 64 | Epic | No ROM inside (native remaster) |
-| Mega Man Legacy Collection, Mega Man X Legacy Collection | Steam | Not tested yet (ROMs cut out of the executable) |
-| The Disney Afternoon Collection | Steam | Not tested yet (ROMs cut out of the executable) |
-| Bubsy Two-Fur, Blizzard Arcade Collection | Steam / Battle.net | Not tested yet |
+| Fight Night Round 2 (Super Punch-Out!!) | GameCube | Not tested yet |
 | Sega Smash Pack 1 & 2 | PC CD-ROM | Not tested yet (`.kvq` files decoded) |
-| Castlevania Anniversary, Castlevania Advance, Contra Anniversary, Namco Museum Archives 1 & 2 | Steam / Switch | Not tested yet (M2's encrypted `alldata` archive unpacked) |
-| Mega Man Battle Network Legacy Collection 1 & 2 | Steam | Not tested yet |
-| Collection of SaGa: Final Fantasy Legend | Steam / Switch | Not tested yet (Unity asset bundles unpacked) |
-| Zombies Ate My Neighbors & Ghoul Patrol | Steam / GOG | Not tested yet |
-| Atari Vault (2600/5200 + 5200 BIOS), Activision Action Pack, Activision Anthology (PC/PS2 `.rpf`), Intellivision Collection, Videopac Collection 1 (+ G7400 BIOS) | PC / PS2 | Not tested yet |
-| Super Bomberman Collection, Capcom Town, Gimmick! Special Edition, Rayman 30th Anniversary, Boy and His Blob, Bubsy Purrfect, Jaws, Jurassic Park, MARVEL MaXimum, Ren & Stimpy, Rugrats, Nickelodeon Splat Pack | Steam / Switch | Not tested yet |
+| Activision Action Pack, Activision Anthology (PC/PS2 `.rpf`), Intellivision Collection | PC / PS2 | Not tested yet |
 
 [docs/coverage.md](docs/coverage.md) goes through every game on the preservation master list: what's supported, what the generic scanner should pick up, and why the rest isn't (converted ROMs, reimplementations, arcade sets, firmware).
 
@@ -168,7 +154,7 @@ A collection file looks like this:
   "id": "my-collection",
   "title": "My Collection",
   "group": "Publisher",
-  "platform": "Steam",
+  "platform": "PC disc",
   "how": "Point at the install folder.",
   "needs": [],
   "status": "supported",

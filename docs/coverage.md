@@ -11,6 +11,8 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Not ROMs** | The games are rewritten ports or reimplementations; there is no original ROM inside. |
 | **Out of scope** | Arcade/MAME sets, mini consoles, console firmware and Virtual Console/online-service catalogues. These would be a separate project. |
 
+Only physical media is supported: discs, cartridges and CD-ROMs. Games sold through digital stores (Steam, Epic, GOG, Battle.net) have no module. The scanner may still pick up ROMs stored whole in a folder you give it.
+
 Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, since it may be a version No-Intro hasn't catalogued.
 
 ## 1. Nintendo GameCube
@@ -26,7 +28,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sonic Adventure DX: Director's Cut | **Tested** (Europe Rev 1) | All 12 Game Gear games. |
 | Pokémon Box: Ruby & Sapphire | **Tested** (Europe Rev 1) | 20 Ruby/Sapphire ROMs and the GBA BIOS. The BIOS has two instructions patched on disc; RomExtract restores the original bytes, so it matches the real BIOS. |
 | Pokémon Channel | **Tested** (Europe) | 12 Pokémon mini ROMs (3 in No-Intro, 9 kept as unverified) and the BIOS. Versions 0.0.7 to 0.0.10 miss the 9. |
-| Fight Night Round 2 | Generic | Super Punch-Out!! is reported as stored whole. |
+| Fight Night Round 2 | Module | GameCube version. Super Punch-Out!! is reported as stored whole. Untested on a real disc. |
 | Metroid Prime | **Tested** (Europe) | NES Metroid. |
 | Star Fox: Assault | **Tested** (Europe) | Xevious, Battle City, Star Luster. |
 | Nintendo Puzzle Collection (Japan) | Generic | GBA multiboot programs are picked up by header. |
@@ -169,20 +171,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Game | Status | Notes |
 |---|---|---|
 | Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch), partial | 10 of 11. |
-| TMNT: The Cowabunga Collection | Module | |
-| SNK 40th Anniversary | **Tested** (PC) | All 18 NES ports. |
-| SNK vs. Capcom: Match of the Millennium, NGPC Selection 1–2 | **Tested** (Steam) | All 28 ROMs and the BIOS files. |
-| Mega Man Legacy Collection 1, Mega Man X Legacy Collection 1 | Module | |
-| Mega Man Battle Network Legacy Collection 1–2 | Module | |
-| Castlevania Anniversary / Advance, Contra Anniversary | Module | M2 archives are unpacked with each collection's key. |
-| Namco Museum Archives 1–2 | Module | No checklist yet. |
-| Collection of SaGa | Module | Unity asset bundles are unpacked. |
-| Super Bomberman Collection | Module | |
-| Rayman 30th Anniversary | Module | Includes the emulator's own Game Boy boot ROMs (not Nintendo's). |
-| Bubsy Purrfect, Jaws, Jurassic Park, MARVEL MaXimum, Rugrats, Nickelodeon Splat Pack, Boy and His Blob | Module | |
 | Animal Crossing: New Horizons | Generic | The FDS BIOS variants are recognised by CRC if found. |
 | Super Mario 3D All-Stars, NWC: NES Edition, Fire Emblem Shadow Dragon, Pokémon FireRed/LeafGreen | Generic | |
-| Mega Man Legacy 2, X Legacy 2, Zero/ZX, Star Force, Castlevania Dominus | Not ROMs | Ports, per the list's own notes. |
 | Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Darius, Toaplan, S-Tributes and other arcade collections | Out of scope | |
 | Atari 50, Tetris Forever, Llamasoft, Karateka, Blizzard Arcade, Disney Afternoon, Double Dragon & Kunio-kun, Medarot Classics Plus, Turrican, Worms, Snow Bros, Clock Tower, Last Ninja, Sega Ages, Wonder Boy collections, Sonic Origins, Pac-Man Museum+, Namcot Collection, Yu-Gi-Oh! Early Days, MGS Master Collection | Generic | MGS Master Collection uses the same M2 archive as Castlevania, so it is unpacked; its MSX and NES games may match, its PS1 discs probably won't match Redump. |
 | Nintendo Classics / Switch Online | Out of scope | |
@@ -206,12 +196,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sega Mega Drive & Genesis Classics | Module | |
-| Wonder Boy: The Dragon's Trap | Module | |
-| Bubsy Two-Fur | Module | |
-| Atari Vault | Module | 2600 and 5200 games and the 5200 BIOS. |
-| Capcom Town, Gimmick! Special Edition, Intellivision Collection, Ren & Stimpy, Videopac Collection 1 (with G7400 BIOS) | Module | |
-| Zombies Ate My Neighbors & Ghoul Patrol | Module | Both SNES ROMs are inside the .exe. |
+| Intellivision Collection | Module | |
 | Super 3D Noah's Ark, Jim Power, Legend, Iron Commando, Dorke and Ymp, River City Girls Zero, Demons of Asteborg, Astebros, Snow Bros, Earnest Evans, Clock Tower Rewind, Rendering Ranger R2, Return of Double Dragon, Double Dragon Advance, Glover, Justice Ninja Casey, Feudal Bros, Psycho Dream, Griffin, Scurge: Hive, Dino Land, Final Zone, Traysia, Marron's Day, Sunsoft Is Back!, Route-16 Turbo, Abarenbou Tengu & Zombie Nation, Gargoyles Remastered, Top Racer | Generic | Most of these ship the ROM as a plain file. |
 | Tomba! 2 | Generic | PS1 disc image. |
 | Arcade releases and individual Neo Geo releases | Out of scope | |
@@ -226,8 +211,6 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | FDS BIOS variants (`1C7AE5D5`, `5E607DCF`, `4DF24A6C`, `0BA8D953`, `6C1BCC70`, `17E30673`, `34E2B2C7`, `7D8F0C3C`) | Various | Recognised by CRC wherever they turn up. |
 | PC Engine Super System Card | PSP PC Engine collections | Recognised by your BIOS folder. |
 | Intellivision Executive and Graphics ROMs | Intellivision Lives! (PC) | Recognised by your BIOS folder. |
-| Atari 5200 BIOS | Atari Vault | Module. |
-| Videopac+ G7400 BIOS | Videopac Collection 1 | Module. |
 | Pokémon mini BIOS | Pokémon Channel | **Tested** |
 | PS1/PS2 BIOS (firmware), Neo Geo BIOS, Mega-CD BIOS (minis) | | Out of scope. |
 

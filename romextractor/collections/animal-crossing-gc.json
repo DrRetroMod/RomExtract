@@ -15,6 +15,13 @@
     "gafj01",
     "gaej01"
   ],
+  "checklist_systems": {
+    "Animal Crossing - *": "gbamb",
+    "GBA multiboot *": "gbamb",
+    "Clu Clu Land (Japan) (En) (GameCube, Virtual Console)": "fds",
+    "Famicom Disk System BIOS": "fds",
+    "*": "nes"
+  },
   "expected": [
     "Balloon Fight (USA)",
     "Baseball (USA, Europe) (Animal Crossing)",

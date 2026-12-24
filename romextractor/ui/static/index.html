@@ -329,7 +329,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
   <h2 style="margin:0 0 4px">Add a collection</h2>
   <p class="hint">Creates a JSON file in your collections folder. The scanner already finds ROMs in any game; a collection adds a name, instructions and a checklist so you can see what's missing. Edit the file later to add more detail.</p>
   <label>Title</label><input type="text" id="n-title" placeholder="e.g. Capcom Arcade Stadium">
-  <div class="grid2" style="gap:10px"><div><label>Platform</label><input type="text" id="n-platform" placeholder="Switch, Steam, GameCube disc…"></div>
+  <div class="grid2" style="gap:10px"><div><label>Platform</label><input type="text" id="n-platform" placeholder="Switch, GameCube disc, PC CD-ROM…"></div>
   <div><label>Group</label><input type="text" id="n-group" placeholder="Publisher"></div></div>
   <label>How to extract</label><input type="text" id="n-how" placeholder="Point at the install folder…">
   <label>Keywords in file paths (comma separated)</label><input type="text" id="n-match" placeholder="arcade stadium, 0100…">
@@ -468,21 +468,37 @@ const MARKS={y:["✓","Exact match"],a:["≈","Extracted, not an exact match"],n
 function mark(k){return `<span class="tick ${k}" role="img" aria-label="${MARKS[k][1]}" title="${MARKS[k][1]}">${MARKS[k][0]}</span>`;}
 const markOf=r=>mark(isMatch(r)?"y":"a");
 const detailOf=r=>[r.label||"",r.reference||"",...(r.limitations||[])].filter(Boolean).join(" · ");
-const crcOf=x=>(/\(unverified ([0-9A-F]{8})\)/.exec(x.file||"")||[])[1];
-// Files with the same name (Animal Crossing's 20 "AGBJ") share one line.
-function noMatchList(l){const g=new Map();
-  l.forEach(x=>{const k=x.name+"|"+x.system;g.set(k,(g.get(k)||[]).concat(x));});
-  const crc=x=>crcOf(x)?`<span class="m">CRC32 ${crcOf(x)}</span>`:"";
-  return [...g.values()].map(v=>`<li>${mark("a")}${v.length>1?`<details><summary>${esc(v[0].name)} <span class="m">× ${v.length}</span></summary>${v.map(x=>`<div title="${esc(x.file||"")}">${crc(x)||esc(x.file||x.name)} · ${esc(detailOf(x))}</div>`).join("")}</details>`:`<span title="${esc(v[0].file||"")}">${esc(v[0].name)} ${crc(v[0])} <span class="m">${esc(detailOf(v[0]))}</span></span>`}</li>`).join("");}
+const editionSystem={nes:"NES",fds:"Famicom Disk System",gbamb:"GBA multiboot"};
+function contentsRow(item, preview){
+  const notes=[];
+  if(item.system)notes.push(editionSystem[item.system]||item.system.toUpperCase());
+  if(item.found){
+    notes.push(item.label);
+    if(item.match&&!item.exact&&norm(item.match)!=norm(item.name.split(" (")[0]))notes.push("as "+item.match);
+    notes.push(...(item.limitations||[]));
+  }else{
+    notes.push(preview?"Not found in preview":"Not extracted");
+    if(item.elsewhere!=null)notes.push(item.elsewhere?"available from "+gameNames([item.elsewhere])[0]:"available from an unknown source");
+  }
+  if(item.additional)notes.push("additional");
+  const variants=(item.variants||[]).map(v=>v.file+" · "+detailOf(v));
+  for(const copy of item.copies||[])variants.push("Original copy · "+(copy.path||copy.sha1));
+  const details=variants.length?`<details><summary>Related copies (${variants.length})</summary>${variants.map(v=>`<div>${esc(v)}</div>`).join("")}</details>`:"";
+  const title=[item.file,item.reference,item.content_id].filter(Boolean).join(" · ");
+  return `<li title="${esc(title)}">${item.found?markOf(item):mark("n")}<span>${esc(item.name)} <span class="m">${esc(notes.filter(Boolean).join(" · "))}</span>${details}</span></li>`;
+}
 function openColl(id){
   CUR=id;const c=ENV.collections.find(x=>x.id==id);const cv=covFor(id);
-  const items=cv?cv.items:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
+  const items=cv?cv.contents:c.expected.map(n=>({name:n,found:false})).concat((c.bios||[]).map(n=>({name:n,found:false,kind:"bios"})));
   const vers=(c.versions||[]).map(v=>`<li>${esc(v.label)} <span class="muted">${esc((v.ids||[]).join(", "))}</span>${v.tested?` <span class="badge ${v.result=="partial"?"partial":"supported"}">tested${v.found?" · "+esc(v.found):""}</span>`:' <span class="muted">not tested yet</span>'}</li>`).join("");
-  const more=cv&&cv.active?cv.extra||[]:[],also=more.filter(isMatch),none=more.filter(x=>!isMatch(x));
-  const pct=cv&&cv.total?Math.round(100*cv.found/cv.total):0;
+  const progress=[];
+  if(cv){
+    if(cv.total)progress.push(`${cv.found}/${cv.total} expected`);
+    if(cv.additional_total)progress.push(`${cv.additional_found}/${cv.additional_total} additional`);
+  }
   $("v-collection").innerHTML=`
    <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px;margin:0">${esc(c.title)}</h2>
-     <div class="muted">${esc(c.platform)}</div></div><div class="row" style="gap:6px;justify-content:flex-end">${isGot(cv)?`<span class="badge verified">${esc(gotText(cv))}</span>`:""}<span class="badge ${supportClass(c)}">${esc(supportText(c))}</span></div></div>
+     <div class="muted">${esc(c.platform)}</div></div><div class="row" style="gap:6px;justify-content:flex-end"><span class="badge ${supportClass(c)}">${esc(supportText(c))}</span></div></div>
      <p>${esc(c.how)}</p>
      ${c.source?`<p><b>Give it:</b> ${esc(c.source)}</p>`:""}
      ${c.needs.length?`<p style="margin-bottom:2px"><b>You'll need</b></p><ul class="needs">${c.needs.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
@@ -492,20 +508,8 @@ function openColl(id){
      ${cv&&cv.note?`<p class="hint">${esc(cv.note)}</p>`:""}
      ${vers?`<details><summary>Versions (${(c.versions||[]).length})</summary><ul class="needs">${vers}</ul></details>`:""}
      <div class="row"><button class="btn primary" onclick="show('extract')">Scan this game…</button><span class="hint">Defined in <code>${esc(c.file)}</code>${c.builtin?"":" (your collection)"}</span></div></div>
-   ${items.length||also.length?`<div class="card"><h2>Contents ${cv&&cv.active?`<span class="muted" style="font-weight:400">· ${cv.found} of ${cv.total} ${cv.preview?"found in the preview":"in the output folder"}</span>`:""}</h2>
-     ${cv&&cv.active?`<div class="meter"><i style="width:${pct}%"></i></div>`:`<p class="hint">This game hasn't been extracted to the output folder yet.</p>`}
-     <p class="hint">${["y","a","n"].map(k=>`${MARKS[k][0]} ${MARKS[k][1].toLowerCase()}`).join(" &nbsp; ")}</p>
-     ${cv&&cv.verification_counts?`<p class="hint">${cv.verification_counts.verified} verified · ${cv.verification_counts.differences} with known differences · ${cv.verification_counts.unverified} unverified</p>`:""}
-     <ul class="exp">${items.map(i=>{const m=[];
-       if(i.found&&!i.exact&&norm(i.match)!=norm(i.name.split(" (")[0]))m.push("as "+i.match);
-       if(!i.found&&i.elsewhere!=null)m.push(i.elsewhere?"you have this from "+gameNames([i.elsewhere])[0]:"in the output folder, but not known from which game");
-       if(i.found)m.push(detailOf(i));
-       for(const v of i.variants||[])m.push(v.file+" · "+detailOf(v));
-       if(i.copies&&i.copies.length)m.push(`${i.copies.length} original ${i.copies.length==1?"copy":"copies"} retained`);
-       return `<li>${i.found?markOf(i):mark("n")}<span>${esc(i.name)}${m.length?` <span class="m">${esc(m.join(" · "))}</span>`:""}</span></li>`;}).join("")}${also.map(x=>`<li title="${esc(x.file||"")}">${mark("y")}<span>${esc(x.name)} <span class="m">additional content · ${esc(detailOf(x))}</span></span></li>`).join("")}</ul></div>`:""}
-   ${none.length?`<div class="card"><h2>Additional content <span class="muted" style="font-weight:400">· ${none.length}</span></h2>
-     <p class="hint">Additional ROMs and programs found in this collection. Verification is shown for each output.${cv.preview||!none.some(x=>x.status=="unverified")?"":" They're saved in the _Unverified folder."}</p>
-     <ul class="exp">${noMatchList(none)}</ul></div>`:""}`;
+   ${items.length?`<div class="card"><h2>Contents ${progress.length?`<span class="muted" style="font-weight:400">· ${progress.join(" · ")} ${cv.preview?"found in preview":"extracted"}</span>`:""}</h2>
+     <ul class="exp">${items.map(item=>contentsRow(item,cv&&cv.preview)).join("")}</ul></div>`:""}`;
   show("collection");
 }
 

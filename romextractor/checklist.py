@@ -3,10 +3,15 @@
 Collection modules describe expected contents. Extraction records supply facts.
 Neither collection descriptions nor UI code determine verification.
 """
+from fnmatch import fnmatchcase
 import os
 import re
 from typing import List, Optional
+from . import catalogue
 from .bios import is_match
+from .systems import SYSTEMS
+
+SYSTEM_ORDER = {system: index for index, system in enumerate(SYSTEMS)}
 from .modules import Collection, norm, _title, version_for, _versions, parents, outer, _scanned_game
 
 
@@ -46,24 +51,67 @@ def counts(items):
             for k in ("verified", "differences", "unverified")}
 
 
-def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None) -> List[dict]:
+def _contents(cv, catalogue_names, collection, history_systems=None):
+    """One checklist, ordered by system and then title."""
+    expected = cv["items"]
+    additional = [dict(row, found=True, additional=True) for row in cv["extra"]]
+    contents = expected + additional
+    present = {row.get("content_id") for row in contents}
+    for row in contents:
+        present.update(copy.get("sha1") for copy in row.get("copies", []))
+        present.update(variant.get("content_id") for variant in row.get("variants", []))
+    expected_names = {norm(row["name"]) for row in expected}
+    for digest, name in catalogue_names.items():
+        if digest not in present and norm(name) not in expected_names:
+            contents.append(dict(name=name, content_id=digest, found=False, additional=True))
+    known = {norm(entry["name"]): entry["system"] for entry in collection.known
+             if entry.get("name") and entry.get("system")}
+    for row in contents:
+        if row.get("system"):
+            continue
+        name = row["name"]
+        system = (history_systems or {}).get(row.get("content_id")) or known.get(norm(name))
+        # Release checklists may supply a system for titles still missing.
+        for pattern, sid in collection.raw.get("checklist_systems", {}).items():
+            if not system and (pattern != "*" or not row.get("additional")) and fnmatchcase(name, pattern):
+                system = sid
+                break
+        row["system"] = system
+    cv["contents"] = sorted(contents, key=lambda row: (
+        SYSTEM_ORDER.get(row["system"], len(SYSTEM_ORDER)), row["system"] or "~",
+        row["name"].casefold(), row.get("content_id") or ""))
+    cv["additional_found"] = len(additional)
+    cv["additional_total"] = len(contents) - len(expected)
+
+
+def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]] = None, history=None) -> List[dict]:
     """Every collection's checklist. Only ROMs that came out of the collection
     itself are ticked; the same game from another one is marked "elsewhere".
     "extra" is everything else that came out of it: ROMs the list doesn't name,
     such as builds No-Intro hasn't catalogued."""
     # Newly generated records explicitly distinguish found from saved.
-    rows = [r for r in rows if r.get("extraction") != "found" or r.get("preview")]
+    rows = [catalogue.named_row(r) for r in rows if r.get("extraction") != "found" or r.get("preview")]
     par, out = parents(colls, rows, rels), []
+    previous = [catalogue.named_row(dict(info, sha1=digest, status="unverified"))
+                for digest, info in (history or {}).items()]
+    previous_parents = parents(colls, previous, rels) if previous else {}
     for c in colls:
         if c.id == "bios":
             inventory = [r for r in rows if r.get("kind") == "bios" or r["status"] == "bios"]
             cv = coverage(c, inventory)
             extra = [dict(r, **assessment(r)) for r in inventory]
             cv.update(active=bool(extra), scanned=[], extra=extra, additional_counts=counts(extra))
+            _contents(cv, {}, c)
             out.append(cv)
             continue
         mine = par[c.id]
         own = [r for r in rows if any(outer(s) in mine for s in r.get("sources") or [])]
+        history_systems = {}
+        catalogue_names = dict(catalogue.COLLECTIONS.get(c.id, {}))
+        for row in previous:
+            if any(outer(s) in previous_parents[c.id] for s in row["sources"]):
+                catalogue_names.setdefault(row["sha1"], row["name"])
+                history_systems[row["sha1"]] = row.get("system")
         rel = [r for r in rels or [] if r.get("input") in mine]
         # A later restoration may have its own result row as well as a
         # link to the original. Group them only within this collection.
@@ -82,6 +130,7 @@ def checklists(colls: List[Collection], rows: List[dict], rels: Optional[List[di
                 i["elsewhere"] = rest[i["name"]]["from"]
         cv["verification_counts"] = counts(cv["items"])
         cv["additional_counts"] = counts(cv["extra"])
+        _contents(cv, catalogue_names, c, history_systems)
         out.append(cv)
     return out
 
@@ -140,6 +189,7 @@ def coverage(coll: Collection, found_rows: List[dict], rels: Optional[List[dict]
                             variants.append(dict(assessment(row), file=os.path.basename(row.get("path") or "")))
             items.append({"variants": variants, "name": exp, "kind": kind, "found": hit is not None, "exact": exact,
                           "match": hit["name"] if hit else None,
+                          "system": hit.get("system") if hit else None,
                           "status": hit["status"] if hit else None,
                           **(assessment(hit) if hit else {"matched": False, "verification": None, "extraction": "missing", "limitations": [], "copies": []}),
                           "from": outer((hit.get("sources") or [""])[0]) if hit else None})

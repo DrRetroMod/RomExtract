@@ -963,6 +963,14 @@ class Scanner:
         f = Found(bytes(data), system, status, entry, blob.display_path(), title, note)
         f.bios, f.ext = bios, None if original is not None else ext
         f.sound = sound
+        if status == "unverified":
+            from .catalogue import LIMITATIONS, NAMES
+            if not limitations and f.sha1 in LIMITATIONS:
+                limitations = [LIMITATIONS[f.sha1]]
+            if f.sha1 in NAMES and NAMES[f.sha1] != f.title:
+                if f.title:
+                    f.aka.append(f.title)
+                f.title = NAMES[f.sha1]
         f.limitations = list(limitations or [])
         f.changes = [c for c in (changes or []) if c]
         if original is not None:

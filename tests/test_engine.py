@@ -649,17 +649,10 @@ class Modules(unittest.TestCase):
     def test_all_collections_load(self):
         colls = modules.load_collections(log=self.fail)
         ids = {c.id for c in colls}
-        for want in ("animal-crossing-gc", "disney-classic-games", "colecovision-flashback",
+        for want in ("animal-crossing-gc", "disney-classic-games",
                      "sonic-mega-collection", "pokemon-channel", "kirby-dream-collection", "bios"):
             self.assertIn(want, ids)
         self.assertNotIn("sega-mega-drive-mini", ids)
-
-    def test_coleco_auto(self):
-        modules.load_collections(log=lambda m: None)   # registers the AUTO unpacker
-        auto = bytearray(os.urandom(0xB9540))
-        rows = scan(bytes(auto), "AUTO")
-        self.assertEqual(len(rows), 40)
-        self.assertTrue(all(r["system"] == "coleco" for r in rows))
 
     def test_coverage(self):
         c = next(c for c in modules.load_collections() if c.id == "animal-crossing-gc")

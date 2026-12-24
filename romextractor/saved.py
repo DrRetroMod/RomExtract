@@ -129,7 +129,16 @@ def earlier(out: str, logs: Optional[str] = None) -> dict:
                 r["sources"].append(src)
         if r["sources"]:
             rows.setdefault(r["path"], dict(r, size=st.st_size, sha1=None))
-    return {"results": list(rows.values()), "releases": rels}
+    # Retain identification and provenance for the catalogue after deletion.
+    # Only live rows above can satisfy an extraction checklist.
+    history = dict(old.get("catalogue_history") or {})
+    for row in list(old.get("results") or []) + list(rep.get("results") or []):
+        digest = row.get("sha1")
+        if row.get("status") == "unverified" and digest and row.get("path"):
+            previous = history.get(digest, {})
+            sources = list(dict.fromkeys((previous.get("sources") or []) + (row.get("sources") or [])))
+            history[digest] = dict(name=row["name"], sources=sources, system=row.get("system") or previous.get("system"))
+    return {"results": list(rows.values()), "releases": rels, "catalogue_history": history}
 
 
 def _by_name(out: str, known: set) -> List[dict]:
@@ -180,4 +189,4 @@ def checklists(out: str, colls, logs: Optional[str] = None) -> List[dict]:
     """Every collection's checklist, ticked for what it put in the output folder."""
     e = earlier(out, logs)
     rows = e["results"] + _by_name(out, {r["path"] for r in e["results"]})
-    return modules.checklists(colls, rows, e["releases"])
+    return modules.checklists(colls, rows, e["releases"], history=e["catalogue_history"])

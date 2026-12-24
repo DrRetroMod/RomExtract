@@ -1,0 +1,17 @@
+{
+  "id": "fight-night-round-2-gc",
+  "title": "Fight Night Round 2 (GameCube)",
+  "group": "EA",
+  "platform": "GameCube disc",
+  "source": "Disc image (.iso / .gcm / .rvz / .ciso) or a Dolphin 'Extract Entire Disc' folder",
+  "how": "The GameCube version hides Nintendo's SNES Super Punch-Out!! as an unlockable. It is stored whole and found by its header, then verified by hash.",
+  "needs": [],
+  "status": "untested",
+  "match": [
+    "fight night round 2"
+  ],
+  "expected": [
+    "Super Punch-Out!! (World) (GameCube)"
+  ],
+  "notes": "Not tested on a real disc yet."
+}
