@@ -18,6 +18,9 @@ def main(argv=None):
     ap.add_argument("--version", action="version", version="RomExtract " + VERSION_LABEL)
     sub = ap.add_subparsers(dest="cmd")
 
+    gn = sub.add_parser("gba-nes", help="research: look for NES games inside GBA Classic NES / Famicom Mini dumps")
+    gn.add_argument("inputs", nargs="+")
+
     sc = sub.add_parser("scan", help="scan files/folders and extract verified ROMs")
     sc.add_argument("inputs", nargs="+")
     sc.add_argument("-o", "--output", help="output folder (default: from settings)")
@@ -130,6 +133,20 @@ def main(argv=None):
         for e in r["errors"]:
             print(e, file=sys.stderr)
         return 1 if r["errors"] else 0
+    if a.cmd == "gba-nes":
+        from . import db as _db, gba_nes
+        database = _db.build_db(log=lambda m: None)
+        found = 0
+        for path in a.inputs:
+            with open(path, "rb") as f:
+                rom = f.read()
+            hits = gba_nes.probe(rom, database)
+            for h in hits:
+                print("%s: %s (%s at 0x%X, CRC32 %s)" % (path, h["name"], h["how"], h["offset"], h["crc"]))
+            found += len(hits)
+            if not hits:
+                print("%s: no NES game found in the layouts this probe knows" % path)
+        return 0 if found else 1
     if a.cmd == "collections":
         from .modules import load_collections
         for c in load_collections():
