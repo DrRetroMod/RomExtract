@@ -12,6 +12,20 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Not covered yet** | In scope, but no module and no known extraction method. Needs investigation. |
 | **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-storefront-only releases). |
 
+## Where we are (0.0.18, 2026-12-24)
+
+79 collection modules ship with the app. 21 rows are **Tested** against a real copy; every module added since 0.0.17 is untried, because no copy of those games was available to scan. New in this release: readers for FAT disk images, Switch executables (NSO) and zips inside them, Atari Jaguar support, loose boot ROMs named by a module (`bios_files`), and BIOS and boot ROMs now listed with the game that carries them.
+
+| Status | Rows below |
+|---|---|
+| Tested | 21 |
+| Module | 34 |
+| Generic | 39 |
+| Needs work | 7 |
+| Not ROMs | 12 |
+| Not covered yet | 4 |
+| Out of scope | 18 |
+
 ## Scope
 
 1. **In:** games with a physical release (disc, cartridge, CD-ROM) that embeds other games' ROMs.
