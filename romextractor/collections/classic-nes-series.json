@@ -1,0 +1,151 @@
+{
+  "id": "classic-nes-series",
+  "title": "Classic NES Series",
+  "group": "Nintendo",
+  "platform": "Game Boy Advance cartridge",
+  "source": "Cartridge dump (.gba)",
+  "how": "Add your cartridge dump (.gba, or a .zip of it). The NES game is unpacked from the cart and an iNES header is added, because the cart has none.",
+  "needs": [],
+  "status": "supported",
+  "match": [
+    "classic nes series"
+  ],
+  "expected": [
+    "Bomberman (USA, Europe) (Classic NES Series)",
+    "Castlevania (USA) (Classic NES Series)",
+    "Donkey Kong (USA, Europe) (Classic NES Series)",
+    "Dr. Mario (USA, Europe) (Classic NES Series)",
+    "Excitebike (USA, Europe) (Classic NES Series)",
+    "Ice Climber (USA, Europe) (Classic NES Series)",
+    "Metroid (USA, Europe) (Classic NES Series)",
+    "Pac-Man (USA, Europe) (Classic NES Series)",
+    "Super Mario Bros. (USA, Europe) (Classic NES Series)",
+    "Xevious (USA, Europe) (Classic NES Series)",
+    "Legend of Zelda, The (USA, Europe) (Classic NES Series)",
+    "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 1)",
+    "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 2)"
+  ],
+  "bios": [],
+  "known": [
+    {
+      "name": "Bomberman (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 24592,
+      "crc": "67022D29",
+      "md5": "2b0f7bdab1d09936076ed573833bf551",
+      "sha1": "7813b9e6a369103811b14ee1927c1ce4b41faf46"
+    },
+    {
+      "name": "Castlevania (USA) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 131088,
+      "crc": "237B2394",
+      "md5": "f12bc68c56da8e0f8b5d42e03c0fd27f",
+      "sha1": "c6a22a19d82d40c1cc2553219934cf38a0a0d26f"
+    },
+    {
+      "name": "Donkey Kong (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 40976,
+      "crc": "9A6733E7",
+      "md5": "f63886a76478a8da9d3018f5e52fc709",
+      "sha1": "622c9010119a524f39910082a7868f4958b75e62"
+    },
+    {
+      "name": "Dr. Mario (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 65552,
+      "crc": "4B6BDE45",
+      "md5": "153a0d3b3ec4a71b0cc88a0b7e664614",
+      "sha1": "a19bac021131b7c7a8abc6716c2786c7226ca668"
+    },
+    {
+      "name": "Excitebike (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 24592,
+      "crc": "B7D19E7E",
+      "md5": "7be0344708624fd1fdd2e7b9923ff229",
+      "sha1": "c327d4a08a2fcb827555728b1be1d3ab00fa82ce"
+    },
+    {
+      "name": "Ice Climber (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 40976,
+      "crc": "5E4E4BC7",
+      "md5": "e7df2608b3e885a825563949c8b64dd2",
+      "sha1": "ea52bce667ea2dcea383f00d25cc383a4a0c135e"
+    },
+    {
+      "name": "Metroid (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 131088,
+      "crc": "BB820D51",
+      "md5": "31940eda28bb800ca13b90e982097be9",
+      "sha1": "622c9276e99e0b345d5b822cad7b876afe106685"
+    },
+    {
+      "name": "Pac-Man (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 24592,
+      "crc": "5FAD5ACD",
+      "md5": "6f431a1998f547b8ccc52cff33ff79f1",
+      "sha1": "1d97941e3791a2906a70b9d0eb41f06276839484"
+    },
+    {
+      "name": "Super Mario Bros. (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 40976,
+      "crc": "FF4B92FF",
+      "md5": "a15678a0d128d026461073f2f78b9cd1",
+      "sha1": "0b8f531932310c29410a88961ed135525e8963f0"
+    },
+    {
+      "name": "Xevious (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 49168,
+      "crc": "B39186A1",
+      "md5": "ad7177a9946b38faa4138e4bd1f36758",
+      "sha1": "459ba7236a738e5fba1b7dcbe2688ee56b7693f0"
+    },
+    {
+      "name": "Legend of Zelda, The (USA, Europe) (Classic NES Series).nes",
+      "system": "nes",
+      "size": 131088,
+      "crc": "F8A7B605",
+      "md5": "dc05880bae5714227afa0100b26f1550",
+      "sha1": "c45db67fa10776436c4501d8a7c98dfab37027b3"
+    },
+    {
+      "name": "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 1).nes",
+      "system": "nes",
+      "size": 262160,
+      "crc": "64C21B2F",
+      "md5": "f66e9fd6cd926d6c3b99768463b68217",
+      "sha1": "a6e656be9169a2b5a494213e20b8436edace034e"
+    },
+    {
+      "name": "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 2).nes",
+      "system": "nes",
+      "size": 262160,
+      "crc": "A6DF0C3F",
+      "md5": "a4b5104e98e43a7a802315abeb038d1c",
+      "sha1": "cd553fb31b7c074e242e19f73af4b9ab90b34c6c"
+    }
+  ],
+  "inexact": {
+    "Bomberman (USA, Europe) (Classic NES Series)": "edited for the GBA: some instructions call the cart's own emulator, so it may stop in a NES emulator",
+    "Castlevania (USA) (Classic NES Series)": "edited for the GBA: its title screen is garbled in a NES emulator, because the cart's own emulator does part of the work",
+    "Donkey Kong (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Dr. Mario (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Excitebike (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Ice Climber (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Metroid (USA, Europe) (Classic NES Series)": "edited for the GBA: some instructions call the cart's own emulator, so it may stop in a NES emulator",
+    "Pac-Man (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Super Mario Bros. (USA, Europe) (Classic NES Series)": "edited for the GBA: the title screen waits for something only the cart's own emulator provides, so it freezes there in a NES emulator",
+    "Xevious (USA, Europe) (Classic NES Series)": "edited for the GBA's smaller screen, so it doesn't match the NES cartridge",
+    "Legend of Zelda, The (USA, Europe) (Classic NES Series)": "edited for the GBA: some instructions call the cart's own emulator, so it may stop in a NES emulator",
+    "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 1)": "edited for the GBA: some instructions call the cart's own emulator, so it may stop in a NES emulator",
+    "Zelda II - The Adventure of Link (USA, Europe) (Classic NES Series) (Graphics Set 2)": "edited for the GBA: some instructions call the cart's own emulator, so it may stop in a NES emulator"
+  },
+  "notes": "These are the GBA editions of the games: graphics redrawn for the smaller screen and new copyright text, so they never match the NES cartridge dumps. The hashes are of the program as stored in the cart plus a 16-byte iNES header whose mapper and mirroring come from the original NES board. Zelda II's graphics are stored as GBA tiles, in two sets; both are saved. Famicom Mini carts should use the same layout but none has been tested, and the Disk System titles may differ."
+}

@@ -627,20 +627,21 @@ def _gba_nes_probe(b, c):
     if b.size < 0x80000 or b.size > 0x2000000 or b.ext != "gba":
         return False
     head = b.read(0, 0xC0)
-    # A GBA header, and the loader literal these carts keep right after it.
-    return len(head) == 0xC0 and head[0xB2] == 0x96 and b"\xd4\x00\x00\x04" in b.read(0xC0, 0x1000)
+    # A GBA header, a game code starting with F, and the loader literal right after it.
+    return len(head) == 0xC0 and head[0xB2] == 0x96 and head[0xAC] == 0x46 and b"\xd4\x00\x00\x04" in b.read(0xC0, 0x1000)
 
 
 def _gba_nes_open(b, ctx):
     from . import gba_nes
-    title = re.sub(r"^Classic NES Series - ", "", b.basename).split(" (")[0]
+    title = re.sub(r"^(Classic NES Series|Famicom Mini( \d+)?) - ", "", b.basename).split(" (")[0]
     title = os.path.splitext(title)[0]
-    found = gba_nes.classic(b.read(0, b.size), title, getattr(ctx, "db", None))
-    return [_mem(f["data"], "%s (NES program in GBA cart).nes" % title, b) for f in found[:1]]
+    return [_mem(f["data"], "%s (NES program in GBA cart%s).nes"
+                 % (title, ", graphics set %d" % f["set"] if f["set"] > 1 else ""), b)
+            for f in gba_nes.classic(b.read(0, b.size))]
 
 
 register(Unpacker("gba-classic-nes", _gba_nes_probe, _gba_nes_open, exclusive=False,
-                  description="NES program inside a GBA Classic NES Series cart (experimental, header inferred)"))
+                  description="NES program inside a GBA Classic NES Series cart (as found, header added)"))
 
 
 # ------------------------------------------------------ M2 MArchive ---

@@ -147,14 +147,15 @@ def main(argv=None):
                 print("%s: %s (%s at 0x%X, CRC32 %s)" % (path, h["name"], h["how"], h["offset"], h["crc"]))
             found += len(hits)
             if a.extract:
-                import re
-                title = re.sub(r"^Classic NES Series - ", "", os.path.basename(path)).split(" (")[0]
-                for c in gba_nes.classic(rom, title, database)[:1]:
+                for c in gba_nes.classic(rom):
                     os.makedirs(a.extract, exist_ok=True)
-                    name = os.path.splitext(os.path.basename(path))[0] + " (NES program, as found).nes"
+                    name = "%s (NES program, as found%s).nes" % (
+                        os.path.splitext(os.path.basename(path))[0], ", graphics set %d" % c["set"] if c["set"] > 1 else "")
                     with open(os.path.join(a.extract, name), "wb") as out:
                         out.write(c["data"])
-                    print("%s: wrote %s (%s at 0x%X)" % (path, name, c["how"], c["offset"]))
+                    print("%s: wrote %s (0x%X-0x%X, PRG %d KB, CHR %d KB, mapper %d%s)" % (
+                        path, name, c["offset"], c["end"], c["prg"] >> 10, c["chr"] >> 10, c["mapper"],
+                        "" if c["board_known"] else ", guessed"))
                     found += 1
             if not hits:
                 print("%s: no NES game found in the layouts this probe knows" % path)

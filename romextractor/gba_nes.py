@@ -1,20 +1,32 @@
 """NES / Famicom games inside Game Boy Advance cartridges.
 
-Classic NES Series and Famicom Mini carts keep the game as one compressed
-stream, with a small table in the cart header area telling the loader where
-it is. Worked out from the cart's own start-up code (no source existed):
+Classic NES Series carts (and, by the same maker and loader, Famicom Mini)
+keep the game as one compressed stream. Worked out from the carts' own
+start-up code and checked on 12 Classic NES Series carts:
 
-  * The loader scans the ROM, 4 bytes at a time, for the word 0x040000D4
-    (a literal for the DMA registers). Call that offset `ip`.
-  * The game's stream starts at `ip + 4 * u16[ip - 10]` and the emulator's own
-    stream starts at the ROM address stored at `ip + 4`.
+  * Each program image in the cart has a loader record around the word
+    0x040000D4 (a literal for the DMA registers). Call its offset `ip`. The
+    game's stream starts at `ip + 4 * u16[ip - 10]`; a count of 0 means the
+    image has no game of its own.
+  * The word at `ip + 4` is where the data after the game starts. In
+    one-player carts it is a cart address (0x08......). Two-player carts hold
+    three images, and the one with the game runs from work RAM: the word is
+    0x02F....., relative to the image, which starts at `ip - 0x5C`.
   * The stream is a byte-oriented LZ: a flag byte read MSB first, a set bit is
     one literal byte, a clear bit is a match of two bytes `b0 b1`. The offset
     is `((b0 & 15) << 8 | b1) + 1`; the length is `(b0 >> 4) + 2`, or when
-    `b0 < 16`, a third byte `n` follows and the length is `n + 18`.
-  * The output is the PRG then CHR data with no iNES header, so the header is
-    rebuilt by `nesheader` and the result accepted only when it matches a
-    No-Intro CRC.
+    `b0 < 16`, a third byte `n` follows and the length is `n + 18`. It is
+    padded with zeros to a multiple of 4.
+  * The output is the PRG then CHR data with no iNES header.
+  * Zelda II's stream is the PRG alone. Its CHR follows uncompressed as GBA
+    4-bit tiles, twice: two complete sets that differ in some tiles. Only
+    values 0-3 occur, so turning them back into NES tiles loses nothing.
+
+The games are not plain NES dumps. Compared with the retail ROMs, graphics
+were redrawn for the 160-line screen, copyright text changed, and in the
+one-player carts some instructions replaced by opcode $42, which a real 6502
+doesn't have: it calls the GBA emulator. Those games can stop at such a call
+in a NES emulator. Nothing in the cart says what the original bytes were.
 
 Other layouts (raw, BIOS LZ77, run-length) are still probed as before.
 """
@@ -24,6 +36,7 @@ from typing import Iterator, List, Optional, Tuple
 
 from . import nesheader
 
+_LITERAL = b"\xd4\x00\x00\x04"
 MIN_BODY, MAX_BODY = 0x4000, 0x100000   # 16 KB .. 1 MB of PRG+CHR
 
 
@@ -96,8 +109,9 @@ def classic_lz(data: bytes, pos: int, end: int) -> Optional[bytes]:
             flags = data[pos]
             pos += 1
             for bit in range(7, -1, -1):
-                if pos >= end:
-                    break
+                if pos >= end or (end - pos < 8 and out and len(out) % 0x2000 == 0
+                                  and not any(data[pos:end])):
+                    return bytes(out)       # what is left is padding
                 if flags >> bit & 1:
                     out.append(data[pos])
                     pos += 1
@@ -119,16 +133,58 @@ def classic_lz(data: bytes, pos: int, end: int) -> Optional[bytes]:
     return bytes(out)
 
 
-def classic_stream(rom: bytes) -> Optional[Tuple[int, int]]:
-    """(start, end) of the game's compressed stream, from the loader's table."""
-    for ip in range(0x10, min(len(rom) - 8, 0x2000), 4):
-        if rom[ip:ip + 4] == b"\xd4\x00\x00\x04":
-            start = ip + 4 * int.from_bytes(rom[ip - 10:ip - 8], "little")
-            end = int.from_bytes(rom[ip + 4:ip + 8], "little") - 0x08000000
-            if 0 < start < end <= len(rom):
-                return start, end
-            return None
-    return None
+def classic_records(rom: bytes) -> List[Tuple[int, int]]:
+    """(start, end) of every game stream the cart's loader records point to."""
+    out = []
+    ip = rom.find(_LITERAL, 0x10)
+    while 0 <= ip < len(rom) - 8:
+        count = int.from_bytes(rom[ip - 10:ip - 8], "little")
+        word = int.from_bytes(rom[ip + 4:ip + 8], "little")
+        if ip % 4 == 0 and count:
+            start = ip + 4 * count
+            if word >> 24 in (0x08, 0x09):
+                end = word - 0x08000000
+            elif word >> 16 == 0x02F0:
+                end = ip - 0x5C + (word & 0xFFFF)
+            else:
+                end = 0
+            if start < end <= len(rom):
+                out.append((start, end))
+        ip = rom.find(_LITERAL, ip + 1)
+    return out
+
+
+def tiles_to_chr(data: bytes) -> Optional[bytes]:
+    """GBA 4-bit tiles as NES 2-bit tiles, or None if a pixel needs more than 2 bits."""
+    if len(data) % 32 or any(b & 0xCC for b in data):
+        return None
+    out = bytearray()
+    for t in range(0, len(data), 32):
+        lo, hi = bytearray(8), bytearray(8)
+        for y in range(8):
+            for x in range(4):
+                b = data[t + 4 * y + x]         # low nibble is the left pixel
+                lo[y] |= ((b & 1) << 1 | b >> 4 & 1) << (6 - 2 * x)
+                hi[y] |= ((b >> 1 & 1) << 1 | b >> 5 & 1) << (6 - 2 * x)
+        out += lo + hi
+    return bytes(out)
+
+
+def _bodies(rom: bytes, start: int, end: int) -> List[Tuple[bytes, Optional[bytes]]]:
+    """[(stream output, separate CHR or None)] for one record."""
+    body = classic_lz(rom, start, end)
+    if body and len(body) % 0x2000 == 0 and MIN_BODY <= len(body) <= MAX_BODY:
+        return [(body, None)]
+    # Zelda II's layout: the PRG, then two sets of GBA tiles (each 2 x the CHR).
+    for chr_size in (0x20000, 0x10000, 0x8000, 0x4000, 0x2000):
+        tiles = end - 4 * chr_size
+        if tiles <= start or any(b & 0xCC for b in rom[tiles:end]):
+            continue
+        prg = classic_lz(rom, start, tiles)
+        if prg and len(prg) % 0x4000 == 0 and len(prg) >= MIN_BODY:
+            sets = [tiles_to_chr(rom[tiles + n * 2 * chr_size:tiles + (n + 1) * 2 * chr_size]) for n in (0, 1)]
+            return [(prg, c) for c in (sets if sets[0] != sets[1] else sets[:1])]
+    return []
 
 
 def _targets(db) -> List:
@@ -137,13 +193,9 @@ def _targets(db) -> List:
 
 def candidates(rom: bytes) -> Iterator[Tuple[str, int, bytes]]:
     """(how, offset, body) for every plausible NES body in a GBA ROM."""
-    span = classic_stream(rom)
-    if span:
-        body = classic_lz(rom, *span)
-        if body:
-            # The stream may end in padding: try every whole-bank length.
-            for size in range(len(body) // 0x2000 * 0x2000, MIN_BODY - 1, -0x2000):
-                yield "Classic NES Series LZ", span[0], body[:size]
+    for start, end in classic_records(rom):
+        for body, chr_ in _bodies(rom, start, end):
+            yield "Classic NES Series LZ", start, body + (chr_ or b"")
     for pos in range(0, len(rom) - 4, 4):
         for how, fn in (("LZ77", lz77), ("RLE", rle)):
             if rom[pos] == (0x10 if how == "LZ77" else 0x30):
@@ -170,17 +222,6 @@ def probe(rom: bytes, db) -> List[dict]:
 def _vectors_ok(body: bytes, prg: int) -> bool:
     nmi, reset, irq = (int.from_bytes(body[prg - 6 + i:prg - 4 + i], "little") for i in (0, 2, 4))
     return min(nmi, reset, irq) >= 0x8000 and len({nmi, reset, irq}) > 1 and reset != 0xFFFF
-
-
-def _sizes_for(db, title: str) -> List[int]:
-    """Body sizes (without the 16-byte header) of No-Intro NES games named like `title`."""
-    stem = title.casefold().strip()
-    sizes = {}
-    for es in db.by_crc.values():
-        for e in es:
-            if e.system == "nes" and e.size and e.name.casefold().split(" (")[0] == stem:
-                sizes[e.size - 16] = sizes.get(e.size - 16, 0) + 1
-    return sorted(sizes, key=lambda n: (-sizes[n], n))
 
 
 def _is_pow2(n: int) -> bool:
@@ -217,51 +258,48 @@ def guess_mapper(prg: bytes, chr_size: int) -> int:
     return 1 if chr_size > 8192 and writes else 0
 
 
-def ines_header(prg: int, chr_: int, mapper: int, vertical: bool = True) -> bytes:
-    return (b"NES\x1a" + bytes([prg // 16384, chr_ // 8192, (mapper & 15) << 4 | int(vertical), mapper & 0xF0])
-            + bytes(8))
+# (mapper, vertical mirroring, battery) of the original boards, by the two
+# title letters of the GBA game code (FBME -> BM). The cart doesn't store them.
+BOARDS = {
+    "BM": (0, True, False),     # Bomberman
+    "AD": (2, True, False),     # Castlevania
+    "DK": (0, False, False),    # Donkey Kong
+    "DM": (1, False, False),    # Dr. Mario
+    "EB": (0, True, False),     # Excitebike
+    "IC": (0, False, False),    # Ice Climber
+    "MR": (1, False, False),    # Metroid
+    "P7": (0, False, False),    # Pac-Man
+    "SM": (0, True, False),     # Super Mario Bros.
+    "XV": (0, False, False),    # Xevious
+    "ZL": (1, False, True),     # The Legend of Zelda
+    "LB": (1, False, True),     # Zelda II
+}
 
 
-def classic(rom: bytes, title: Optional[str] = None, db=None) -> List[dict]:
-    """The NES program inside a Classic NES Series cart, as found.
+def ines_header(prg: int, chr_: int, mapper: int, vertical: bool = True, battery: bool = False) -> bytes:
+    return (b"NES\x1a" + bytes([prg // 16384, chr_ // 8192, (mapper & 15) << 4 | int(battery) << 1 | int(vertical),
+                                mapper & 0xF0]) + bytes(8))
 
-    The result matches none of No-Intro's NES dumps so far (whether the games
-    were changed for the GBA or only come from another region is not known), so
-    it is kept as unverified. Every copy of the loader's literal
-    (0x040000D4) carries a 16-bit count at -10 bytes; `ip + 4 * count` is
-    where a stream starts. A stream counts only when it decodes cleanly and
-    its PRG ends in plausible NES vectors. The length comes from the loader's
-    own table when there is one, else from No-Intro's size for the same title.
 
-    The iNES header is inferred, not read: PRG/CHR sizes from the length and
-    the vectors, the mapper from the program's bank-switch writes, mirroring
-    set to vertical. Result items have `data` (header + body).
+def classic(rom: bytes) -> List[dict]:
+    """The NES program(s) inside a Classic NES Series cart, as found.
+
+    Start, end and size all come from the cart. The iNES header doesn't exist
+    in the cart: sizes come from the data, mapper and mirroring from BOARDS,
+    or for a title not listed there from `guess_mapper` (`board_known` False).
+    Two results mean two graphics sets for the same program.
     """
     found = []
-    word = b"\xd4\x00\x00\x04"
-    for ip in range(0x10, len(rom) - 8, 4):
-        if rom[ip:ip + 4] != word:
-            continue
-        start = ip + 4 * int.from_bytes(rom[ip - 10:ip - 8], "little")
-        if start < 0x200 or start >= len(rom) - 16:
-            continue
-        end = int.from_bytes(rom[ip + 4:ip + 8], "little") - 0x08000000
-        exact = start < end <= len(rom)
-        body = classic_lz(rom, start, end if exact else min(len(rom), start + 0x50000))
-        if not body:
-            continue
-        if exact:
-            sizes, how = [len(body) // 0x2000 * 0x2000], "loader table"
-        else:
-            sizes = [n for n in (_sizes_for(db, title) if db is not None and title else [])
-                     if n % 0x2000 == 0 and n <= len(body)]
-            how = "size from No-Intro"
-        for size in sizes:
-            split = _split(body, size)
-            if split:
-                prg, chr_ = split
-                mapper = guess_mapper(body[:prg], chr_)
-                found.append({"how": how, "offset": start, "prg": prg, "chr": chr_, "mapper": mapper,
-                              "body": body[:size], "data": ines_header(prg, chr_, mapper) + body[:size]})
-                break
+    code = rom[0xAD:0xAF].decode("latin-1") if rom[0xAC:0xAD] == b"F" else ""
+    for start, end in classic_records(rom):
+        for n, (body, chr_data) in enumerate(_bodies(rom, start, end), 1):
+            split = (len(body), len(chr_data)) if chr_data else _split(body, len(body))
+            if not split or not _vectors_ok(body, split[0]):
+                continue
+            prg, chr_ = split
+            mapper, vertical, battery = BOARDS.get(code) or (guess_mapper(body[:prg], chr_), True, False)
+            body += chr_data or b""
+            found.append({"offset": start, "end": end, "prg": prg, "chr": chr_, "mapper": mapper, "set": n,
+                          "board_known": code in BOARDS, "body": body,
+                          "data": ines_header(prg, chr_, mapper, vertical, battery) + body})
     return found

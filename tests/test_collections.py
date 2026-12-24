@@ -26,7 +26,7 @@ NEW = ["castlevania-anniversary", "castlevania-advance", "contra-anniversary", "
        "namco-museum-archives-console", "metal-gear-master-collection", "retro-bit-generations",
        "qubyte-classics", "sega-ages-switch", "snk-40th-console", "sega-3d-classics-3ds",
        "mega-man-x-collection", "super-mario-all-stars-25th", "amiibo-touch-and-play", "nes-remix-wii-u",
-       "sega-ages-2500-ps2", "rgg-sega-classics", "tomba-special-edition", "gleylancer-ratalaika"]
+       "sega-ages-2500-ps2", "rgg-sega-classics", "tomba-special-edition", "gleylancer-ratalaika", "classic-nes-series"]
 
 
 def collections():
