@@ -550,7 +550,7 @@ class Detection(unittest.TestCase):
                 f, = sc.found.values()
                 self.assertEqual((f.status, f.system, f.data == want), ("bios" if on else "unverified", "gba", True))
                 self.assertEqual(f.folder(), os.path.join(*(["BIOS"] if on else ["_Unverified", "BIOS"]), "Nintendo - Game Boy Advance"))
-                self.assertEqual(f.filename() == "gba_bios.bin", on)
+                self.assertEqual(f.filename() == "Game Boy Advance BIOS.bin", on)
                 self.assertEqual(f.to_dict()["kind"], "bios")
                 self.assertEqual((bool(f.originals), bool(f.fixable)), (on, not on))
                 self.assertIn("Game Boy Advance BIOS", f.to_dict()["aka"] + [f.display_name()])
@@ -1149,7 +1149,8 @@ class Saving(unittest.TestCase):
         with mock.patch.dict(bios.KNOWN, {key: bios.KNOWN["b4e76e416b887f4e7413ba76fa735f16"]}):
             for data in (os.urandom(0x3000) + chip + os.urandom(0x3000), chip):
                 row, = scan(data, "SANDK.dat", db) or scan(zipped(data), "SANDK.zip", db)
-                self.assertEqual((row["status"], row["system"], row["file"]), ("bios", "md", "sk2chip.bin"))
+                self.assertEqual((row["status"], row["system"], row["file"]), ("bios", "md", "S.md"))
+                self.assertIn("Emulators look for this file as sk2chip.bin", row["notes"])
 
     def test_full_disk(self):
         from unittest import mock

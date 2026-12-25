@@ -111,6 +111,18 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
         if len(top) > 40:
             add("  and %s more" % format(len(top) - 40, ","))
 
+    from . import locations
+    if report.get("straight"):
+        section("Tested games")
+        add("  Only the files known to hold ROMs were opened in these, and each was exactly as expected:")
+        for name in report["straight"]:
+            add("  - %s" % name)
+    if report.get("locations"):
+        section("Where the ROMs were found")
+        add("  Send this log to have these games added to RomExtract, so later scans go straight to their ROMs.")
+        lines.extend(locations.lines(report["locations"], {r["sha1"]: r["name"] for r in rows if r.get("sha1")},
+                                     bool(settings.get("deep"))))
+
     section("What was saved")
     folder = None
     for r in sorted(saved, key=lambda r: rel(r["path"]).lower()):

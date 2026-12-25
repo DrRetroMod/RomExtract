@@ -26,7 +26,8 @@
       "found": "0/1",
       "expected": [
         "Super Mario All-Stars (Europe) (Super Mario All-Stars - 25th Anniversary)"
-      ]
+      ],
+      "result": "partial"
     }
   ]
 }

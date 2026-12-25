@@ -57,13 +57,16 @@ def candidates(body_len: int, hint: Optional[bytes] = None) -> Iterable[bytes]:
 
 def rebuild(body: bytes, targets, hint: Optional[bytes] = None) -> Optional[Tuple[object, bytes]]:
     """(entry, header+body) for the first target entry whose CRC a rebuilt header reaches."""
+    from .db import is_reference
+    targets = [e for e in targets if e.size == len(body) + 16 and e.crc is not None]
+    # No-Intro's headered dump comes before a collection's own, whatever order they were loaded in.
+    targets = [e for e in targets if is_reference(e)] or targets
     want = {}
     for e in targets:
-        if e.size == len(body) + 16 and e.crc is not None:
-            want[e.crc] = e
+        want.setdefault(e.crc, e)
     if not want:
         return None
-    for e in want.values():             # No-Intro lists the exact header for most games
+    for e in targets:                   # No-Intro lists the exact header for most games
         h = getattr(e, "header", None)
         if h and zlib.crc32(body, zlib.crc32(h)) & 0xFFFFFFFF == e.crc:
             return e, h + body

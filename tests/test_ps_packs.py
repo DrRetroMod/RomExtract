@@ -198,7 +198,7 @@ class FalseFinds(unittest.TestCase):
 class Lists(unittest.TestCase):
     def test_versions_are_complete(self):
         colls = {c.id: c for c in modules.load_collections(log=lambda m: None)}
-        for cid, sizes in (("konami-antiques-msx-ps1", [10, 10, 10]), ("sega-ages-2500-ps2", [3, 7, 2, 13, 38])):
+        for cid, sizes in (("konami-antiques-msx-ps1", [10, 10, 10, 30]), ("sega-ages-2500-ps2", [3, 7, 2, 13, 38])):
             self.assertEqual([len(v["expected"]) for v in colls[cid].versions], sizes)
         self.assertEqual(len(colls["activision-classics-ps1"].expected), 30)
         self.assertEqual(len(colls["activision-anthology-remix"].versions[-1]["expected"]), 50)

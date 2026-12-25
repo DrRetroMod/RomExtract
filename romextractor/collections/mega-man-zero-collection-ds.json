@@ -6,12 +6,21 @@
   "source": "DS ROM (.nds), also inside a .zip",
   "how": "Add the .nds. The cartridge itself is checked against the known dumps. The four games are DS ports, so there are no Game Boy Advance ROMs to take out.",
   "needs": [],
-  "status": "untested",
+  "status": "not-a-rom",
   "match": [
     "mega man zero collection",
     "rockman zero collection",
     "megaman zero collection"
   ],
   "expected": [],
-  "notes": "Tested on the European cartridge. The games were rebuilt as DS programs: the graphics, stages and text sit in separate files for each game, the music is in the DS format (SDAT), and there is no Game Boy Advance header anywhere on the cartridge."
+  "notes": "Tested on the European cartridge. The games were rebuilt as DS programs: the graphics, stages and text sit in separate files for each game, the music is in the DS format (SDAT), and there is no Game Boy Advance header anywhere on the cartridge.",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "B6ZP"
+      ],
+      "tested": true
+    }
+  ]
 }

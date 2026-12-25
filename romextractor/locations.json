@@ -1,0 +1,5073 @@
+{
+ "games": {
+  "657129f2febc18a9de3e843cf4db654d96ed260c": {
+   "game": "Activision Anthology (Europe, Australia)",
+   "files": [
+    {
+     "path": [
+      "CLASSICS/RPF1/ATLANTI1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "C22E6A25"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/BARNSTO1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "4A005181"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/BEAMRID1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "1618565B"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/BOXING1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "9ECE0021"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/BRIDGE1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "9C71D175"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/CHECKER1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "E74F1B59"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/CHOPPER1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "1DFA64DF"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/COMMAND1.RPF",
+      "rom.bin"
+     ],
+     "size": 16384,
+     "crc": "2C698B31"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/COSMIC1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "4939BA40"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/CRACKPO1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "ECD891B3"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/DECATHL1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "91B8F1B2"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/DEMONAT1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "40DBE6D9"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/DOLPHIN1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "9E38A7B9"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/DRAGSTE1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "4042D3AB"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/ENDURO1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "2EF17B2E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/F14TOMC.RPF",
+      "rom.bin"
+     ],
+     "size": 16384,
+     "crc": "CB5D1C42"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/FISHING1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "204C928F"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/FREEWAY1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "B13EC413"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/FROSTBI1.RPF",
+      "frostbite us.bin"
+     ],
+     "size": 4096,
+     "crc": "9D88D250"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/FROSTBI1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "9D88D250"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/GRANDPR1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "E855273D"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/HERO1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "721E95B7"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/ICEHOCK1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "ADAB8CDF"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/KABOBBE1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "9517EE0E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF1/THWOCKE1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "B60AB310"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/KABOOM1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "813F00F6"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/KEYSTON1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "5D27F7FB"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/LASERBL1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "99365F26"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/MEGAMAN1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "33EDC33E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/MOONSWE1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "BB513282"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/OINK1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "86F99B5E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PETEROS1.RPF",
+      "rom.bin"
+     ],
+     "size": 16384,
+     "crc": "EF851FA2"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PITFALL1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "42AD47BF"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PITFALL2.RPF",
+      "rom.bin"
+     ],
+     "size": 10495,
+     "crc": "097CE7AD"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PLAQUE1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "D5A5EB9E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PRESSUR1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "CCF597D8"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/PRIVATE1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "EA3BFF1C"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/RAMPAGE1.RPF",
+      "rom.bin"
+     ],
+     "size": 16384,
+     "crc": "F0B446AC"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/RIVERR1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "C3EB7E1E"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/RIVERR2.RPF",
+      "rom.bin"
+     ],
+     "size": 16384,
+     "crc": "E0166B13"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/ROBOTT1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "E127C012"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SEAQUES1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "8658E8D9"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SKATEBO1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "49739144"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SKIING1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "35F80A22"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SKYJINK1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "96F8CF59"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SPACESH1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "DD210CF3"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/SPIDER1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "BF0941F6"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/STAMPED1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "740800F3"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/STARMAS1.RPF",
+      "rom.bin"
+     ],
+     "size": 4096,
+     "crc": "25248B4B"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/TENNIS1.RPF",
+      "rom.bin"
+     ],
+     "size": 2048,
+     "crc": "0A42515B"
+    },
+    {
+     "path": [
+      "CLASSICS/RPF2/TITLEMA1.RPF",
+      "rom.bin"
+     ],
+     "size": 8192,
+     "crc": "B6F28C18"
+    }
+   ]
+  },
+  "f3bb739edf498615981efcac6868e9c608199270": {
+   "game": "Activision Classics (USA) (Track 1)",
+   "files": [
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "Cosmic.a26"
+     ],
+     "size": 4096,
+     "crc": "4939BA40"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "atlantis.a26"
+     ],
+     "size": 4096,
+     "crc": "92560498"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "barnstrm.a26"
+     ],
+     "size": 4096,
+     "crc": "4A005181"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "boxing.a26"
+     ],
+     "size": 2048,
+     "crc": "9ECE0021"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "chopper.a26"
+     ],
+     "size": 4096,
+     "crc": "1DFA64DF"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "crackpot.a26"
+     ],
+     "size": 4096,
+     "crc": "ECD891B3"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "dolphin.a26"
+     ],
+     "size": 4096,
+     "crc": "9E38A7B9"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "dragster.a26"
+     ],
+     "size": 2048,
+     "crc": "4042D3AB"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "enduro.a26"
+     ],
+     "size": 4096,
+     "crc": "2EF17B2E"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "fishderb.a26"
+     ],
+     "size": 2048,
+     "crc": "204C928F"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "freeway.a26"
+     ],
+     "size": 2048,
+     "crc": "B13EC413"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "frstbite.a26"
+     ],
+     "size": 4096,
+     "crc": "9D88D250"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "grndprix.a26"
+     ],
+     "size": 4096,
+     "crc": "E855273D"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "hero.a26"
+     ],
+     "size": 8192,
+     "crc": "CF55D3DA"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "hockey.a26"
+     ],
+     "size": 4096,
+     "crc": "ADAB8CDF"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "kaboom.a26"
+     ],
+     "size": 2048,
+     "crc": "813F00F6"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "keystone.a26"
+     ],
+     "size": 4096,
+     "crc": "5D27F7FB"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "lasblast.a26"
+     ],
+     "size": 2048,
+     "crc": "99365F26"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "megaman.a26"
+     ],
+     "size": 4096,
+     "crc": "33EDC33E"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "pitfall.a26"
+     ],
+     "size": 4096,
+     "crc": "42AD47BF"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "plaque.a26"
+     ],
+     "size": 4096,
+     "crc": "D5A5EB9E"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "rivraid.a26"
+     ],
+     "size": 4096,
+     "crc": "C3EB7E1E"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "rivraid2.a26"
+     ],
+     "size": 16384,
+     "crc": "E0166B13"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "seaquest.a26"
+     ],
+     "size": 4096,
+     "crc": "8658E8D9"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "skiing.a26"
+     ],
+     "size": 2048,
+     "crc": "35F80A22"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "skyjinks.a26"
+     ],
+     "size": 2048,
+     "crc": "96F8CF59"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "spiderfi.a26"
+     ],
+     "size": 4096,
+     "crc": "BF0941F6"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "stampede.a26"
+     ],
+     "size": 2048,
+     "crc": "740800F3"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "starmast.a26"
+     ],
+     "size": 4096,
+     "crc": "25248B4B"
+    },
+    {
+     "path": [
+      "RESOURCE/INGAME2.PKR",
+      "tennis.a26"
+     ],
+     "size": 2048,
+     "crc": "0A42515B"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "Cosmic.a26"
+     ],
+     "size": 4096,
+     "crc": "4939BA40"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "atlantis.a26"
+     ],
+     "size": 4096,
+     "crc": "92560498"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "barnstrm.a26"
+     ],
+     "size": 4096,
+     "crc": "4A005181"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "boxing.a26"
+     ],
+     "size": 2048,
+     "crc": "9ECE0021"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "chopper.a26"
+     ],
+     "size": 4096,
+     "crc": "1DFA64DF"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "crackpot.a26"
+     ],
+     "size": 4096,
+     "crc": "ECD891B3"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "dolphin.a26"
+     ],
+     "size": 4096,
+     "crc": "9E38A7B9"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "dragster.a26"
+     ],
+     "size": 2048,
+     "crc": "4042D3AB"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "enduro.a26"
+     ],
+     "size": 4096,
+     "crc": "2EF17B2E"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "fishderb.a26"
+     ],
+     "size": 2048,
+     "crc": "204C928F"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "freeway.a26"
+     ],
+     "size": 2048,
+     "crc": "B13EC413"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "frstbite.a26"
+     ],
+     "size": 4096,
+     "crc": "9D88D250"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "grndprix.a26"
+     ],
+     "size": 4096,
+     "crc": "E855273D"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "hero.a26"
+     ],
+     "size": 8192,
+     "crc": "CF55D3DA"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "hockey.a26"
+     ],
+     "size": 4096,
+     "crc": "ADAB8CDF"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "kaboom.a26"
+     ],
+     "size": 2048,
+     "crc": "813F00F6"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "keystone.a26"
+     ],
+     "size": 4096,
+     "crc": "5D27F7FB"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "lasblast.a26"
+     ],
+     "size": 2048,
+     "crc": "99365F26"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "megaman.a26"
+     ],
+     "size": 4096,
+     "crc": "33EDC33E"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "pitfall.a26"
+     ],
+     "size": 4096,
+     "crc": "42AD47BF"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "plaque.a26"
+     ],
+     "size": 4096,
+     "crc": "D5A5EB9E"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "rivraid.a26"
+     ],
+     "size": 4096,
+     "crc": "C3EB7E1E"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "rivraid2.a26"
+     ],
+     "size": 16384,
+     "crc": "E0166B13"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "seaquest.a26"
+     ],
+     "size": 4096,
+     "crc": "8658E8D9"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "skiing.a26"
+     ],
+     "size": 2048,
+     "crc": "35F80A22"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "skyjinks.a26"
+     ],
+     "size": 2048,
+     "crc": "96F8CF59"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "spiderfi.a26"
+     ],
+     "size": 4096,
+     "crc": "BF0941F6"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "stampede.a26"
+     ],
+     "size": 2048,
+     "crc": "740800F3"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "starmast.a26"
+     ],
+     "size": 4096,
+     "crc": "25248B4B"
+    },
+    {
+     "path": [
+      "RESOURCE/MAINSCR.PKR",
+      "tennis.a26"
+     ],
+     "size": 2048,
+     "crc": "0A42515B"
+    }
+   ]
+  },
+  "b4a67be924edbb7beafd8b1604a1f2406a53b6f7": {
+   "game": "Famicom Remix 1 + 2 (Japan)",
+   "files": [
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FACJ.bin",
+      "FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "88C15CF3"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAHJ.bin",
+      "FAHJ.nes"
+     ],
+     "size": 24592,
+     "crc": "5F457C00"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAJE.bin",
+      "FAJE.nes"
+     ],
+     "size": 40976,
+     "crc": "4916D0A9"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAKE.bin",
+      "FAKE.nes"
+     ],
+     "size": 131088,
+     "crc": "6252E7FE"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FALE.bin",
+      "FALE.nes"
+     ],
+     "size": 24592,
+     "crc": "2440233E"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FALJ.bin",
+      "FALJ.nes"
+     ],
+     "size": 24592,
+     "crc": "F3381539"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAME.bin",
+      "FAME.nes"
+     ],
+     "size": 524304,
+     "crc": "51DCC76F"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAMJ.bin",
+      "FAMJ.nes"
+     ],
+     "size": 524304,
+     "crc": "A5A43B37"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FANJ.bin",
+      "FANJ.nes"
+     ],
+     "size": 24592,
+     "crc": "0770CDAA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAPE.bin",
+      "FAPE.nes"
+     ],
+     "size": 262160,
+     "crc": "420CB8A7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAPJ.bin",
+      "FAPJ.nes"
+     ],
+     "size": 262160,
+     "crc": "6FE38713"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FCWE.bin",
+      "FCWE.nes"
+     ],
+     "size": 393232,
+     "crc": "26855ADA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FESJ.bin",
+      "FESJ.nes"
+     ],
+     "size": 24592,
+     "crc": "C36A135A"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FEUJ.bin",
+      "FEUJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D1CAC3C2"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FGFE.bin",
+      "FGFE.nes"
+     ],
+     "size": 24592,
+     "crc": "6C4E5A87"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_DOCTORJ.bin",
+      "F_DOCTORJ.nes"
+     ],
+     "size": 65552,
+     "crc": "813A0726"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_GOLFJ.bin",
+      "F_GOLFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D70CFDFA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ.qd"
+     ],
+     "size": 65536,
+     "crc": "FA0D31F7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA4J.bin",
+      "WUP-FA4J.nes"
+     ],
+     "size": 40976,
+     "crc": "56D33150"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8E.bin",
+      "WUP-FA8E.nes"
+     ],
+     "size": 131088,
+     "crc": "9844E934"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J.qd"
+     ],
+     "size": 131072,
+     "crc": "24E3393F"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J.qd"
+     ],
+     "size": 65536,
+     "crc": "378CB78C"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAAJ.bin",
+      "WUP-FAAJ.nes"
+     ],
+     "size": 40976,
+     "crc": "3337EC46"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FABJ.bin",
+      "WUP-FABJ.nes"
+     ],
+     "size": 393232,
+     "crc": "5A04EED7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FACE.bin",
+      "WUP-FACE.nes"
+     ],
+     "size": 24592,
+     "crc": "70044A74"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FACJ.bin",
+      "WUP-FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "80C41616"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FADE.bin",
+      "WUP-FADE.nes"
+     ],
+     "size": 786448,
+     "crc": "9EFD5757"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FADJ.bin",
+      "WUP-FADJ.nes"
+     ],
+     "size": 786448,
+     "crc": "248C7140"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAEJ.bin",
+      "WUP-FAEJ.nes"
+     ],
+     "size": 24592,
+     "crc": "4F5F0A80"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAFJ.bin",
+      "WUP-FAFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "E40B593B"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAGJ.bin",
+      "WUP-FAGJ.nes"
+     ],
+     "size": 24592,
+     "crc": "23C01982"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAHE.bin",
+      "WUP-FAHE.nes"
+     ],
+     "size": 262160,
+     "crc": "D48CC3A7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAHJ.bin",
+      "WUP-FAHJ.nes"
+     ],
+     "size": 262160,
+     "crc": "9E2EF702"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAJE.bin",
+      "WUP-FAJE.nes"
+     ],
+     "size": 24592,
+     "crc": "CB8FD7B2"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAJJ.bin",
+      "WUP-FAJJ.nes"
+     ],
+     "size": 24592,
+     "crc": "A0DABE0A"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAKE.bin",
+      "WUP-FAKE.nes"
+     ],
+     "size": 262160,
+     "crc": "A827FF1B"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAME.bin",
+      "WUP-FAME.nes"
+     ],
+     "size": 163856,
+     "crc": "6AD3C758"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAMJ.bin",
+      "WUP-FAMJ.nes"
+     ],
+     "size": 163856,
+     "crc": "93742652"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAWJ.bin",
+      "WUP-FAWJ.nes"
+     ],
+     "size": 24592,
+     "crc": "2A794CCB"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAE.bin",
+      "WUP-FBAE.nes"
+     ],
+     "size": 131088,
+     "crc": "D7AE93DF"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ.qd"
+     ],
+     "size": 131072,
+     "crc": "B9367EFF"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBE.bin",
+      "WUP-FBBE.nes"
+     ],
+     "size": 131088,
+     "crc": "3E333782"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DDE37588"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCE.bin",
+      "WUP-FBCE.nes"
+     ],
+     "size": 262160,
+     "crc": "E3C788B0"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DF122ED1"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBJE.bin",
+      "WUP-FBJE.nes"
+     ],
+     "size": 196624,
+     "crc": "7F239F4D"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBJJ.bin",
+      "WUP-FBJJ.nes"
+     ],
+     "size": 196624,
+     "crc": "DBF8DD6D"
+    }
+   ]
+  },
+  "d0fdfd99035ad57807a1e5f1e1e5d5988b68df80": {
+   "game": "Famicom Remix 1 + 2 (Japan)",
+   "files": [
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FACJ.bin",
+      "FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "88C15CF3"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAHJ.bin",
+      "FAHJ.nes"
+     ],
+     "size": 24592,
+     "crc": "5F457C00"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAJE.bin",
+      "FAJE.nes"
+     ],
+     "size": 40976,
+     "crc": "4916D0A9"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAKE.bin",
+      "FAKE.nes"
+     ],
+     "size": 131088,
+     "crc": "6252E7FE"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FALE.bin",
+      "FALE.nes"
+     ],
+     "size": 24592,
+     "crc": "2440233E"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FALJ.bin",
+      "FALJ.nes"
+     ],
+     "size": 24592,
+     "crc": "F3381539"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAME.bin",
+      "FAME.nes"
+     ],
+     "size": 524304,
+     "crc": "51DCC76F"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAMJ.bin",
+      "FAMJ.nes"
+     ],
+     "size": 524304,
+     "crc": "A5A43B37"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FANJ.bin",
+      "FANJ.nes"
+     ],
+     "size": 24592,
+     "crc": "0770CDAA"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAPE.bin",
+      "FAPE.nes"
+     ],
+     "size": 262160,
+     "crc": "420CB8A7"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FAPJ.bin",
+      "FAPJ.nes"
+     ],
+     "size": 262160,
+     "crc": "6FE38713"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FCWE.bin",
+      "FCWE.nes"
+     ],
+     "size": 393232,
+     "crc": "26855ADA"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FESJ.bin",
+      "FESJ.nes"
+     ],
+     "size": 24592,
+     "crc": "C36A135A"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FEUJ.bin",
+      "FEUJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D1CAC3C2"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/FGFE.bin",
+      "FGFE.nes"
+     ],
+     "size": 24592,
+     "crc": "6C4E5A87"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/F_DOCTORJ.bin",
+      "F_DOCTORJ.nes"
+     ],
+     "size": 65552,
+     "crc": "813A0726"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/F_GOLFJ.bin",
+      "F_GOLFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D70CFDFA"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ.qd"
+     ],
+     "size": 65536,
+     "crc": "FA0D31F7"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA4J.bin",
+      "WUP-FA4J.nes"
+     ],
+     "size": 40976,
+     "crc": "56D33150"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA8E.bin",
+      "WUP-FA8E.nes"
+     ],
+     "size": 131088,
+     "crc": "9844E934"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J.qd"
+     ],
+     "size": 131072,
+     "crc": "24E3393F"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J.qd"
+     ],
+     "size": 65536,
+     "crc": "378CB78C"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAAJ.bin",
+      "WUP-FAAJ.nes"
+     ],
+     "size": 40976,
+     "crc": "3337EC46"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FABJ.bin",
+      "WUP-FABJ.nes"
+     ],
+     "size": 393232,
+     "crc": "5A04EED7"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FACE.bin",
+      "WUP-FACE.nes"
+     ],
+     "size": 24592,
+     "crc": "70044A74"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FACJ.bin",
+      "WUP-FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "80C41616"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FADE.bin",
+      "WUP-FADE.nes"
+     ],
+     "size": 786448,
+     "crc": "9EFD5757"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FADJ.bin",
+      "WUP-FADJ.nes"
+     ],
+     "size": 786448,
+     "crc": "248C7140"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAEJ.bin",
+      "WUP-FAEJ.nes"
+     ],
+     "size": 24592,
+     "crc": "4F5F0A80"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAFJ.bin",
+      "WUP-FAFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "E40B593B"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAGJ.bin",
+      "WUP-FAGJ.nes"
+     ],
+     "size": 24592,
+     "crc": "23C01982"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAHE.bin",
+      "WUP-FAHE.nes"
+     ],
+     "size": 262160,
+     "crc": "D48CC3A7"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAHJ.bin",
+      "WUP-FAHJ.nes"
+     ],
+     "size": 262160,
+     "crc": "9E2EF702"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAJE.bin",
+      "WUP-FAJE.nes"
+     ],
+     "size": 24592,
+     "crc": "CB8FD7B2"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAJJ.bin",
+      "WUP-FAJJ.nes"
+     ],
+     "size": 24592,
+     "crc": "A0DABE0A"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAKE.bin",
+      "WUP-FAKE.nes"
+     ],
+     "size": 262160,
+     "crc": "A827FF1B"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAME.bin",
+      "WUP-FAME.nes"
+     ],
+     "size": 163856,
+     "crc": "6AD3C758"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAMJ.bin",
+      "WUP-FAMJ.nes"
+     ],
+     "size": 163856,
+     "crc": "93742652"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FAWJ.bin",
+      "WUP-FAWJ.nes"
+     ],
+     "size": 24592,
+     "crc": "2A794CCB"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBAE.bin",
+      "WUP-FBAE.nes"
+     ],
+     "size": 131088,
+     "crc": "D7AE93DF"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ.qd"
+     ],
+     "size": 131072,
+     "crc": "B9367EFF"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBBE.bin",
+      "WUP-FBBE.nes"
+     ],
+     "size": 131088,
+     "crc": "3E333782"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DDE37588"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBCE.bin",
+      "WUP-FBCE.nes"
+     ],
+     "size": 262160,
+     "crc": "E3C788B0"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DF122ED1"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBJE.bin",
+      "WUP-FBJE.nes"
+     ],
+     "size": 196624,
+     "crc": "7F239F4D"
+    },
+    {
+     "path": [
+      "GM0005000010162700000000000000/content/emu/rom/WUP-FBJJ.bin",
+      "WUP-FBJJ.nes"
+     ],
+     "size": 196624,
+     "crc": "DBF8DD6D"
+    }
+   ]
+  },
+  "3fd03ee6b902ab608e7cef4727c592fd6a3c2d4b": {
+   "game": "Fight Night Round 2 (Europe) (En,Fr,De)",
+   "files": [
+    {
+     "path": [
+      "sns4q0.471"
+     ],
+     "size": 2097152,
+     "crc": "2061FE60"
+    }
+   ]
+  },
+  "b2823184e1a41ae1c2d26d28ed92b7ff7c72bce3": {
+   "game": "Konami Antiques - MSX Collection Ultra Pack (Japan) (2M) (Track 1)",
+   "files": [
+    {
+     "path": [
+      "ANTADV.BIN",
+      "ANTADV.rom"
+     ],
+     "size": 16384,
+     "crc": "5B8EAE6B"
+    },
+    {
+     "path": [
+      "ATHLETIC.BIN",
+      "ATHLETIC.rom"
+     ],
+     "size": 16384,
+     "crc": "61C3FA91"
+    },
+    {
+     "path": [
+      "BAKERY.BIN",
+      "BAKERY.rom"
+     ],
+     "size": 16399,
+     "crc": "4600396A"
+    },
+    {
+     "path": [
+      "BILLIARD.BIN",
+      "BILLIARD.rom"
+     ],
+     "size": 8192,
+     "crc": "0B65FE4D"
+    },
+    {
+     "path": [
+      "BOXING.BIN",
+      "BOXING.rom"
+     ],
+     "size": 32768,
+     "crc": "27786775"
+    },
+    {
+     "path": [
+      "COBRA.BIN",
+      "COBRA.rom"
+     ],
+     "size": 8215,
+     "crc": "A850559B"
+    },
+    {
+     "path": [
+      "GOFER.BIN",
+      "GOFER.rom"
+     ],
+     "size": 262144,
+     "crc": "7C216BDE"
+    },
+    {
+     "path": [
+      "GOLF.BIN",
+      "GOLF.rom"
+     ],
+     "size": 16384,
+     "crc": "18198189"
+    },
+    {
+     "path": [
+      "GRADIUS.BIN",
+      "GRADIUS.rom"
+     ],
+     "size": 131072,
+     "crc": "92016876"
+    },
+    {
+     "path": [
+      "GRADIUS2.BIN",
+      "GRADIUS2.rom"
+     ],
+     "size": 131072,
+     "crc": "C0E331DA"
+    },
+    {
+     "path": [
+      "HRALLY.BIN",
+      "HRALLY.rom"
+     ],
+     "size": 16489,
+     "crc": "02E90A9B"
+    },
+    {
+     "path": [
+      "HSPORTS2.BIN",
+      "HSPORTS2.rom"
+     ],
+     "size": 16384,
+     "crc": "3B830611"
+    },
+    {
+     "path": [
+      "HSPORTS3.BIN",
+      "HSPORTS3.rom"
+     ],
+     "size": 32768,
+     "crc": "B4C69B96"
+    },
+    {
+     "path": [
+      "JAGUAR.BIN",
+      "JAGUAR.rom"
+     ],
+     "size": 16384,
+     "crc": "AFF2B9D1"
+    },
+    {
+     "path": [
+      "KNIGHT.BIN",
+      "KNIGHT.rom"
+     ],
+     "size": 32768,
+     "crc": "317E2005"
+    },
+    {
+     "path": [
+      "KUNGFU.BIN",
+      "KUNGFU.rom"
+     ],
+     "size": 16384,
+     "crc": "2D2C903B"
+    },
+    {
+     "path": [
+      "KUNGFU2.BIN",
+      "KUNGFU2.rom"
+     ],
+     "size": 32768,
+     "crc": "7D3BEEBB"
+    },
+    {
+     "path": [
+      "KVALLEY.BIN",
+      "KVALLEY.rom"
+     ],
+     "size": 16406,
+     "crc": "832A2030"
+    },
+    {
+     "path": [
+      "MPRANGER.BIN",
+      "MPRANGER.rom"
+     ],
+     "size": 16384,
+     "crc": "CB651E2F"
+    },
+    {
+     "path": [
+      "PARODIUS.BIN",
+      "PARODIUS.rom"
+     ],
+     "size": 131072,
+     "crc": "1531DEEB"
+    },
+    {
+     "path": [
+      "PENGUIN.BIN",
+      "PENGUIN.rom"
+     ],
+     "size": 131072,
+     "crc": "20DC4014"
+    },
+    {
+     "path": [
+      "PINGPONG.BIN",
+      "PINGPONG.rom"
+     ],
+     "size": 16384,
+     "crc": "0D09A931"
+    },
+    {
+     "path": [
+      "PIPPOLS.BIN",
+      "PIPPOLS.rom"
+     ],
+     "size": 16384,
+     "crc": "FD6BA001"
+    },
+    {
+     "path": [
+      "ROAD.BIN",
+      "ROAD.rom"
+     ],
+     "size": 16384,
+     "crc": "1D131E6C"
+    },
+    {
+     "path": [
+      "SALAMAND.BIN",
+      "SALAMAND.rom"
+     ],
+     "size": 131072,
+     "crc": "BD8EE83C"
+    },
+    {
+     "path": [
+      "SOCCER.BIN",
+      "SOCCER.rom"
+     ],
+     "size": 32768,
+     "crc": "EA27655B"
+    },
+    {
+     "path": [
+      "TENNIS.BIN",
+      "TENNIS.rom"
+     ],
+     "size": 16452,
+     "crc": "8B716304"
+    },
+    {
+     "path": [
+      "TPILOT.BIN",
+      "TPILOT.rom"
+     ],
+     "size": 16384,
+     "crc": "B10BBF51"
+    },
+    {
+     "path": [
+      "TREE.BIN",
+      "TREE.rom"
+     ],
+     "size": 16384,
+     "crc": "BDA47368"
+    },
+    {
+     "path": [
+      "TWINBEE.BIN",
+      "TWINBEE.rom"
+     ],
+     "size": 32768,
+     "crc": "EB6160CD"
+    }
+   ]
+  },
+  "ee6ae18c4c185dfe033a07f58684acdd389042c7": {
+   "game": "Konami Antiques - MSX Collection Vol. 1 (Japan)",
+   "files": [
+    {
+     "path": [
+      "BIN/ANTADV.BIN",
+      "ANTADV.rom"
+     ],
+     "size": 16384,
+     "crc": "5B8EAE6B"
+    },
+    {
+     "path": [
+      "BIN/BOXING.BIN",
+      "BOXING.rom"
+     ],
+     "size": 32768,
+     "crc": "27786775"
+    },
+    {
+     "path": [
+      "BIN/GOFER.BIN",
+      "GOFER.rom"
+     ],
+     "size": 262144,
+     "crc": "7C216BDE"
+    },
+    {
+     "path": [
+      "BIN/GRADIUS.BIN",
+      "GRADIUS.rom"
+     ],
+     "size": 131072,
+     "crc": "92016876"
+    },
+    {
+     "path": [
+      "BIN/HSPORTS2.BIN",
+      "HSPORTS2.rom"
+     ],
+     "size": 16384,
+     "crc": "3B830611"
+    },
+    {
+     "path": [
+      "BIN/JAGUAR.BIN",
+      "JAGUAR.rom"
+     ],
+     "size": 16384,
+     "crc": "AFF2B9D1"
+    },
+    {
+     "path": [
+      "BIN/KUNGFU.BIN",
+      "KUNGFU.rom"
+     ],
+     "size": 16384,
+     "crc": "2D2C903B"
+    },
+    {
+     "path": [
+      "BIN/MPRANGER.BIN",
+      "MPRANGER.rom"
+     ],
+     "size": 16384,
+     "crc": "CB651E2F"
+    },
+    {
+     "path": [
+      "BIN/PINGPONG.BIN",
+      "PINGPONG.rom"
+     ],
+     "size": 16384,
+     "crc": "0D09A931"
+    },
+    {
+     "path": [
+      "BIN/ROAD.BIN",
+      "ROAD.rom"
+     ],
+     "size": 16384,
+     "crc": "1D131E6C"
+    }
+   ]
+  },
+  "fead59e963df85ed0b34b7bae13350763a036f78": {
+   "game": "Konami Antiques - MSX Collection Vol. 2 (Japan)",
+   "files": [
+    {
+     "path": [
+      "BIN/ATHLETIC.BIN",
+      "ATHLETIC.rom"
+     ],
+     "size": 16384,
+     "crc": "61C3FA91"
+    },
+    {
+     "path": [
+      "BIN/BILLIARD.BIN",
+      "BILLIARD.rom"
+     ],
+     "size": 8192,
+     "crc": "0B65FE4D"
+    },
+    {
+     "path": [
+      "BIN/COBRA.BIN",
+      "COBRA.rom"
+     ],
+     "size": 8215,
+     "crc": "A850559B"
+    },
+    {
+     "path": [
+      "BIN/GOLF.BIN",
+      "GOLF.rom"
+     ],
+     "size": 16384,
+     "crc": "18198189"
+    },
+    {
+     "path": [
+      "BIN/GRADIUS2.BIN",
+      "GRADIUS2.rom"
+     ],
+     "size": 131072,
+     "crc": "C0E331DA"
+    },
+    {
+     "path": [
+      "BIN/HSPORTS3.BIN",
+      "HSPORTS3.rom"
+     ],
+     "size": 32768,
+     "crc": "B4C69B96"
+    },
+    {
+     "path": [
+      "BIN/KNIGHT.BIN",
+      "KNIGHT.rom"
+     ],
+     "size": 32768,
+     "crc": "317E2005"
+    },
+    {
+     "path": [
+      "BIN/KUNGFU2.BIN",
+      "KUNGFU2.rom"
+     ],
+     "size": 32768,
+     "crc": "7D3BEEBB"
+    },
+    {
+     "path": [
+      "BIN/TREE.BIN",
+      "TREE.rom"
+     ],
+     "size": 16384,
+     "crc": "BDA47368"
+    },
+    {
+     "path": [
+      "BIN/TWINBEE.BIN",
+      "TWINBEE.rom"
+     ],
+     "size": 32768,
+     "crc": "EB6160CD"
+    }
+   ]
+  },
+  "ce700c2be24387b68b30f8c530d8f810f063210d": {
+   "game": "Konami Antiques - MSX Collection Vol. 3 (Japan, Asia)",
+   "files": [
+    {
+     "path": [
+      "BIN/BAKERY.BIN",
+      "BAKERY.rom"
+     ],
+     "size": 16399,
+     "crc": "4600396A"
+    },
+    {
+     "path": [
+      "BIN/HRALLY.BIN",
+      "HRALLY.rom"
+     ],
+     "size": 16489,
+     "crc": "02E90A9B"
+    },
+    {
+     "path": [
+      "BIN/KVALLEY.BIN",
+      "KVALLEY.rom"
+     ],
+     "size": 16406,
+     "crc": "832A2030"
+    },
+    {
+     "path": [
+      "BIN/PARODIUS.BIN",
+      "PARODIUS.rom"
+     ],
+     "size": 131072,
+     "crc": "1531DEEB"
+    },
+    {
+     "path": [
+      "BIN/PENGUIN.BIN",
+      "PENGUIN.rom"
+     ],
+     "size": 131072,
+     "crc": "20DC4014"
+    },
+    {
+     "path": [
+      "BIN/PIPPOLS.BIN",
+      "PIPPOLS.rom"
+     ],
+     "size": 16384,
+     "crc": "FD6BA001"
+    },
+    {
+     "path": [
+      "BIN/SALAMAND.BIN",
+      "SALAMAND.rom"
+     ],
+     "size": 131072,
+     "crc": "BD8EE83C"
+    },
+    {
+     "path": [
+      "BIN/SOCCER.BIN",
+      "SOCCER.rom"
+     ],
+     "size": 32768,
+     "crc": "EA27655B"
+    },
+    {
+     "path": [
+      "BIN/TENNIS.BIN",
+      "TENNIS.rom"
+     ],
+     "size": 16452,
+     "crc": "8B716304"
+    },
+    {
+     "path": [
+      "BIN/TPILOT.BIN",
+      "TPILOT.rom"
+     ],
+     "size": 16384,
+     "crc": "B10BBF51"
+    }
+   ]
+  },
+  "f23eaed74962d6118ffe9d081e4f47551cac58cc": {
+   "game": "Mega Man X Collection (USA)",
+   "files": [
+    {
+     "path": [
+      "x1.rel"
+     ],
+     "size": 6444156,
+     "crc": "E50339B7"
+    },
+    {
+     "path": [
+      "x2.rel"
+     ],
+     "size": 7815500,
+     "crc": "880A3C96"
+    }
+   ]
+  },
+  "087412cf15f68095cca6cf59a45c0958be5fabb1": {
+   "game": "NES Remix Pack (USA) (En,Fr,Es)",
+   "files": [
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FACJ.bin",
+      "FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "88C15CF3"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAHJ.bin",
+      "FAHJ.nes"
+     ],
+     "size": 24592,
+     "crc": "5F457C00"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAJE.bin",
+      "FAJE.nes"
+     ],
+     "size": 40976,
+     "crc": "4916D0A9"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAKE.bin",
+      "FAKE.nes"
+     ],
+     "size": 131088,
+     "crc": "6252E7FE"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FALE.bin",
+      "FALE.nes"
+     ],
+     "size": 24592,
+     "crc": "2440233E"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FALJ.bin",
+      "FALJ.nes"
+     ],
+     "size": 24592,
+     "crc": "F3381539"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAME.bin",
+      "FAME.nes"
+     ],
+     "size": 524304,
+     "crc": "51DCC76F"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAMJ.bin",
+      "FAMJ.nes"
+     ],
+     "size": 524304,
+     "crc": "A5A43B37"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FANJ.bin",
+      "FANJ.nes"
+     ],
+     "size": 24592,
+     "crc": "0770CDAA"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAPE.bin",
+      "FAPE.nes"
+     ],
+     "size": 262160,
+     "crc": "420CB8A7"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FAPJ.bin",
+      "FAPJ.nes"
+     ],
+     "size": 262160,
+     "crc": "6FE38713"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FCWE.bin",
+      "FCWE.nes"
+     ],
+     "size": 393232,
+     "crc": "26855ADA"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FESJ.bin",
+      "FESJ.nes"
+     ],
+     "size": 24592,
+     "crc": "C36A135A"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FEUJ.bin",
+      "FEUJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D1CAC3C2"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/FGFE.bin",
+      "FGFE.nes"
+     ],
+     "size": 24592,
+     "crc": "6C4E5A87"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/F_DOCTORJ.bin",
+      "F_DOCTORJ.nes"
+     ],
+     "size": 65552,
+     "crc": "813A0726"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/F_GOLFJ.bin",
+      "F_GOLFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D70CFDFA"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ.qd"
+     ],
+     "size": 65536,
+     "crc": "FA0D31F7"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA4J.bin",
+      "WUP-FA4J.nes"
+     ],
+     "size": 40976,
+     "crc": "56D33150"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA8E.bin",
+      "WUP-FA8E.nes"
+     ],
+     "size": 131088,
+     "crc": "9844E934"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J.qd"
+     ],
+     "size": 131072,
+     "crc": "24E3393F"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J.qd"
+     ],
+     "size": 65536,
+     "crc": "378CB78C"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAAJ.bin",
+      "WUP-FAAJ.nes"
+     ],
+     "size": 40976,
+     "crc": "3337EC46"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FABJ.bin",
+      "WUP-FABJ.nes"
+     ],
+     "size": 393232,
+     "crc": "5A04EED7"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FACE.bin",
+      "WUP-FACE.nes"
+     ],
+     "size": 24592,
+     "crc": "70044A74"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FACJ.bin",
+      "WUP-FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "80C41616"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FADE.bin",
+      "WUP-FADE.nes"
+     ],
+     "size": 786448,
+     "crc": "9EFD5757"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FADJ.bin",
+      "WUP-FADJ.nes"
+     ],
+     "size": 786448,
+     "crc": "248C7140"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAEJ.bin",
+      "WUP-FAEJ.nes"
+     ],
+     "size": 24592,
+     "crc": "4F5F0A80"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAFJ.bin",
+      "WUP-FAFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "E40B593B"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAGJ.bin",
+      "WUP-FAGJ.nes"
+     ],
+     "size": 24592,
+     "crc": "23C01982"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAHE.bin",
+      "WUP-FAHE.nes"
+     ],
+     "size": 262160,
+     "crc": "D48CC3A7"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAHJ.bin",
+      "WUP-FAHJ.nes"
+     ],
+     "size": 262160,
+     "crc": "9E2EF702"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAJE.bin",
+      "WUP-FAJE.nes"
+     ],
+     "size": 24592,
+     "crc": "CB8FD7B2"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAJJ.bin",
+      "WUP-FAJJ.nes"
+     ],
+     "size": 24592,
+     "crc": "A0DABE0A"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAKE.bin",
+      "WUP-FAKE.nes"
+     ],
+     "size": 262160,
+     "crc": "A827FF1B"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAME.bin",
+      "WUP-FAME.nes"
+     ],
+     "size": 163856,
+     "crc": "6AD3C758"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAMJ.bin",
+      "WUP-FAMJ.nes"
+     ],
+     "size": 163856,
+     "crc": "93742652"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FAWJ.bin",
+      "WUP-FAWJ.nes"
+     ],
+     "size": 24592,
+     "crc": "2A794CCB"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBAE.bin",
+      "WUP-FBAE.nes"
+     ],
+     "size": 131088,
+     "crc": "D7AE93DF"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ.qd"
+     ],
+     "size": 131072,
+     "crc": "B9367EFF"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBBE.bin",
+      "WUP-FBBE.nes"
+     ],
+     "size": 131088,
+     "crc": "3E333782"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DDE37588"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBCE.bin",
+      "WUP-FBCE.nes"
+     ],
+     "size": 262160,
+     "crc": "E3C788B0"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DF122ED1"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBJE.bin",
+      "WUP-FBJE.nes"
+     ],
+     "size": 196624,
+     "crc": "7F239F4D"
+    },
+    {
+     "path": [
+      "GM0005000010162800000000000000/content/emu/rom/WUP-FBJJ.bin",
+      "WUP-FBJJ.nes"
+     ],
+     "size": 196624,
+     "crc": "DBF8DD6D"
+    }
+   ]
+  },
+  "6c6c9ae13be44f97be8a4c30a71c6453eea3e142": {
+   "game": "NES Remix Pack (USA) (En,Fr,Es)",
+   "files": [
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FACJ.bin",
+      "FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "88C15CF3"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAHJ.bin",
+      "FAHJ.nes"
+     ],
+     "size": 24592,
+     "crc": "5F457C00"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAJE.bin",
+      "FAJE.nes"
+     ],
+     "size": 40976,
+     "crc": "4916D0A9"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAKE.bin",
+      "FAKE.nes"
+     ],
+     "size": 131088,
+     "crc": "6252E7FE"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FALE.bin",
+      "FALE.nes"
+     ],
+     "size": 24592,
+     "crc": "2440233E"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FALJ.bin",
+      "FALJ.nes"
+     ],
+     "size": 24592,
+     "crc": "F3381539"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAME.bin",
+      "FAME.nes"
+     ],
+     "size": 524304,
+     "crc": "51DCC76F"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAMJ.bin",
+      "FAMJ.nes"
+     ],
+     "size": 524304,
+     "crc": "A5A43B37"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FANJ.bin",
+      "FANJ.nes"
+     ],
+     "size": 24592,
+     "crc": "0770CDAA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAPE.bin",
+      "FAPE.nes"
+     ],
+     "size": 262160,
+     "crc": "420CB8A7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FAPJ.bin",
+      "FAPJ.nes"
+     ],
+     "size": 262160,
+     "crc": "6FE38713"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FCWE.bin",
+      "FCWE.nes"
+     ],
+     "size": 393232,
+     "crc": "26855ADA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FESJ.bin",
+      "FESJ.nes"
+     ],
+     "size": 24592,
+     "crc": "C36A135A"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FEUJ.bin",
+      "FEUJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D1CAC3C2"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/FGFE.bin",
+      "FGFE.nes"
+     ],
+     "size": 24592,
+     "crc": "6C4E5A87"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_DOCTORJ.bin",
+      "F_DOCTORJ.nes"
+     ],
+     "size": 65552,
+     "crc": "813A0726"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_GOLFJ.bin",
+      "F_GOLFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "D70CFDFA"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/F_ICEHOCKEYJ.bin",
+      "F_ICEHOCKEYJ.qd"
+     ],
+     "size": 65536,
+     "crc": "FA0D31F7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA4J.bin",
+      "WUP-FA4J.nes"
+     ],
+     "size": 40976,
+     "crc": "56D33150"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8E.bin",
+      "WUP-FA8E.nes"
+     ],
+     "size": 131088,
+     "crc": "9844E934"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA8J.bin",
+      "WUP-FA8J.qd"
+     ],
+     "size": 131072,
+     "crc": "24E3393F"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FA9J.bin",
+      "WUP-FA9J.qd"
+     ],
+     "size": 65536,
+     "crc": "378CB78C"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAAJ.bin",
+      "WUP-FAAJ.nes"
+     ],
+     "size": 40976,
+     "crc": "3337EC46"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FABJ.bin",
+      "WUP-FABJ.nes"
+     ],
+     "size": 393232,
+     "crc": "5A04EED7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FACE.bin",
+      "WUP-FACE.nes"
+     ],
+     "size": 24592,
+     "crc": "70044A74"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FACJ.bin",
+      "WUP-FACJ.nes"
+     ],
+     "size": 24592,
+     "crc": "80C41616"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FADE.bin",
+      "WUP-FADE.nes"
+     ],
+     "size": 786448,
+     "crc": "9EFD5757"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FADJ.bin",
+      "WUP-FADJ.nes"
+     ],
+     "size": 786448,
+     "crc": "248C7140"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAEJ.bin",
+      "WUP-FAEJ.nes"
+     ],
+     "size": 24592,
+     "crc": "4F5F0A80"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAFJ.bin",
+      "WUP-FAFJ.nes"
+     ],
+     "size": 24592,
+     "crc": "E40B593B"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAGJ.bin",
+      "WUP-FAGJ.nes"
+     ],
+     "size": 24592,
+     "crc": "23C01982"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAHE.bin",
+      "WUP-FAHE.nes"
+     ],
+     "size": 262160,
+     "crc": "D48CC3A7"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAHJ.bin",
+      "WUP-FAHJ.nes"
+     ],
+     "size": 262160,
+     "crc": "9E2EF702"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAJE.bin",
+      "WUP-FAJE.nes"
+     ],
+     "size": 24592,
+     "crc": "CB8FD7B2"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAJJ.bin",
+      "WUP-FAJJ.nes"
+     ],
+     "size": 24592,
+     "crc": "A0DABE0A"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAKE.bin",
+      "WUP-FAKE.nes"
+     ],
+     "size": 262160,
+     "crc": "A827FF1B"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAME.bin",
+      "WUP-FAME.nes"
+     ],
+     "size": 163856,
+     "crc": "6AD3C758"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAMJ.bin",
+      "WUP-FAMJ.nes"
+     ],
+     "size": 163856,
+     "crc": "93742652"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FAWJ.bin",
+      "WUP-FAWJ.nes"
+     ],
+     "size": 24592,
+     "crc": "2A794CCB"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAE.bin",
+      "WUP-FBAE.nes"
+     ],
+     "size": 131088,
+     "crc": "D7AE93DF"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBAJ.bin",
+      "WUP-FBAJ.qd"
+     ],
+     "size": 131072,
+     "crc": "B9367EFF"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBE.bin",
+      "WUP-FBBE.nes"
+     ],
+     "size": 131088,
+     "crc": "3E333782"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBBJ.bin",
+      "WUP-FBBJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DDE37588"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCE.bin",
+      "WUP-FBCE.nes"
+     ],
+     "size": 262160,
+     "crc": "E3C788B0"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "0BA8D953"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBCJ.bin",
+      "WUP-FBCJ.qd"
+     ],
+     "size": 131072,
+     "crc": "DF122ED1"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBJE.bin",
+      "WUP-FBJE.nes"
+     ],
+     "size": 196624,
+     "crc": "7F239F4D"
+    },
+    {
+     "path": [
+      "0000000000000000_v0/content/emu/rom/WUP-FBJJ.bin",
+      "WUP-FBJJ.nes"
+     ],
+     "size": 196624,
+     "crc": "DBF8DD6D"
+    }
+   ]
+  },
+  "1be266b6ef79cad84e33976f35c306920a3c5c36": {
+   "game": "Sega 3D Classics Collection (Europe)",
+   "files": [
+    {
+     "path": [
+      "romfs/system/roms/PuyoPuyo2x.ccf.m",
+      "PuyoPuyo2x.ccf",
+      "zlib@0xA0"
+     ],
+     "size": 1048576,
+     "crc": "4A6D76D6"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/AlteredBeast_3D_130419.SGD.m",
+      "AlteredBeast_3D_130419.SGD"
+     ],
+     "size": 524288,
+     "crc": "4718272A"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/AlteredBeast_JP_3D_130419.SGD.m",
+      "AlteredBeast_JP_3D_130419.SGD"
+     ],
+     "size": 524288,
+     "crc": "E0764016"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/FZ1_NEW_OPLL_OB.BIN.m",
+      "FZ1_NEW_OPLL_OB.BIN"
+     ],
+     "size": 262144,
+     "crc": "4AAE80C8"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/FZ1_OLD_OPLL_OB.BIN.m",
+      "FZ1_OLD_OPLL_OB.BIN"
+     ],
+     "size": 262144,
+     "crc": "70D2F034"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/FantasyZone2_J.SMS.m",
+      "FantasyZone2_J.SMS"
+     ],
+     "size": 262144,
+     "crc": "C722FB42"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/MazeWalker_patch.sms.m",
+      "MazeWalker_patch.sms"
+     ],
+     "size": 131072,
+     "crc": "F8CE3CC3"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/Sonic1.SGD.m",
+      "Sonic1.SGD"
+     ],
+     "size": 524288,
+     "crc": "6382B2C5"
+    },
+    {
+     "path": [
+      "romfs/system_gg/roms/Sonic1_USA.SGD.m",
+      "Sonic1_USA.SGD"
+     ],
+     "size": 524288,
+     "crc": "F9394E97"
+    }
+   ]
+  },
+  "f951634869c2f2ea088f182ff3523aac5a05e255": {
+   "game": "Sega Ages 2500 Series Vol. 20 - Space Harrier II - Space Harrier Complete Collection (Japan)",
+   "files": [
+    {
+     "path": [
+      "BIN.PAK",
+      "shari_2.p00"
+     ],
+     "size": 524288,
+     "crc": "347D7E14"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "shari_3d.sms"
+     ],
+     "size": 262144,
+     "crc": "6BD5C2BF"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "sharrier.gg_"
+     ],
+     "size": 131072,
+     "crc": "600C15B3"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "sharrier.sms"
+     ],
+     "size": 262144,
+     "crc": "CA1D3752"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "sms.bin"
+     ],
+     "size": 8192,
+     "crc": "09297D7B"
+    }
+   ]
+  },
+  "c940df4272525c258a5be93f891757af2b83078f": {
+   "game": "Sega Ages 2500 Series Vol. 25 - Gunstar Heroes - Treasure Box (Japan)",
+   "files": [
+    {
+     "path": [
+      "DATA.CCF",
+      "alien_soldier.shr",
+      "alien_soldier.bin"
+     ],
+     "size": 2097152,
+     "crc": "90FA1539"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "alien_soldier_eu.shr",
+      "alien_soldier_eu.bin"
+     ],
+     "size": 2097152,
+     "crc": "0496E06C"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "dynamite_headdy.shr",
+      "dynamite_headdy.bin"
+     ],
+     "size": 2097152,
+     "crc": "D03CDB53"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "dynamite_headdy_gg.shr",
+      "dynamite_headdy_gg.gg"
+     ],
+     "size": 524288,
+     "crc": "DBADA4E6"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "dynamite_headdy_sms.shr",
+      "dynamite_headdy_sms.sms"
+     ],
+     "size": 524288,
+     "crc": "50B75F77"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "dynamite_headdy_us.shr",
+      "dynamite_headdy_us.bin"
+     ],
+     "size": 2097152,
+     "crc": "3DFEEB77"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "gunstar_heroes.shr",
+      "gunstar_heroes.bin"
+     ],
+     "size": 1048576,
+     "crc": "1CFD0383"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "gunstar_heroes_gg.shr",
+      "gunstar_heroes_gg.gg"
+     ],
+     "size": 524288,
+     "crc": "7DE33598"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "gunstar_heroes_us.shr",
+      "gunstar_heroes_us.bin"
+     ],
+     "size": 1048576,
+     "crc": "B813CF0D"
+    },
+    {
+     "path": [
+      "DATA.CCF",
+      "lunatic_gunstar.shr",
+      "lunatic_gunstar.bin"
+     ],
+     "size": 1048576,
+     "crc": "6F90B502"
+    }
+   ]
+  },
+  "bb2d9b81db8d783e22df7b7fc9ad18857ea1b65f": {
+   "game": "Sega Ages 2500 Series Vol. 28 - Tetris Collection (Japan)",
+   "files": [
+    {
+     "path": [
+      "BIN.PAK",
+      "flashp.sgd"
+     ],
+     "size": 131072,
+     "crc": "0655074D"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "tetris.sgd"
+     ],
+     "size": 262144,
+     "crc": "4CE90DB0"
+    }
+   ]
+  },
+  "246c9f21d56d4e7a2c006550550b8770f243071a": {
+   "game": "Sega Ages 2500 Series Vol. 29 - Monster World Complete Collection (Japan) (En,Ja)",
+   "files": [
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterlair.md"
+     ],
+     "size": 524288,
+     "crc": "09DA8664"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterworld3.sgd"
+     ],
+     "size": 655360,
+     "crc": "45A50F96"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterworld3_usa.sgd"
+     ],
+     "size": 786432,
+     "crc": "1592F5B0"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterworld4.sgd"
+     ],
+     "size": 2097152,
+     "crc": "36A3AAA4"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw1.sms"
+     ],
+     "size": 262144,
+     "crc": "B1DA6A30"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw2.gg"
+     ],
+     "size": 262144,
+     "crc": "EA89E0E7"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw2_arrange.gg"
+     ],
+     "size": 262144,
+     "crc": "CF2B7BF7"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw2_ue.gg"
+     ],
+     "size": 262144,
+     "crc": "A74C97A7"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw3.sms"
+     ],
+     "size": 524288,
+     "crc": "7D7CE80B"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw3_jpn_sramsave.bin"
+     ],
+     "size": 655360,
+     "crc": "DB3B6685"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw3_usa_sramsave.bin"
+     ],
+     "size": 786432,
+     "crc": "9337E76E"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "revengeofdrancon.gg"
+     ],
+     "size": 131072,
+     "crc": "03E9C607"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.gg"
+     ],
+     "size": 131072,
+     "crc": "9977FCB3"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.sgt"
+     ],
+     "size": 32768,
+     "crc": "160535C5"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.sms"
+     ],
+     "size": 131072,
+     "crc": "73705C02"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy3.sms"
+     ],
+     "size": 262144,
+     "crc": "679E1676"
+    }
+   ]
+  },
+  "be4e64d0cb7a92e005ce536c93f7b382d90fc9a3": {
+   "game": "Sega Ages 2500 Series Vol. 33 - Fantasy Zone Complete Collection (Japan)",
+   "files": [
+    {
+     "path": [
+      "BIN.PAK",
+      "aliensoldiersound.bin"
+     ],
+     "size": 917504,
+     "crc": "7C59E820"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "dynamiteheaddysound.bin"
+     ],
+     "size": 851968,
+     "crc": "EDE41702"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "fantasyzone1_jue_02.sms"
+     ],
+     "size": 131072,
+     "crc": "65D7E4E0"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "fantasyzone1_oldver.bin"
+     ],
+     "size": 131072,
+     "crc": "EC73B54A"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "fantasyzone2_j.sms"
+     ],
+     "size": 262144,
+     "crc": "C722FB42"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "flashp.sgd"
+     ],
+     "size": 131072,
+     "crc": "0655074D"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "fz.gg"
+     ],
+     "size": 131072,
+     "crc": "D69097E8"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "g_force.sms"
+     ],
+     "size": 524288,
+     "crc": "6C827520"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "galacticprotector_jue.sms"
+     ],
+     "size": 131072,
+     "crc": "A6FA42D0"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "galaxyforceii.sgd"
+     ],
+     "size": 1048576,
+     "crc": "CAE883C5"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "gunstarheroessound.bin"
+     ],
+     "size": 524288,
+     "crc": "EDF9454A"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterlair.md"
+     ],
+     "size": 524288,
+     "crc": "09DA8664"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterworld3.sgd"
+     ],
+     "size": 655360,
+     "crc": "45A50F96"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "monsterworld4sound.bin"
+     ],
+     "size": 1310720,
+     "crc": "785C48E2"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw1.sms"
+     ],
+     "size": 262144,
+     "crc": "B1DA6A30"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw2.gg"
+     ],
+     "size": 262144,
+     "crc": "EA89E0E7"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "mw3.sms"
+     ],
+     "size": 524288,
+     "crc": "7D7CE80B"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "opaopa_j.sms"
+     ],
+     "size": 131072,
+     "crc": "BEA27D5C"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "opaopa_ue.sms"
+     ],
+     "size": 131072,
+     "crc": "D29889AD"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar1_j_01_hira.sms"
+     ],
+     "size": 565248,
+     "crc": "5E8C2F81"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar2.sgd"
+     ],
+     "size": 786432,
+     "crc": "BEC8EB5A"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar2_ue.sgd"
+     ],
+     "size": 786432,
+     "crc": "904FA047"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar3.sgd"
+     ],
+     "size": 786432,
+     "crc": "6C48C06F"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar3_usa.sgd"
+     ],
+     "size": 786432,
+     "crc": "C6B42B0F"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar4sound.bin"
+     ],
+     "size": 1048576,
+     "crc": "A4FF5989"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystar4sound_usa.bin"
+     ],
+     "size": 1048576,
+     "crc": "FD625889"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystaradventure.gg"
+     ],
+     "size": 131072,
+     "crc": "1A51579D"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "phantasystargaiden.gg"
+     ],
+     "size": 262144,
+     "crc": "A942514A"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tamia.sgd"
+     ],
+     "size": 262144,
+     "crc": "A3A724AA"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tanne.sgd"
+     ],
+     "size": 262144,
+     "crc": "FAFA5B6F"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2thuye.sgd"
+     ],
+     "size": 262144,
+     "crc": "1A076F83"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tkind.sgd"
+     ],
+     "size": 262144,
+     "crc": "C334F308"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tnei_fixed.bin"
+     ],
+     "size": 262144,
+     "crc": "3D9AD465"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2trudg.sgd"
+     ],
+     "size": 262144,
+     "crc": "6B5916D2"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tshil.sgd"
+     ],
+     "size": 262144,
+     "crc": "1F83BEB2"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "ps2tyush.sgd"
+     ],
+     "size": 262144,
+     "crc": "D40C76D6"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "quartetj.sms"
+     ],
+     "size": 131072,
+     "crc": "37D33325"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "sdi_b.sms"
+     ],
+     "size": 131072,
+     "crc": "C4222470"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "sms.bin"
+     ],
+     "size": 32768,
+     "crc": "2C2113AA"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "spaceharrier.gg"
+     ],
+     "size": 131072,
+     "crc": "600C15B3"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "spaceharrier3d_jue.sms"
+     ],
+     "size": 262144,
+     "crc": "156948F9"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "spaceharrier_e.sms"
+     ],
+     "size": 262144,
+     "crc": "CA1D3752"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "spaceharrierii.sgd"
+     ],
+     "size": 524288,
+     "crc": "E5C9CBB0"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "superfantasyzone.sgd"
+     ],
+     "size": 1048576,
+     "crc": "767780D7"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "tetris.sgd"
+     ],
+     "size": 262144,
+     "crc": "4CE90DB0"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.gg"
+     ],
+     "size": 131072,
+     "crc": "9977FCB3"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.sgt"
+     ],
+     "size": 32768,
+     "crc": "160535C5"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy.sms"
+     ],
+     "size": 131072,
+     "crc": "73705C02"
+    },
+    {
+     "path": [
+      "BIN.PAK",
+      "wboy3.sms"
+     ],
+     "size": 262144,
+     "crc": "679E1676"
+    }
+   ]
+  },
+  "b3c9d20e2c8c4384cb5c8ea42c6b7c9ae029b9b5": {
+   "game": "Sega Genesis Collection (USA)",
+   "files": [
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ALEXKIDD.SR",
+      "ALEXKIDD_U.68k"
+     ],
+     "size": 262144,
+     "crc": "47DBA0AC"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ALTEREDB.SR",
+      "ALTEREDB.68k"
+     ],
+     "size": 524288,
+     "crc": "154D59BB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/BONANZAB.SR",
+      "BONANZAB.68k"
+     ],
+     "size": 524288,
+     "crc": "ADF6476C"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/COLUMNS.SR",
+      "COLUMNS.68K"
+     ],
+     "size": 131072,
+     "crc": "D783C244"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/COMIXZON.SR",
+      "COMIXZON_U.68k"
+     ],
+     "size": 2097152,
+     "crc": "17DA0354"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/DECAP.SR",
+      "DECAP_U.68k"
+     ],
+     "size": 524288,
+     "crc": "73DC0DD8"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCO.SR",
+      "ECCO_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "45547390"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCO2.SR",
+      "ECCO2.68k"
+     ],
+     "size": 2097152,
+     "crc": "CCB21F98"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCOJR.SR",
+      "ECCOJR.68k"
+     ],
+     "size": 1572864,
+     "crc": "259A76AD"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/FLICKY.SR",
+      "FLICKY.68K"
+     ],
+     "size": 131072,
+     "crc": "4291C8AB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAING.SR",
+      "GAING.68k"
+     ],
+     "size": 524288,
+     "crc": "83E7B8AE"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE.SR",
+      "GAXE.68k"
+     ],
+     "size": 524288,
+     "crc": "665D7DF9"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE2.SR",
+      "GAXE2.68k"
+     ],
+     "size": 524288,
+     "crc": "725E0A18"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE3.SR",
+      "GAXE3.68k"
+     ],
+     "size": 1048576,
+     "crc": "C7862EA3"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/KIDCHAM.SR",
+      "KIDCHAM.68k"
+     ],
+     "size": 1048576,
+     "crc": "CE36E6CC"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR2.SR",
+      "PSTAR2.68k"
+     ],
+     "size": 786432,
+     "crc": "904FA047"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR3.SR",
+      "PSTAR3.68k"
+     ],
+     "size": 786432,
+     "crc": "C6B42B0F"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR4.SR",
+      "PSTAR4_U.68k"
+     ],
+     "size": 3145728,
+     "crc": "FE236442"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/RISTAR.SR",
+      "RISTAR_U.68k"
+     ],
+     "size": 2121728,
+     "crc": "89C3432D"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SHINOBI2.SR",
+      "SHINOBI2.68k"
+     ],
+     "size": 524288,
+     "crc": "EBE9AD10"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SHINOBI3.SR",
+      "SHINOBI3_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "5381506F"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SONIC.SR",
+      "SONIC.68k"
+     ],
+     "size": 524288,
+     "crc": "F9394E97"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SONIC2.SR",
+      "SONIC2.68k"
+     ],
+     "size": 1048576,
+     "crc": "7B905383"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SOV.SR",
+      "SOV_U.68k"
+     ],
+     "size": 655360,
+     "crc": "EA1BC9AB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/STHUNDER.SR",
+      "STHUNDER_U.68k"
+     ],
+     "size": 524288,
+     "crc": "B13087EE"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VECTMAN.SR",
+      "VECTMAN.68k"
+     ],
+     "size": 2097152,
+     "crc": "D38B3354"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VECTMAN2.SR",
+      "VECTMAN2.68k"
+     ],
+     "size": 3145728,
+     "crc": "C1A24088"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VFIGHT2.SR",
+      "VFIGHT2.68k"
+     ],
+     "size": 4194304,
+     "crc": "937380F3"
+    }
+   ]
+  },
+  "f560d0de271781a3d8211052e64779384182a382": {
+   "game": "Sega Genesis Collection (USA)",
+   "files": [
+    {
+     "path": [
+      "0CLASSIC/AE/ALEXKIDD.SR",
+      "ALEXKIDD_U.68k"
+     ],
+     "size": 262144,
+     "crc": "47DBA0AC"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ALTEREDB.SR",
+      "ALTEREDB.68k"
+     ],
+     "size": 524288,
+     "crc": "154D59BB"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/BONANZAB.SR",
+      "BONANZAB.68k"
+     ],
+     "size": 524288,
+     "crc": "ADF6476C"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/COLUMNS.SR",
+      "COLUMNS.68K"
+     ],
+     "size": 131072,
+     "crc": "D783C244"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/COMIXZON.SR",
+      "COMIXZON_U.68k"
+     ],
+     "size": 2097152,
+     "crc": "17DA0354"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/DECAP.SR",
+      "DECAP_U.68k"
+     ],
+     "size": 524288,
+     "crc": "73DC0DD8"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCO.SR",
+      "ECCO_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "45547390"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCO2.SR",
+      "ECCO2.68k"
+     ],
+     "size": 2097152,
+     "crc": "CCB21F98"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCOJR.SR",
+      "ECCOJR.68k"
+     ],
+     "size": 1572864,
+     "crc": "259A76AD"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/FLICKY.SR",
+      "FLICKY.68K"
+     ],
+     "size": 131072,
+     "crc": "4291C8AB"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAING.SR",
+      "GAING.68k"
+     ],
+     "size": 524288,
+     "crc": "83E7B8AE"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE.SR",
+      "GAXE.68k"
+     ],
+     "size": 524288,
+     "crc": "665D7DF9"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE2.SR",
+      "GAXE2.68k"
+     ],
+     "size": 524288,
+     "crc": "725E0A18"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE3.SR",
+      "GAXE3.68k"
+     ],
+     "size": 1048576,
+     "crc": "C7862EA3"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/KIDCHAM.SR",
+      "KIDCHAM.68k"
+     ],
+     "size": 1048576,
+     "crc": "CE36E6CC"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR2.SR",
+      "PSTAR2.68k"
+     ],
+     "size": 786432,
+     "crc": "904FA047"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR3.SR",
+      "PSTAR3.68k"
+     ],
+     "size": 786432,
+     "crc": "C6B42B0F"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR4.SR",
+      "PSTAR4_U.68k"
+     ],
+     "size": 3145728,
+     "crc": "FE236442"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/RISTAR.SR",
+      "RISTAR_U.68k"
+     ],
+     "size": 2121728,
+     "crc": "89C3432D"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SHINOBI2.SR",
+      "SHINOBI2.68k"
+     ],
+     "size": 524288,
+     "crc": "EBE9AD10"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SHINOBI3.SR",
+      "SHINOBI3_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "5381506F"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SONIC.SR",
+      "SONIC.68k"
+     ],
+     "size": 524288,
+     "crc": "F9394E97"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SONIC2.SR",
+      "SONIC2.68k"
+     ],
+     "size": 1048576,
+     "crc": "7B905383"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SOV.SR",
+      "SOV_U.68k"
+     ],
+     "size": 655360,
+     "crc": "EA1BC9AB"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/STHUNDER.SR",
+      "STHUNDER_U.68k"
+     ],
+     "size": 524288,
+     "crc": "B13087EE"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VECTMAN.SR",
+      "VECTMAN.68k"
+     ],
+     "size": 2097152,
+     "crc": "D38B3354"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VECTMAN2.SR",
+      "VECTMAN2.68k"
+     ],
+     "size": 3145728,
+     "crc": "C1A24088"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VFIGHT2.SR",
+      "VFIGHT2.68k"
+     ],
+     "size": 4194304,
+     "crc": "937380F3"
+    }
+   ]
+  },
+  "f06ff760469a4a95afa0157df5543c79f7d39de1": {
+   "game": "Sega Mega Drive Collection (Europe) (En,Fr,De,Es,It)",
+   "files": [
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ALEXKIDD.SR",
+      "ALEXKIDD_U.68k"
+     ],
+     "size": 262144,
+     "crc": "47DBA0AC"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ALTEREDB.SR",
+      "ALTEREDB.68k"
+     ],
+     "size": 524288,
+     "crc": "154D59BB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/BONANZAB.SR",
+      "BONANZAB.68k"
+     ],
+     "size": 524288,
+     "crc": "ADF6476C"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/COLUMNS.SR",
+      "COLUMNS.68K"
+     ],
+     "size": 131072,
+     "crc": "D783C244"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/COMIXZON.SR",
+      "COMIXZON_U.68k"
+     ],
+     "size": 2097152,
+     "crc": "17DA0354"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/DECAP.SR",
+      "DECAP_U.68k"
+     ],
+     "size": 524288,
+     "crc": "73DC0DD8"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCO.SR",
+      "ECCO_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "45547390"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCO2.SR",
+      "ECCO2.68k"
+     ],
+     "size": 2097152,
+     "crc": "CCB21F98"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/ECCOJR.SR",
+      "ECCOJR.68k"
+     ],
+     "size": 1572864,
+     "crc": "259A76AD"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/FLICKY.SR",
+      "FLICKY.68K"
+     ],
+     "size": 131072,
+     "crc": "4291C8AB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAING.SR",
+      "GAING.68k"
+     ],
+     "size": 524288,
+     "crc": "83E7B8AE"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE.SR",
+      "GAXE.68k"
+     ],
+     "size": 524288,
+     "crc": "665D7DF9"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE2.SR",
+      "GAXE2.68k"
+     ],
+     "size": 524288,
+     "crc": "725E0A18"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/GAXE3.SR",
+      "GAXE3.68k"
+     ],
+     "size": 1048576,
+     "crc": "C7862EA3"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/KIDCHAM.SR",
+      "KIDCHAM.68k"
+     ],
+     "size": 1048576,
+     "crc": "CE36E6CC"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR2.SR",
+      "PSTAR2.68k"
+     ],
+     "size": 786432,
+     "crc": "904FA047"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR3.SR",
+      "PSTAR3.68k"
+     ],
+     "size": 786432,
+     "crc": "C6B42B0F"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/PSTAR4.SR",
+      "PSTAR4_U.68k"
+     ],
+     "size": 3145728,
+     "crc": "FE236442"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/RISTAR.SR",
+      "RISTAR_U.68k"
+     ],
+     "size": 2121728,
+     "crc": "89C3432D"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SHINOBI3.SR",
+      "SHINOBI3_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "5381506F"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SONIC.SR",
+      "SONIC.68k"
+     ],
+     "size": 524288,
+     "crc": "F9394E97"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SONIC2.SR",
+      "SONIC2.68k"
+     ],
+     "size": 1048576,
+     "crc": "7B905383"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/SOV.SR",
+      "SOV_U.68k"
+     ],
+     "size": 655360,
+     "crc": "EA1BC9AB"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/STHUNDER.SR",
+      "STHUNDER_U.68k"
+     ],
+     "size": 524288,
+     "crc": "B13087EE"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VECTMAN.SR",
+      "VECTMAN.68k"
+     ],
+     "size": 2097152,
+     "crc": "D38B3354"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VECTMAN2.SR",
+      "VECTMAN2.68k"
+     ],
+     "size": 3145728,
+     "crc": "C1A24088"
+    },
+    {
+     "path": [
+      "PSP_GAME/USRDIR/0CLASSIC/VFIGHT2.SR",
+      "VFIGHT2.68k"
+     ],
+     "size": 4194304,
+     "crc": "937380F3"
+    }
+   ]
+  },
+  "3e06eb06a357889ee674d36314ad3b6e1e3fdc34": {
+   "game": "Sega Mega Drive Collection (Europe, Australia) (En,Fr,De,Es,It)",
+   "files": [
+    {
+     "path": [
+      "0CLASSIC/AE/ALEXKIDD.SR",
+      "ALEXKIDD_U.68k"
+     ],
+     "size": 262144,
+     "crc": "47DBA0AC"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ALTEREDB.SR",
+      "ALTEREDB.68k"
+     ],
+     "size": 524288,
+     "crc": "154D59BB"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/BONANZAB.SR",
+      "BONANZAB.68k"
+     ],
+     "size": 524288,
+     "crc": "ADF6476C"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/COLUMNS.SR",
+      "COLUMNS.68K"
+     ],
+     "size": 131072,
+     "crc": "D783C244"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/COMIXZON.SR",
+      "COMIXZON_U.68k"
+     ],
+     "size": 2097152,
+     "crc": "17DA0354"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/DECAP.SR",
+      "DECAP_U.68k"
+     ],
+     "size": 524288,
+     "crc": "73DC0DD8"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCO.SR",
+      "ECCO_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "45547390"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCO2.SR",
+      "ECCO2.68k"
+     ],
+     "size": 2097152,
+     "crc": "CCB21F98"
+    },
+    {
+     "path": [
+      "0CLASSIC/AE/ECCOJR.SR",
+      "ECCOJR.68k"
+     ],
+     "size": 1572864,
+     "crc": "259A76AD"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/FLICKY.SR",
+      "FLICKY.68K"
+     ],
+     "size": 131072,
+     "crc": "4291C8AB"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAING.SR",
+      "GAING.68k"
+     ],
+     "size": 524288,
+     "crc": "83E7B8AE"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE.SR",
+      "GAXE.68k"
+     ],
+     "size": 524288,
+     "crc": "665D7DF9"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE2.SR",
+      "GAXE2.68k"
+     ],
+     "size": 524288,
+     "crc": "725E0A18"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/GAXE3.SR",
+      "GAXE3.68k"
+     ],
+     "size": 1048576,
+     "crc": "C7862EA3"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/KIDCHAM.SR",
+      "KIDCHAM.68k"
+     ],
+     "size": 1048576,
+     "crc": "CE36E6CC"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR2.SR",
+      "PSTAR2.68k"
+     ],
+     "size": 786432,
+     "crc": "904FA047"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR3.SR",
+      "PSTAR3.68k"
+     ],
+     "size": 786432,
+     "crc": "C6B42B0F"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/PSTAR4.SR",
+      "PSTAR4_U.68k"
+     ],
+     "size": 3145728,
+     "crc": "FE236442"
+    },
+    {
+     "path": [
+      "0CLASSIC/FR/RISTAR.SR",
+      "RISTAR_U.68k"
+     ],
+     "size": 2121728,
+     "crc": "89C3432D"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SHINOBI3.SR",
+      "SHINOBI3_U.68k"
+     ],
+     "size": 1048576,
+     "crc": "5381506F"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SONIC.SR",
+      "SONIC.68k"
+     ],
+     "size": 524288,
+     "crc": "F9394E97"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SONIC2.SR",
+      "SONIC2.68k"
+     ],
+     "size": 1048576,
+     "crc": "7B905383"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/SOV.SR",
+      "SOV_U.68k"
+     ],
+     "size": 655360,
+     "crc": "EA1BC9AB"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/STHUNDER.SR",
+      "STHUNDER_U.68k"
+     ],
+     "size": 524288,
+     "crc": "B13087EE"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VECTMAN.SR",
+      "VECTMAN.68k"
+     ],
+     "size": 2097152,
+     "crc": "D38B3354"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VECTMAN2.SR",
+      "VECTMAN2.68k"
+     ],
+     "size": 3145728,
+     "crc": "C1A24088"
+    },
+    {
+     "path": [
+      "0CLASSIC/SZ/VFIGHT2.SR",
+      "VFIGHT2.68k"
+     ],
+     "size": 4194304,
+     "crc": "937380F3"
+    }
+   ]
+  },
+  "68cfe29f1de8a92239ae7e7f718d16d849962a32": {
+   "game": "Super Mario All-Stars (Europe, Australia)",
+   "files": [
+    {
+     "path": [
+      "content5/LZH8SVMP.rom",
+      "SVMP.rom"
+     ],
+     "size": 2097152,
+     "crc": "61724244"
+    }
+   ]
+  },
+  "c8aa3af8b3aa35a6009b5e39f42ec7c4607b88d9": {
+   "game": "Super Mario All-Stars (Europe, Australia)",
+   "files": [
+    {
+     "path": [
+      "content5/LZH8SVMP.rom",
+      "SVMP.rom"
+     ],
+     "size": 2097152,
+     "crc": "61724244"
+    }
+   ]
+  },
+  "9fbeffbaf6bcc55986bb2831e0fa98246c2c2856": {
+   "game": "Ultimate NES Remix (Europe) (En,Fr,De,Es,It)",
+   "files": [
+    {
+     "path": [
+      "romfs/emu/rom/BALLOON",
+      "BALLOON.nes"
+     ],
+     "size": 24592,
+     "crc": "A0DABE0A"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/BIKE",
+      "BIKE.nes"
+     ],
+     "size": 24592,
+     "crc": "23C01982"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/DK1",
+      "DK1.nes"
+     ],
+     "size": 24592,
+     "crc": "E40B593B"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/DK2",
+      "DK2.nes"
+     ],
+     "size": 24592,
+     "crc": "2A794CCB"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/DOCTOR",
+      "DOCTOR.nes"
+     ],
+     "size": 65552,
+     "crc": "813A0726"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ICARUS",
+      "ICARUS disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "17E30673"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ICARUS",
+      "ICARUS.qd"
+     ],
+     "size": 131072,
+     "crc": "DDE37588"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/KIRBY",
+      "KIRBY.nes"
+     ],
+     "size": 786448,
+     "crc": "867984C0"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/MB",
+      "MB.nes"
+     ],
+     "size": 24592,
+     "crc": "4F5F0A80"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/METROID",
+      "METROID disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "17E30673"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/METROID",
+      "METROID.qd"
+     ],
+     "size": 131072,
+     "crc": "D9D14F90"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/PUNCH",
+      "PUNCH.nes"
+     ],
+     "size": 262160,
+     "crc": "A827FF1B"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/SMB1",
+      "SMB1.nes"
+     ],
+     "size": 40976,
+     "crc": "3337EC46"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/SMB2",
+      "SMB2 disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "17E30673"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/SMB2",
+      "SMB2.qd"
+     ],
+     "size": 65536,
+     "crc": "B243E077"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/SMB3",
+      "SMB3.nes"
+     ],
+     "size": 393232,
+     "crc": "77F59F3E"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/SMBUSA",
+      "SMBUSA.nes"
+     ],
+     "size": 262160,
+     "crc": "AA6876F9"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsIKARUS",
+      "UsIKARUS.nes"
+     ],
+     "size": 131088,
+     "crc": "0B30E036"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsKIRBY",
+      "UsKIRBY.nes"
+     ],
+     "size": 786448,
+     "crc": "3C08A2D7"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsMETROID",
+      "UsMETROID.nes"
+     ],
+     "size": 131088,
+     "crc": "A2C89CB9"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsSMB3",
+      "UsSMB3.nes"
+     ],
+     "size": 393232,
+     "crc": "0B742B33"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsSMBUSA",
+      "UsSMBUSA.nes"
+     ],
+     "size": 262160,
+     "crc": "E0CA425C"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsZELDA",
+      "UsZELDA.nes"
+     ],
+     "size": 131088,
+     "crc": "ED22E652"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/UsZELDA2",
+      "UsZELDA2.nes"
+     ],
+     "size": 262160,
+     "crc": "D781094B"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ZELDA",
+      "ZELDA disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "17E30673"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ZELDA",
+      "ZELDA.qd"
+     ],
+     "size": 131072,
+     "crc": "5C8BE81D"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ZELDA2",
+      "ZELDA2 disksys.rom"
+     ],
+     "size": 8192,
+     "crc": "17E30673"
+    },
+    {
+     "path": [
+      "romfs/emu/rom/ZELDA2",
+      "ZELDA2.qd"
+     ],
+     "size": 131072,
+     "crc": "20BD1155"
+    }
+   ]
+  }
+ }
+}

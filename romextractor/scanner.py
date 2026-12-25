@@ -17,7 +17,7 @@ from . import bios as bios_mod
 from . import codecs
 from . import discs
 from . import releases
-from . import containers, detect, gba_multi, md_multi, nesheader, snesaudio
+from . import containers, detect, gba_multi, locations, md_multi, nesheader, snesaudio
 from .blob import Blob, BytesBlob, FileBlob, SliceBlob, TempFileBlob
 from .crypto import Keyring
 from .db import Entry, HashDB, is_reference, not_no_intro as _not_no_intro
@@ -203,7 +203,15 @@ class Scanner:
         self.save_error = None
         self.problems: List[str] = []   # for the log in the output folder
         self._used: Dict[str, str] = {}
+        self._titles = {}               # unverified titles, and the game that had each first
         self.inputs_done = self.inputs_total = 0
+        # Going straight to where a tested game's ROMs are, and noting where others are.
+        self.known = locations.load() if self.options.get("known_locations", True) else {}
+        self.locations: List[dict] = []
+        self.straight: List[str] = []   # games whose known files were all there
+        self._stack: List[Blob] = []    # the pieces being searched, outermost first
+        self._record = self._trail = None
+        self._done = False              # the game in this input was read from its known files
         self.ctx = containers.Context(keyring, self.out_dir, log, self.options)
         self.ctx.db = db
         self.ctx.cancelled = self.cancelled.is_set
@@ -481,17 +489,62 @@ class Scanner:
     def process(self, blob: Blob, depth: int):
         """Look for ROMs in blob. A piece of an encrypted disc is decrypted once,
         not again for every kind of ROM it's searched for."""
-        if blob.parent is not None and not self.deep and _is_media(blob):
+        if depth == 0:
+            self._stack, self._record, self._trail, self._done = [], None, None, False
+        trail = self._trail
+        if trail:
+            rel = trail.rel(self._stack + [blob])
+            if rel not in trail.on_the_way:
+                if blob.basename.upper() in ("SYSTEM.CNF", "UMD_DATA.BIN"):
+                    self._note_release(blob, depth)
+                return
+            trail.check(rel, blob)
+        elif blob.parent is not None and not self.deep and _is_media(blob):
             n = self.media.setdefault(self._current, [0, 0])
             n[0] += 1
             n[1] += blob.size
             return
         unload = blob.load(LOAD_LIMIT) if isinstance(blob, SliceBlob) else None
+        self._stack.append(blob)
         try:
             self._process(blob, depth)
         finally:
+            self._stack.pop()
             if unload:
                 unload()
+            if depth == 0 and self._record and self._record.files and self.include_unverified \
+                    and not self.cancelled.is_set():
+                self.locations.append(self._record.result(os.path.splitext(blob.basename)[0]))
+
+    def _note_release(self, blob: Blob, depth: int):
+        """Note which release this input is (disc ID / cartridge ID / serial)."""
+        if depth > 2 or self._current in self.releases:
+            return
+        r = None
+        if blob.basename.upper() == "SYSTEM.CNF" and blob.size < 4096:
+            r = releases.from_system_cnf(blob.read(0, blob.size).decode("latin-1"))
+        elif blob.basename.upper() == "UMD_DATA.BIN" and blob.size < 4096:
+            r = releases.from_umd_data(blob.read(0, blob.size).decode("latin-1"))
+        elif depth <= 1 or blob.ext in ("iso", "gcm", "z64", "n64", "v64"):
+            r = releases.from_blob(blob)
+        if r:
+            r["input"] = self._current
+            self.releases[self._current] = r
+            self.log("  Release: %s %s" % (releases.label(r), ("· " + r["title"]) if r.get("title") else ""))
+
+    def _start_known(self, u, children) -> bool:
+        """Called for the outermost list of files in an input: is this a game whose ROMs are in known places?"""
+        if self._record or self._trail or len(children) < 2:
+            return False
+        key = locations.listing_id(u.name, children)
+        low = self._current.lower()
+        mine = any(k and k in low for m in self.modules if not getattr(m, "builtin", True) for k in m.match)
+        if key in self.known and not mine:      # your own module may look for something new
+            self._trail = locations.Trail(self.known[key], len(self._stack))
+            self.log("  This game has been tested: going straight to the %d file(s) that hold its ROMs" % len(self._trail.files))
+            return True
+        self._record = locations.Record(key, len(self._stack))
+        return False
 
     def _process(self, blob: Blob, depth: int):
         if self.cancelled.is_set() or depth > MAX_DEPTH or blob.size < 16:
@@ -501,19 +554,7 @@ class Scanner:
             return
         before = len(self.found)
 
-        # 0. Note which release this input is (disc ID / cartridge ID / serial).
-        if depth <= 2 and self._current not in self.releases:
-            r = None
-            if blob.basename.upper() == "SYSTEM.CNF" and blob.size < 4096:
-                r = releases.from_system_cnf(blob.read(0, blob.size).decode("latin-1"))
-            elif blob.basename.upper() == "UMD_DATA.BIN" and blob.size < 4096:
-                r = releases.from_umd_data(blob.read(0, blob.size).decode("latin-1"))
-            elif depth <= 1 or blob.ext in ("iso", "gcm", "z64", "n64", "v64"):
-                r = releases.from_blob(blob)
-            if r:
-                r["input"] = self._current
-                self.releases[self._current] = r
-                self.log("  Release: %s %s" % (releases.label(r), ("· " + r["title"]) if r.get("title") else ""))
+        self._note_release(blob, depth)     # 0.
         # 1. The whole blob may already be a ROM / BIOS.
         if depth == 0:
             self._check_disc(blob)
@@ -550,7 +591,7 @@ class Scanner:
                 as_found = blob.read(0, len(fixed))
                 self._emit(as_found, b["system"], "bios",
                            Entry(None, len(as_found), None, None, b["name"] + bios_mod.EDITED,
-                                 b["file"], b["system"], True, "built-in BIOS list"), blob,
+                                 b["save_as"], b["system"], True, "built-in BIOS list"), blob,
                            changes=["Kept as found: %d byte(s) differ from the console's %s, changed by the "
                                     "collection (Restore patched BIOS files is off)" % (_diff_count(as_found, fixed), b["name"])])
                 if blob.size == len(fixed):
@@ -559,7 +600,7 @@ class Scanner:
             if got:
                 fixed, _ = got
                 b = bios_mod.identify(fixed)
-                e = self.db.lookup(fixed) or Entry(None, len(fixed), None, None, b["name"], b["file"],
+                e = self.db.lookup(fixed) or Entry(None, len(fixed), None, None, b["name"], b["save_as"],
                                                    b["system"], True, "built-in BIOS list")
                 as_found = blob.read(0, len(fixed))
                 self._emit(fixed, (b or {}).get("system") or e.system, "bios", e, blob,
@@ -593,21 +634,21 @@ class Scanner:
             unpacked = True
             if depth < 3:
                 self.log("  %s → %s: %d item(s)" % (blob.basename or "(data)", u.name, len(children)))
-            containers.pair_sound(children)
-            for c in children:
+            known = self._start_known(u, children)
+            self._children(blob, children, depth)
+            if known:
+                trail, self._trail = self._trail, None
                 if self.cancelled.is_set():
                     return
-                if c.parent is None:
-                    c.parent = blob
-                try:
-                    self.process(c, depth + 1)
-                except MemoryError:
-                    raise
-                except Exception as e:      # one bad piece doesn't cost the rest of the game
-                    self.log("  error in %s: %s: %s" % (c.display_path(), type(e).__name__, e))
-                    self.problems.append("%s couldn't be read, so something in it may have been missed" % c.display_path())
-                if isinstance(c, TempFileBlob):
-                    c.close()
+                if trail.complete():
+                    self._done = True
+                    self.straight.append(self._current)
+                    return
+                self.log("  This copy differs from the tested one, so all of it is searched")
+                self._record = locations.Record(locations.listing_id(u.name, children), len(self._stack))
+                self._children(blob, u.open(blob, self.ctx), depth)
+            if self._done or self.cancelled.is_set():
+                return
             if u.exclusive:
                 return
 
@@ -617,16 +658,19 @@ class Scanner:
         #    A big archive a reader already unpacked (a 500 MB .mbundle) isn't
         #    searched again byte by byte: that only repeats the work and holds
         #    the whole thing in memory.
-        if unpacked and blob.size > BIG_UNPACKED and not self.deep:
+        deep = self.deep or self._trail is not None     # known places are searched as well as a deep scan does
+        rel = self._trail.rel(self._stack) if self._trail else None
+        if unpacked and blob.size > BIG_UNPACKED and not deep:
             return
-        if blob.size <= (RAW_SCAN_LIMIT if self.deep else 1 << 30):
+        if blob.size <= (RAW_SCAN_LIMIT if deep else 1 << 30) and (rel is None or rel in self._trail.files):
             self._fingerprint(blob)
 
         # 4. Compressed streams hidden inside.
-        if blob.size <= 256 << 20 and not blob.name.startswith(("Yaz0@", "zlib@")):
+        if blob.size <= 256 << 20 and not blob.name.startswith(("Yaz0@", "zlib@")) \
+                and (rel is None or self._trail.embedded(rel)):
             for c in containers.find_embedded_yaz0(blob, self.ctx):
                 self.process(c, depth + 1)
-            if self.deep or blob.ext in ("dol", "rel", "elf", "bin", "dat", "rpx", "rpl", "exe"):
+            if deep or blob.ext in ("dol", "rel", "elf", "bin", "dat", "rpx", "rpl", "exe"):
                 if blob.size <= 64 << 20:
                     for c in containers.find_embedded_zlib(blob, self.ctx):
                         self.process(c, depth + 1)
@@ -638,6 +682,23 @@ class Scanner:
                        title=os.path.splitext(blob.basename)[0], note="named BIOS (no hash match)")
 
     # ------------------------------------------------------ identification ---
+    def _children(self, blob: Blob, children, depth: int):
+        containers.pair_sound(children)
+        for c in children:
+            if self.cancelled.is_set():
+                return
+            if c.parent is None:
+                c.parent = blob
+            try:
+                self.process(c, depth + 1)
+            except MemoryError:
+                raise
+            except Exception as e:      # one bad piece doesn't cost the rest of the game
+                self.log("  error in %s: %s: %s" % (c.display_path(), type(e).__name__, e))
+                self.problems.append("%s couldn't be read, so something in it may have been missed" % c.display_path())
+            if isinstance(c, TempFileBlob):
+                c.close()
+
     def rebuild_sound(self, data: bytes, sound, limitations=None):
         """(ROM with its samples put back, what was done)."""
         out, st = snesaudio.restore(data, sound[0], sound[1])
@@ -805,8 +866,8 @@ class Scanner:
         if got and self.fix["fix_bios"]:
             fixed = got[0]
             b = bios_mod.identify(fixed)
-            return fixed, Entry(None, len(fixed), None, None, b["name"], b["file"], b["system"], True,
-                                "built-in BIOS list"), [
+            return fixed, self.db.lookup(fixed) or Entry(None, len(fixed), None, None, b["name"], b["save_as"],
+                                                         b["system"], True, "built-in BIOS list"), [
                 "Restored from the collection's edited BIOS: %d byte(s) put back to the original BIOS values"
                 % _diff_count(data[:len(fixed)], fixed)]
         if self.fix["fix_order"] and self.db.lookup(data) is None:
@@ -957,13 +1018,14 @@ class Scanner:
             b = bios_mod.identify(data)
             if b:
                 self._emit(data, b["system"], "bios", Entry(None, len(data), None, None, b["name"],
-                                                            b["file"], b["system"], True,
+                                                            b["save_as"], b["system"], True,
                                                             "built-in BIOS list"), blob)
                 return True
             named = self._module_bios_file(blob)
             if named:
                 self._emit(data, named["system"], "bios", Entry(None, len(data), None, None, named["name"],
-                                                                named["file"], named["system"], True,
+                                                                named["name"] + os.path.splitext(named["file"])[1],
+                                                                named["system"], True,
                                                                 "named by its collection's module"), blob,
                            note="Identified by file name and size, not by hash")
                 return True
@@ -973,7 +1035,7 @@ class Scanner:
             # built-in BIOS list gives the proper name.
             known = bios_mod.identify(data)
             if known:
-                e = Entry(None, len(data), None, None, known["name"], known["file"], known["system"],
+                e = Entry(None, len(data), None, None, known["name"], known["save_as"], known["system"],
                           True, "built-in BIOS list")
             elif re.search(r"bios|boot ?rom", (e.rom_name or e.name).lower()):
                 # A collection DAT that names its BIOS file (ngpcbios.rom) but doesn't flag it.
@@ -1031,7 +1093,7 @@ class Scanner:
                 if fixed and chunk is as_found:
                     stem += bios_mod.EDITED
                 e = Entry(None, len(chunk), None, None, known["name"] if known else stem,
-                          known["file"] if known else ref["name"], known["system"] if known else ref["system"],
+                          known["save_as"] if known else ref["name"], known["system"] if known else ref["system"],
                           True, "built-in BIOS list" if ref.get("title") else "your BIOS folder")
             system = (known or {}).get("system") or (e.system if e.system and e.system != "bios" else ref["system"])
             self._emit(chunk, system, "bios", e, blob, changes=changes,
@@ -1043,7 +1105,7 @@ class Scanner:
         # Headerless systems (Intellivision, ColecoVision) can only be found by
         # trial hashing, which is slow; run it in deep scan or when a collection
         # module for this input asks for it (hint "weak_scan").
-        if self.deep or (self.ctx.hints.get("weak_scan") and blob.size <= WEAK_LIMIT):
+        if self.deep or self._trail or (self.ctx.hints.get("weak_scan") and blob.size <= WEAK_LIMIT):
             dets += detect.WEAK_DETECTORS
         for det in dets:
             if self.cancelled.is_set():
@@ -1131,7 +1193,7 @@ class Scanner:
             b = bios_mod.identify(window[:cand.size_hint])
             if b:
                 self._emit(window[:cand.size_hint], b["system"], "bios",
-                           Entry(None, cand.size_hint, None, None, b["name"], b["file"],
+                           Entry(None, cand.size_hint, None, None, b["name"], b["save_as"],
                                  b["system"], True, "built-in BIOS list"), blob)
                 return
         if hit is None and cand.size_hint and cand.size_hint <= len(window) and \
@@ -1205,6 +1267,8 @@ class Scanner:
               changes=None, original=None, sound=None, stored=None, limitations=None):
         """`stored` is (bytes, what was done, extension) for a ROM that was found
         in another byte order: those bytes are the ones "as found"."""
+        if self._record and self._stack:
+            self._record.add(self._stack, hashlib.sha1(data).hexdigest())
         if status == "bios" and not self.options.get("save_bios", True):
             if not self._bios_skipped:
                 self.log("  BIOS files and boot ROMs are not being saved (the switch is off)")
@@ -1267,11 +1331,10 @@ class Scanner:
         if entry is not None:
             f.aka = self.db.other_names(entry, f.data)
             known = bios_mod.identify(f.data) if status == "bios" else None
-            if known and is_reference(entry):
-                # No-Intro's name, with the file name emulators look for.
-                f.entry = Entry(entry.crc, entry.size, entry.md5, entry.sha1, entry.name, known["file"],
-                                entry.system, True, entry.source)
-                f.aka.append(known["name"])
+            if known:       # saved under its DAT name, so say what emulators call it
+                f.notes.append("Emulators look for this file as " + known["file"])
+                if known["name"] != entry.name and known["name"] not in f.aka:
+                    f.aka.append(known["name"])
             if status == "bios" and not known:
                 # A collection's edited copy still counts as that BIOS on a checklist.
                 whole = bios_mod.restore_patched(f.data)
@@ -1283,6 +1346,7 @@ class Scanner:
             src = blob.display_path()
             if src not in old.sources:
                 old.sources.append(src)
+                self._convert_quick_disk(bytes(data), system, blob)     # its .fds copy came from here too
             # Prefer a verified identity over an unverified one
             if (old.status == "unverified" and status != "unverified") or \
                     (old.status == "bios" and status == "verified" and entry is not None and not entry.bios):
@@ -1317,7 +1381,7 @@ class Scanner:
         if status == "bios" and self.fix["derive_bios"]:
             for d, how in bios_mod.derive(f.data):
                 k = bios_mod.identify(d)
-                self._emit(d, k["system"], "bios", Entry(None, len(d), None, None, k["name"], k["file"], k["system"],
+                self._emit(d, k["system"], "bios", Entry(None, len(d), None, None, k["name"], k["save_as"], k["system"],
                                                          True, "built-in BIOS list"), blob,
                            note="derived from %s" % f.display_name(),
                            changes=["Derived (an extra file; the BIOS as found is saved too): %s" % how])
@@ -1342,6 +1406,8 @@ class Scanner:
         # A cartridge that is a collection (Pokemon Stadium, Sonic Classic
         # Collection), however it was given.
         r = releases.from_blob(BytesBlob(bytes(data[:0x1000]), "header"))
+        if r and r["platform"] == "nds" and blob.parent is None and len(data) == blob.size:
+            return True         # no collection is a set of loose DS cartridges
         return bool(r) and r["platform"] in ("n64", "nds") and any(not p.endswith("-*") and fnmatch.fnmatchcase(r["id"], p)
                                for m in self.modules for v in getattr(m, "versions", []) for p in v.get("ids", []))
 
@@ -1351,11 +1417,20 @@ class Scanner:
                                                           system_name(f.system or "zz"),
                                                           f.display_name().lower()))
 
-    def _target(self, folder: str, name: str, crc: int, sha1: str, dry_run: bool) -> str:
+    def _target(self, folder: str, name: str, crc: int, sha1: str, dry_run: bool, game: str = "",
+                apart: bool = False) -> str:
         """A path for these bytes that never replaces a different file: one saved
-        earlier in this scan, or one already in the output folder."""
+        earlier in this scan, or one already in the output folder. A second version
+        keeps its name, in a subfolder for the game it came from (`apart`: even
+        when the name is free)."""
         stem, ext = os.path.splitext(name)
         names = [name, "%s (%08X)%s" % (stem, crc, ext)]
+        if game:
+            game = _safe(game)
+            names = [name] + [os.path.join(game, n) for n in names]
+            if apart and not _same_file(os.path.join(folder, name), sha1):
+                names.pop(0)
+            stem = os.path.join(game, stem)
         n = 2
         while True:
             if not names:
@@ -1372,10 +1447,20 @@ class Scanner:
             self._used[t.lower()] = sha1
             return t
 
+    def _own_folder(self, f: Found):
+        """(the game a result came from, does it need a folder of its own?). Unverified
+        names are always different, so there it's the title that is compared."""
+        game, region = _parent_name(f.sources[0] if f.sources else "")
+        label = game + (" (%s)" % region if region else "") if game else ""
+        if f.status != "unverified" or not f.title or not label:
+            return label, False
+        return label, self._titles.setdefault((f.folder(), f.title.lower()), label) != label
+
     def _save(self, f: Found, out_dir: str, dry_run: bool):
         again = f.data is None          # the ROM is saved; only new originals are left
         target = f.path if again else \
-            self._target(os.path.join(out_dir, f.folder()), f.filename(), f.crc, f.sha1, dry_run)
+            self._target(os.path.join(out_dir, f.folder()), f.filename(), f.crc, f.sha1, dry_run,
+                         *self._own_folder(f))
         if not again:
             f.path = None
         for a, data, sound in f.unsaved:
@@ -1441,6 +1526,7 @@ class Scanner:
                   "inputs_done": self.inputs_done, "inputs_total": self.inputs_total,
                   "problems": self.problems, "warnings": self.ctx.warnings, "results": rows,
                   "discs": self.discs, "parents": self.parents, "media": self.media,
+                  "locations": self.locations, "straight": self.straight,
                   "releases": list(self.releases.values()),
                   "databases": self.db.sources[:200]}
         from .checklist import output_counts, totals

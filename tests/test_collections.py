@@ -48,7 +48,7 @@ class Shipped(unittest.TestCase):
             with self.subTest(cid):
                 c = colls[cid]
                 self.assertTrue(c.title and c.group and c.platform and c.how and c.match)
-                self.assertIn(c.status, ("untested", "supported", "partial"))
+                self.assertIn(c.status, ("untested", "supported", "partial", "not-a-rom"))
                 self.assertTrue(c.builtin)
 
     def test_known_tables_are_well_formed(self):

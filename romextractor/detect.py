@@ -404,8 +404,53 @@ def detect_coleco(blob: Blob, limit: int) -> Iterator[Candidate]:
                 return
 
 
-_INTV_BE = re.compile(rb"(?:[\x00-\x03][\x00-\xff]){1024,}", re.S)
-_INTV_LE = re.compile(rb"(?:[\x00-\xff][\x00-\x03]){1024,}", re.S)
+_INTV_PAIRS = 1024
+_INTV_SMALL = bytes(0 if i < 4 else 1 for i in range(256))
+
+
+def _small_runs(chunk: bytes):
+    """(first position, how many) for long runs where every other byte is 0..3."""
+    probe = _INTV_PAIRS // 2 - 1            # with the byte a pair may lack, any long run covers a whole probe
+    zeros, runs = bytes(probe), []
+    for odd in (0, 1):
+        mask = chunk[odd::2].translate(_INTV_SMALL)
+        at = 0
+        while at + probe <= len(mask):
+            if mask[at:at + probe] != zeros:
+                at += probe
+                continue
+            a = mask.rfind(b"\1", 0, at) + 1
+            e = mask.find(b"\1", at)
+            e = len(mask) if e < 0 else e
+            if e - a >= _INTV_PAIRS - 1:
+                runs.append((2 * a + odd, e - a))
+            at = (e // probe + 1) * probe
+    return runs
+
+
+def _intv_spans(runs, size: int, little: bool):
+    """Start and end of each stretch of 1024 or more such words, first ones first,
+    none overlapping. `little`: the small byte is the second of each word."""
+    words = []
+    for a, n in runs:
+        s = a - 1 if little else a
+        if s < 0:
+            s, n = s + 2, n - 1
+        if s + 2 * n > size:
+            n -= 1
+        words.append((s, s + 2 * n))
+    pos = 0
+    while True:
+        best = None
+        for s, e in words:
+            if s < pos:
+                s += (pos - s + 1) // 2 * 2
+            if e - s >= 2 * _INTV_PAIRS and (best is None or s < best[0]):
+                best = (s, e)
+        if best is None:
+            return
+        yield best
+        pos = best[1]
 
 
 def detect_intv(blob: Blob, limit: int) -> Iterator[Candidate]:
@@ -415,11 +460,10 @@ def detect_intv(blob: Blob, limit: int) -> Iterator[Candidate]:
         return
     n = 0
     for coff, chunk in blob.chunks(overlap=0):
-        for rx, tf in ((_INTV_BE, None), (_INTV_LE, codecs.byteswap16)):
-            for m in rx.finditer(chunk):
-                for start in (m.start(), m.start() + 1):
-                    if start >= m.end():
-                        continue
+        runs = _small_runs(chunk)
+        for tf in (None, codecs.byteswap16):
+            for first, _end in _intv_spans(runs, len(chunk), tf is not None):
+                for start in (first, first + 1):
                     yield Candidate("intv", coff + start, None, transform=tf, strong=False,
                                     note="little-endian words" if tf else "")
                     n += 1

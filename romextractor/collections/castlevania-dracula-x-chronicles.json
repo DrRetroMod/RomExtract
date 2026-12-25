@@ -6,11 +6,20 @@
   "source": "Disc image (.iso, .cso)",
   "how": "Not extractable to a known dump. The disc holds only the data track of the original PC Engine CD game, with its music re-encoded.",
   "needs": [],
-  "status": "untested",
+  "status": "not-a-rom",
   "match": [
     "dracula x chronicles",
     "dracula x chronicle"
   ],
   "expected": [],
-  "notes": "Checked against a real European PSP disc: no ROMs. The original Rondo of Blood is in PSP_GAME/USRDIR/res/pce: its data track (arc/DRACX_02.DAT, 10,072 sectors where the PC Engine disc has 10,374), with the music as ATRAC3 files. So it isn't a copy of the PC Engine disc. The remake itself is not a ROM."
+  "notes": "Checked against a real European PSP disc: no ROMs. The original Rondo of Blood is in PSP_GAME/USRDIR/res/pce: its data track (arc/DRACX_02.DAT, 10,072 sectors where the PC Engine disc has 10,374), with the music as ATRAC3 files. So it isn't a copy of the PC Engine disc. The remake itself is not a ROM.",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "ULES-00841"
+      ],
+      "tested": true
+    }
+  ]
 }

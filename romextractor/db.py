@@ -311,7 +311,9 @@ class HashDB:
         if len(cands) > 1:
             # Same dump listed by several databases: No-Intro-style names first.
             # Module tables only fill gaps: a database entry for the same dump wins.
-            cands.sort(key=lambda e: (not is_reference(e), not_no_intro(e), e.source.startswith("Module:")))
+            # The daily DATs come before RetroArch's copy of them, which can have an older name.
+            cands.sort(key=lambda e: (not is_reference(e), not_no_intro(e), not e.source.lower().startswith(DIRECT),
+                                      e.source.startswith("Module:")))
         if cands:
             sha = md5 = None
             best = None

@@ -14,14 +14,14 @@ What RomExtract does for each game on the preservation master list. Test results
 
 ## Where we are (0.0.28, 2026-12-25)
 
-87 collection modules ship with the app: 28 marked supported, 4 partial, 55 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
+87 collection modules ship with the app: 30 marked supported, 4 partial, 2 with no ROMs inside, 51 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
 
-Real copies scanned since 0.0.22: a Mega Drive folder (Mega Games 6 splits into its six games, all unverified; lock-on dumps give only the BIOS), and a GBA folder (the Classic NES Series carts and the first Scooby-Doo game verified exact; the Crash & Spyro Super Packs and Scooby-Doo's second game unverified). Five modules were added in 0.0.24 (Konami Antiques MSX, Activision Classics PS1, Mega Man Zero Collection DS, Nintendo 3D Classics, Castlevania Dracula X Chronicles), and MSX became a known system. In 0.0.28: the NES Remix and Famicom Remix packs, Ultimate NES Remix, Super Mario All-Stars (Wii), Mega Man Zero Collection, Sega 3D Classics, Activision Anthology and Classics, five Sega Ages discs, the Konami MSX collections, the Mega Drive Collection discs, Castlevania: The Dracula X Chronicles and Sonic Jam.
+Real copies scanned since 0.0.22: a Mega Drive folder (Mega Games 6 splits into its six games, all unverified; lock-on dumps give only the BIOS), and a GBA folder (the Classic NES Series carts and the first Scooby-Doo game verified exact; the Crash & Spyro Super Packs and Scooby-Doo's second game unverified). Five modules were added in 0.0.24 (Konami Antiques MSX, Activision Classics PS1, Mega Man Zero Collection DS, Nintendo 3D Classics, Castlevania Dracula X Chronicles), and MSX became a known system. In 0.0.28: Fight Night Round 2, Mega Man X Collection, the NES Remix and Famicom Remix packs, Ultimate NES Remix, Super Mario All-Stars (Wii), Mega Man Zero Collection, Sega 3D Classics, Activision Anthology and Classics, five Sega Ages discs, the Konami MSX collections, the Mega Drive Collection discs, Castlevania: The Dracula X Chronicles and Sonic Jam.
 
 | Status | Rows below |
 |---|---|
-| Tested (incl. Works) | 33 |
-| Module | 30 |
+| Tested (incl. Works) | 35 |
+| Module | 28 |
 | Generic | 40 |
 | Needs work | 5 |
 | Needs a dump to test | 1 |
@@ -56,13 +56,13 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Sonic Adventure DX: Director's Cut | **Tested** (Europe Rev 1) | All 12 Game Gear games. |
 | Pokémon Box: Ruby & Sapphire | **Tested** (Europe Rev 1) | 20 Ruby/Sapphire ROMs and the GBA BIOS. The BIOS has two instructions patched on disc; RomExtract restores the original bytes, so it matches the real BIOS. |
 | Pokémon Channel | **Tested** (Europe) | 12 Pokémon mini ROMs (3 in No-Intro, 9 kept as unverified) and the BIOS. Versions 0.0.7 to 0.0.10 miss the 9. |
-| Fight Night Round 2 | Module | GameCube version. Super Punch-Out!! is reported as stored whole. Untested on a real disc. |
+| Fight Night Round 2 | **Tested** (Europe) | GameCube version. Super Punch-Out!! verified. |
 | Metroid Prime | **Tested** (Europe) | NES Metroid. |
 | Star Fox: Assault | **Tested** (Europe) | Xevious, Battle City, Star Luster. |
 | Nintendo Puzzle Collection (Japan) | Generic | GBA multiboot programs are picked up by header. |
 | Naruto Collection, Tower of Druaga (JP), MGS: The Twin Snakes special disc | Generic | |
 | Mega Man Anniversary Collection | Not ROMs | Re-built ports, per the list's own notes. |
-| Mega Man X Collection (PS2, GameCube) | Module | No-Intro lists Mega Man X and X2 as dumped from it, so those are expected as plain SNES files; the other games are rebuilt ports. Untried. |
+| Mega Man X Collection (PS2, GameCube) | **Tested** (USA, GameCube) | Mega Man X and X2 verified; the other games are rebuilt ports. PS2 version untested. |
 | Midway Arcade Treasures 1–3, Namco Museum 50th | Out of scope | Arcade. |
 | Intellivision Lives! | Generic | Intellivision ROMs have no header; turn on Deep scan. |
 | Other GBA multiboot targets (Crash Blast!, Dakar 2, PSO NiGHTS, demo discs) | Generic | Multiboot programs are found by header and kept as unverified when No-Intro doesn't list them. |

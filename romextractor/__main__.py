@@ -29,6 +29,8 @@ def main(argv=None):
     sc.add_argument("--dry-run", action="store_true", help="identify only, write nothing")
     sc.add_argument("--switch", action="store_true", help="also open Switch files (.nsp .xci .nsz .xcz) found inside folders")
     sc.add_argument("--deep", action="store_true", help="slower: hash-search headerless ROMs everywhere")
+    sc.add_argument("--search-everything", action="store_true",
+                    help="search all of a tested game too, instead of going straight to where its ROMs are")
     sc.add_argument("--no-unverified", action="store_true", help="only save hash-verified ROMs")
     sc.add_argument("--all-games", action="store_true",
                     help="in an ES-DE / LaunchBox / 'Maker - System' library, scan every game on systems that "
@@ -107,6 +109,7 @@ def main(argv=None):
         s["dry_run"] = a.dry_run
         s["preservation_mode"] = bool(a.preservation)
         s["deep"] = a.deep
+        s["known_locations"] = not a.search_everything
         s["include_switch"] = a.switch
         s["unverified"] = not a.no_unverified
         s["library_games"] = "all" if a.all_games else "matched"

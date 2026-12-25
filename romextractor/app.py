@@ -48,6 +48,7 @@ DEFAULTS = {
     "rdb_dirs": [],             # extra RetroArch rdb folders
     "bios_dirs": [],            # folders of BIOS files you own, used as fingerprints
     "deep": False,
+    "known_locations": True,
     "include_switch": False,    # open Switch files found inside folders (they are huge; off: only files picked by name)
     "unverified": True,
     # Preservation: what RomExtract may change to reach the No-Intro / Redump dump.
@@ -244,7 +245,7 @@ def _log_header(settings, log):
     for p in settings.get("inputs", []):
         log("Input: %s" % p)
     log("Output: %s%s" % (settings.get("output"), " (preview only)" if settings.get("dry_run") else ""))
-    names = ("preservation_mode", "deep", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
+    names = ("preservation_mode", "deep", "known_locations", "unverified", "library_games", "fix_headers", "fix_padding", "fix_edits", "reconstruct",
              "keep_as_found", "fix_sound", "fix_order", "fix_bios", "derive_bios", "save_bios")
     show = lambda v: "on" if v is True else "off" if v in (False, None) else v
     log("Options: " + ", ".join("%s %s" % (k, show(settings.get(k, DEFAULTS.get(k)))) for k in names))
@@ -300,7 +301,8 @@ def _run_scan(settings: dict, log: Callable[[str], None],
                                      os.path.join(support_dir(), "bios-fingerprints.json"), log=log)
     if lib.count:
         log("  %d reference BIOS files to look for" % lib.count)
-    opts = {"deep": settings.get("deep"), "include_switch": bool(settings.get("include_switch")),
+    opts = {"deep": settings.get("deep"), "known_locations": settings.get("known_locations", True),
+            "include_switch": bool(settings.get("include_switch")),
             "chosen": [p for p in settings.get("inputs", []) if os.path.isfile(os.path.expanduser(p))], "unverified": settings.get("unverified", True),
             "check_discs": settings.get("check_discs", True),
             **{k: settings.get(k, k not in ("fix_bios", "derive_bios"))

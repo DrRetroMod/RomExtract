@@ -6,12 +6,22 @@
   "source": "Disc image (.iso / .gcm / .rvz / .ciso) or a Dolphin 'Extract Entire Disc' folder",
   "how": "The GameCube version hides Nintendo's SNES Super Punch-Out!! as an unlockable. It is stored whole and found by its header, then verified by hash.",
   "needs": [],
-  "status": "untested",
+  "status": "supported",
   "match": [
     "fight night round 2"
   ],
   "expected": [
     "Super Punch-Out!! (World) (GameCube)"
   ],
-  "notes": "Not tested on a real disc yet."
+  "notes": "Tested on the European disc (.ciso): Super Punch-Out!! is an exact match.",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "GEYP69"
+      ],
+      "tested": true,
+      "found": "1/1"
+    }
+  ]
 }

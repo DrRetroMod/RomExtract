@@ -53,11 +53,17 @@ def _sound(path: str):
     return _read(stem + ".pcm"), _read(stem + ".var") if os.path.isfile(stem + ".var") else b""
 
 
+def _system_folder(out: str, path: str) -> str:
+    parts = [x for x in os.path.dirname(os.path.relpath(path, out)).split(os.sep) if x not in ("_Unverified", "BIOS")]
+    return parts[0] if parts else ""
+
+
 def _system(path: str, e) -> Optional[str]:
     if e.system and e.system != "bios":
         return e.system
-    folder = os.path.basename(os.path.dirname(path))
-    return next((s for s in SYSTEMS if _safe(system_name(s)) == folder), None)
+    # The system's folder, or one for a collection inside it.
+    parts = os.path.dirname(path).split(os.sep)[:-3:-1]
+    return next((s for folder in parts for s in SYSTEMS if _safe(system_name(s)) == folder), None)
 
 
 def _work(sc: Scanner, path: str):
@@ -74,10 +80,15 @@ def _work(sc: Scanner, path: str):
 def _already(out: str, f: Found) -> Optional[str]:
     folder = os.path.join(out, f.folder())
     stem, ext = os.path.splitext(f.filename())
-    for n in (f.filename(), "%s (%08X)%s" % (stem, f.crc, ext)):
-        p = os.path.join(folder, n)
-        if os.path.isfile(p) and _same_file(p, f.sha1):
-            return p
+    try:
+        inside = [e.name for e in os.scandir(folder) if e.is_dir(follow_symlinks=False)]
+    except OSError:
+        return None
+    for sub in [""] + sorted(inside):
+        for n in (f.filename(), "%s (%08X)%s" % (stem, f.crc, ext)):
+            p = os.path.join(folder, sub, n)
+            if os.path.isfile(p) and _same_file(p, f.sha1):
+                return p
     return None
 
 
@@ -85,7 +96,7 @@ def check(out: str, sc: Scanner) -> dict:
     """What could be done with each saved ROM that isn't an exact match."""
     items = []
     for p in _files(out):
-        row = {"path": p, "file": os.path.relpath(p, out), "folder": os.path.basename(os.path.dirname(p))}
+        row = {"path": p, "file": os.path.relpath(p, out), "folder": _system_folder(out, p)}
         try:
             f, changes, data = _work(sc, p)
         except (OSError, ValueError, IndexError) as e:

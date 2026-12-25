@@ -118,7 +118,8 @@ def earlier(out: str, logs: Optional[str] = None) -> dict:
             st = os.stat(os.path.join(out, r["path"]))
         except OSError:
             continue                    # deleted just now
-        system, name = os.path.basename(os.path.dirname(r["path"])), _safe(r["name"]).lower()
+        parts = [x for x in os.path.dirname(r["path"]).split(os.sep) if x not in ("_Unverified", "BIOS")]
+        system, name = parts[0] if parts else "", _safe(r["name"]).lower()
         have = {modules.outer(s) for s in r["sources"]}
         # Some databases have a longer file name than the name in the log.
         for src, ended in logged.get((system, name)) or logged.get((system, name.split(" (")[0])) or []:
@@ -154,8 +155,13 @@ def _by_name(out: str, known: set) -> List[dict]:
             names = sorted(os.listdir(os.path.join(out, folder)))
         except OSError:
             continue
-        for fn in names:
-            p = os.path.join(folder, fn)
+        for d in [n for n in names if os.path.basename(folder) != "BIOS" and not n.startswith(".") and os.path.isdir(os.path.join(out, folder, n))]:
+            try:                        # a second version, in a folder for the game it came from
+                names += [os.path.join(d, n) for n in sorted(os.listdir(os.path.join(out, folder, d)))]
+            except OSError:
+                pass
+        for rel in names:
+            p, fn = os.path.join(folder, rel), os.path.basename(rel)
             full = os.path.join(out, p)
             name, ext = os.path.splitext(fn)
             if fn.startswith(".") or ext[1:].lower() in NOT_ROMS or p in known or not os.path.isfile(full):

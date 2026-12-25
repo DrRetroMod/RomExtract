@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import struct
+import zlib
 from typing import List
 
 from .blob import Blob, BytesBlob
@@ -19,6 +20,14 @@ DISK = b"\x01*NINTENDO-HVC*"
 # TNES mapper number -> iNES mapper number
 MAPPERS = {0: 0, 1: 1, 2: 9, 3: 4, 4: 10, 5: 5, 6: 2, 7: 3, 9: 7, 31: 86}
 FDS = 100
+# The 3DS games leave the mirroring at 0 even where the board needs it. These are the
+# settings (iNES byte 6) in Nintendo's own Wii U copies, by the CRC of the game.
+SETTINGS = {
+    0x49AEB3A6: 0x03,     # Excitebike (Japan, USA)
+    0x4864C304: 0x01,     # Donkey Kong Jr. (World) (Rev 1)
+    0xDE581355: 0x12,     # Dr. Mario (Japan, USA) (Rev 1)
+    0xD445F698: 0x01,     # Super Mario Bros. (World)
+}
 
 WIIU_MAGIC = "One header byte put back (the Wii U copy has 00 where an iNES header has 1A)"
 TNES_HEADER = "Header changed from Nintendo's 3DS format (TNES) to iNES; the game itself is unchanged"
@@ -74,5 +83,8 @@ def tnes_files(b: Blob) -> List[Blob]:
     mapper, prg, chr_, _wram, mirror, battery = d[4:10]
     m = MAPPERS[mapper]
     size = 16 + (prg + chr_) * 0x2000
-    head = b"NES\x1a" + bytes([prg // 2, chr_, (m & 15) << 4 | bool(battery) << 1 | (mirror == 2), m & 0xF0]) + bytes(8)
+    flags = (m & 15) << 4 | bool(battery) << 1 | (mirror == 2)
+    if mirror == 0:
+        flags = SETTINGS.get(zlib.crc32(d[16:size]) & 0xFFFFFFFF, flags)
+    head = b"NES\x1a" + bytes([prg // 2, chr_, flags, m & 0xF0]) + bytes(8)
     return [_child(head + d[16:size], b.basename + ".nes", b, (d[:size], TNES_HEADER, "tnes"))]

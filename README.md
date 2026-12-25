@@ -81,9 +81,14 @@ Every scan that saves files also writes these next to them:
 4. **Write.** Files are sorted into these folders:
    - `<System>/<No-Intro name>` for ROMs that match a hash.
    - `BIOS/<System>/` for BIOS files.
+   - Files that match a database keep that database's exact name, BIOS files and boot ROMs included (the report says what emulators call them, such as `gba_bios.bin`). When two games hold different versions under the same name, the second goes in a subfolder named after the game it came from.
    - `_Unverified/<System>/` for ROMs with no hash match, and `_Unverified/BIOS/<System>/` for BIOS files with none. These are optional and named with their CRC.
 
    Files are saved as soon as each game you added has been scanned, and their memory is freed, so stopping a long scan keeps everything from the games already finished. Nothing is written outside the output folder: only 7-Zip archives need temporary space, in a folder there that's removed after each one.
+
+   **Tested games go straight to their ROMs.** RomExtract keeps a list (`romextractor/locations.json`) of the files that hold the ROMs in games tested on a real copy, with each file's size and CRC. It recognises the game by the list of files on its disc, so the image format and file name don't matter, and opens only those files, even with **Deep scan** on. If anything in your copy is different, all of it is searched. To always search everything, untick **Go straight to known ROMs** (or pass `--search-everything`).
+
+   For any other game, the log has a section called "Where the ROMs were found". Send the log of a Deep scan and the game can be added to the list: `python3 tools/add_locations.py "RomExtract Log.txt"`.
 
    `RomExtract Log.txt` says in plain English what the last scan did. `extraction-report.json` records the source and checksums of every file.
 
@@ -124,7 +129,8 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs, 3 of them in No-Intro, plus the Pokémon mini BIOS; versions 0.0.7 to 0.0.10 miss the other 9) |
 | Pokémon Stadium 1 & 2 (Game Boy Pocket boot ROM, and Stadium 2's own Game Boy Color one) | N64 | Supported (tested on both European carts) |
-| Fight Night Round 2 (Super Punch-Out!!) | GameCube | Not tested yet |
+| Fight Night Round 2 (Super Punch-Out!!) | GameCube | Supported (tested on the European disc: verified) |
+| Mega Man X Collection (Mega Man X and X2) | GameCube / PS2 | Supported (tested on the USA GameCube disc: both verified; PS2 not tested) |
 | Sega Smash Pack 1 & 2 | PC CD-ROM | Not tested yet (`.kvq` files decoded) |
 | Activision Anthology | PS2 | Supported (tested on the European version: 50 of 50) |
 | Activision Classics | PS1 | Supported (tested on the USA version: 30 of 30) |
@@ -227,7 +233,7 @@ These are the changes it can make:
 
 BIOS and boot ROMs are listed inside the game that carries them (its "BIOS and boot ROMs" section in the checklist), not on a page of their own. A collection module can name them by hash, or by file name and size when no hash is published (`bios_files`).
 
-Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, Stadium 2's own Game Boy Color boot ROM (1,008 bytes, not the console's), or the Sonic & Knuckles patch ROM (`sk2chip.bin`) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
+Collections often carry the BIOS or boot ROM their emulator needs, such as the Pokémon mini BIOS in Pokémon Channel, the Game Boy Pocket boot ROM in Pokémon Stadium, Stadium 2's own Game Boy Color boot ROM (1,008 bytes, not the console's), or the Sonic & Knuckles patch ROM (`sk2chip.bin` to emulators) in Sonic Mega Collection Plus. RomExtract saves any it finds under `BIOS/<System>/` in the output folder, next to the games. Untick **Save BIOS files and boot ROMs** (or pass `--no-bios`) if you don't want them.
 
 - A few well-known ones are recognised on their own.
 - For everything else, add a **BIOS folder** in Settings (or pass `--bios-dir` on the command line): any folder of BIOS files you own. RetroArch's `system` folder is used automatically. RomExtract fingerprints those files and searches every scanned file for exact copies, checking each by MD5. Only the fingerprints are cached; no BIOS data is copied or published.

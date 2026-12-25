@@ -108,6 +108,44 @@
         "Salamander",
         "Time Pilot"
       ]
+    },
+    {
+      "label": "Ultra Pack (Japan, Saturn)",
+      "ids": [],
+      "tested": true,
+      "found": "30/30",
+      "expected": [
+        "Antarctic Adventure",
+        "Gradius",
+        "Gofer no Yabou Episode II",
+        "Hyper Sports 2",
+        "Konami's Boxing",
+        "Konami's Ping-Pong",
+        "Mopi Ranger",
+        "Road Fighter",
+        "Sky Jaguar",
+        "Yie Ar Kung-Fu",
+        "Athletic Land",
+        "Gradius 2",
+        "Knightmare",
+        "Konami's Golf",
+        "Konami's Billiards",
+        "Hyper Sports 3",
+        "Magical Tree",
+        "Super Cobra",
+        "TwinBee",
+        "Yie Ar Kung-Fu II",
+        "Comic Bakery",
+        "King's Valley",
+        "Konami's Tennis",
+        "Konami's Soccer",
+        "Konami Rally",
+        "Parodius",
+        "Penguin Adventure",
+        "Pippols",
+        "Salamander",
+        "Time Pilot"
+      ]
     }
   ],
   "notes": "Checked against real copies of Vol. 1, 2 and 3 (PlayStation) and the Ultra Pack (Saturn). All 30 games unpack, and each game is the same on both consoles. Konami took out copy protection and patched the code for the new consoles, so 29 of the 30 match no cartridge dump, and some are a little larger than the original cartridge."

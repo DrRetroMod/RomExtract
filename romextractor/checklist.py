@@ -49,7 +49,8 @@ def output_counts(rows):
 
 
 def totals(rows):
-    return counts([assessment(row) for row in rows])
+    """How many ROMs are verified. BIOS files have a count of their own (output_counts)."""
+    return counts([assessment(row) for row in rows if row.get("kind") != "bios" and row.get("status") != "bios"])
 
 
 def counts(items):

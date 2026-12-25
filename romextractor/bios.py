@@ -156,7 +156,9 @@ def identify(data: bytes):
     m = hashlib.md5(data).hexdigest()
     k = KNOWN.get(m) or KNOWN_CRC.get((zlib.crc32(data) & 0xFFFFFFFF, len(data)))
     if k:
-        return {"file": k[0], "system": k[1], "name": k[2]}
+        # "file" is what emulators look for; "save_as" is for one no DAT lists.
+        return {"file": k[0], "system": k[1], "name": k[2],
+                "save_as": k[2].replace("/", ",").replace(": ", " - ") + "." + k[0].rsplit(".", 1)[-1]}
     return None
 
 

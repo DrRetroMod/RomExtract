@@ -65,6 +65,16 @@ class Tnes(unittest.TestCase):
             self.assertEqual(f.data(), b"NES\x1a\x08\x01" + want + bytes(8) + body)
             self.assertEqual(f.stored[0], d)
 
+    def test_known_settings(self):
+        """The 3DS copy leaves the mirroring out; for a known game it's filled in."""
+        import zlib
+        from unittest import mock
+        body = noise(0x6000, 8)
+        b = BytesBlob(b"TNES" + bytes([0, 2, 1]) + bytes(9) + body, "BIKE")
+        self.assertEqual(nes_vc.tnes_files(b)[0].data()[6], 0)
+        with mock.patch.dict(nes_vc.SETTINGS, {zlib.crc32(body): 3}):
+            self.assertEqual(nes_vc.tnes_files(b)[0].data()[6], 3)
+
     def test_disk(self):
         bios = noise(0x2000, 6)
         b = BytesBlob(b"TNES\x64" + bytes(5) + b"\x02\x02" + bytes(4) + bios + disk(), "ZELDA")

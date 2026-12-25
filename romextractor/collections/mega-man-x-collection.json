@@ -6,7 +6,7 @@
   "source": "Console game files",
   "how": "Add the game's disc image (decrypted with your own console keys), or an install folder you have already decrypted. RomExtract opens the containers it knows and matches every ROM by hash.",
   "needs": [],
-  "status": "untested",
+  "status": "supported",
   "match": [
     "mega man x collection",
     "rockman x collection"
@@ -15,5 +15,15 @@
     "Mega Man X (USA) (Mega Man X Collection)",
     "Mega Man X2 (USA) (Mega Man X Collection)"
   ],
-  "notes": "The SNES games Mega Man X and X2 are on the disc as plain files. Not yet checked against a real copy."
+  "notes": "Tested on the USA GameCube disc (.ciso): Mega Man X and X2 are on it as plain files and are exact matches. The PlayStation 2 version hasn't been checked. The other games are rebuilt ports.",
+  "versions": [
+    {
+      "label": "USA (GameCube)",
+      "ids": [
+        "GXGE08"
+      ],
+      "tested": true,
+      "found": "2/2"
+    }
+  ]
 }
