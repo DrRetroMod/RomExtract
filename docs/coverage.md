@@ -12,7 +12,7 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Not covered yet** | In scope, but no module and no known extraction method. Needs investigation. |
 | **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-storefront-only releases). |
 
-## Where we are (0.0.28, 2026-12-25)
+## Where we are (0.0.29, 2026-12-25)
 
 87 collection modules ship with the app: 30 marked supported, 4 partial, 2 with no ROMs inside, 51 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
 
