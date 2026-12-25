@@ -1,21 +1,112 @@
 {
   "id": "nes-remix-wii-u",
-  "title": "NES Remix, NES Remix 2 and Ultimate NES Remix",
+  "title": "NES Remix, NES Remix 2, Famicom Remix and Ultimate NES Remix",
   "group": "Nintendo",
-  "platform": "Wii U (NES Remix 1 and 2), Nintendo 3DS (Ultimate NES Remix)",
-  "source": "Decrypted Wii U install or 3DS cartridge dump",
-  "status": "untested",
-  "how": "Add the decrypted game folder. The base NES and Famicom Disk System games are stored without headers; RomExtract adds the iNES header and checks them by hash. The Remix patches themselves are applied by the game at run time and are not in the files.",
+  "platform": "Wii U (NES Remix and Famicom Remix packs), Nintendo 3DS (Ultimate NES Remix)",
+  "source": "Decrypted Wii U install, Cemu .wua, Wii U disc image (.wux / .wud) or 3DS cartridge dump",
+  "status": "supported",
+  "how": "Add the .wua, the disc image or the decrypted game folder. Each base game has a small Nintendo header, which RomExtract turns into an iNES header (cartridge games) or takes off (disk games, which also get an .fds copy). The disk system BIOS that comes with every disk game is saved too. The Remix patches are applied by the game at run time and are not in the files.",
   "needs": [
-    "Wii U: a decrypted install (Dumpling works). 3DS: a decrypted cartridge dump."
+    "Wii U: a decrypted install (Dumpling works) or a .wua; a .wux/.wud also needs the Wii U common key and the disc's own .key file, named like the image and next to it or one folder up. 3DS: a decrypted cartridge dump."
   ],
   "match": [
     "nes remix",
+    "famicom remix",
     "ultimate nes remix"
   ],
-  "expected": [],
+  "expected": [
+    "Ice Hockey (Japan)",
+    "Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition)",
+    "Metroid (Japan) (Rev 3) (Wii and Wii U Virtual Console)",
+    "Super Mario Bros. 2 (World) (GameCube, Wii and Wii U Virtual Console)",
+    "Zelda no Densetsu - The Hyrule Fantasy (Japan) (Collector's Edition)",
+    "Balloon Fight (Japan) (En)",
+    "Balloon Fight (USA)",
+    "Baseball (Japan) (En)",
+    "Baseball (USA, Europe)",
+    "Clu Clu Land (World)",
+    "Donkey Kong (World) (Rev 1)",
+    "Donkey Kong 3 (World)",
+    "Donkey Kong Jr. (World) (Rev 1)",
+    "Dr. Mario (Japan, USA) (En) (Rev 1)",
+    "Excitebike (Japan, USA) (En)",
+    "Golf (Japan) (En)",
+    "Golf (USA, Asia) (En)",
+    "Hoshi no Kirby - Yume no Izumi no Monogatari (Japan)",
+    "Ice Climber (Japan) (En)",
+    "Ice Climber (USA, Europe, Asia) (En)",
+    "Ice Hockey (USA)",
+    "Kid Icarus (USA, Europe) (Rev 1)",
+    "Kirby's Adventure (USA) (Rev 1)",
+    "Legend of Zelda, The (USA)",
+    "Mario Bros. (World)",
+    "Mario Open Golf (Japan) (Rev 1)",
+    "Metroid (USA)",
+    "NES Open Tournament Golf (USA)",
+    "Pinball (Japan, USA) (En)",
+    "Punch-Out!! (USA)",
+    "Super Mario Bros. (World)",
+    "Super Mario Bros. 2 (USA) (Rev 1)",
+    "Super Mario Bros. 3 (Japan) (Rev 1)",
+    "Super Mario Bros. 3 (USA) (Rev 1)",
+    "Super Mario USA (Japan) (En)",
+    "Tennis (Japan, USA) (En)",
+    "Urban Champion (World)",
+    "Wario no Mori (Japan) (En)",
+    "Wario's Woods (USA)",
+    "Wrecking Crew (World)",
+    "Yoshi (USA)",
+    "Yoshi no Cookie (Japan)",
+    "Yoshi no Tamago (Japan) (En)",
+    "Yoshi's Cookie (USA)",
+    "Zelda II - The Adventure of Link (USA)",
+    "Zelda no Densetsu 1 - The Hyrule Fantasy (Japan)"
+  ],
   "bios": [
     "Famicom Disk System BIOS"
   ],
-  "notes": "The two Wii U games hold 48 USA and Japan base ROMs. The unedited FDS games each end with a copy of the FDS BIOS (the GameCube/Wii U version, so a few bytes differ from the console's). Ultimate NES Remix stores its Quick Disk ROMs with an extra header that has to be removed before they become FDS images. Not yet checked against a real copy."
+  "notes": "The NES Remix Pack (USA) and Famicom Remix 1 + 2 (Japan) discs hold the same 47 base ROMs, 46 of them exact matches. The other one is the disk version of Kid Icarus (Hikari Shinwa, Rev 1), which matches no known dump and is the same file in all three games. Ultimate NES Remix also has an edited Japanese disk version of The Legend of Zelda. The .wua and .wux of each disc give the same results.",
+  "versions": [
+    {
+      "label": "NES Remix Pack (USA), Wii U",
+      "tested": true,
+      "found": "46/46"
+    },
+    {
+      "label": "Famicom Remix 1 + 2 (Japan), Wii U",
+      "tested": true,
+      "found": "46/46"
+    },
+    {
+      "label": "Ultimate NES Remix (Europe), 3DS",
+      "ids": [
+        "BFRP"
+      ],
+      "tested": true,
+      "found": "21/21",
+      "expected": [
+        "Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1)",
+        "Metroid (Japan) (Rev 3) (3DS Virtual Console)",
+        "Super Mario Bros. 2 (Japan) (En) (DV 2)",
+        "Balloon Fight (Japan) (En)",
+        "Donkey Kong (World) (Rev 1)",
+        "Donkey Kong Jr. (World) (Rev 1)",
+        "Dr. Mario (Japan, USA) (En) (Rev 1)",
+        "Excitebike (Japan, USA) (En)",
+        "Hoshi no Kirby - Yume no Izumi no Monogatari (Japan)",
+        "Kid Icarus (USA, Europe)",
+        "Kirby's Adventure (USA) (Rev 1)",
+        "Legend of Zelda, The (USA)",
+        "Mario Bros. (World)",
+        "Metroid (USA)",
+        "Punch-Out!! (USA)",
+        "Super Mario Bros. (World)",
+        "Super Mario Bros. 2 (USA) (Rev 1)",
+        "Super Mario Bros. 3 (Japan) (Rev 1)",
+        "Super Mario Bros. 3 (USA) (Rev 1)",
+        "Super Mario USA (Japan) (En)",
+        "Zelda II - The Adventure of Link (USA)"
+      ]
+    }
+  ]
 }

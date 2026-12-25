@@ -87,6 +87,11 @@ def detect_nes(blob: Blob, limit: int) -> Iterator[Candidate]:
 
 
 # ------------------------------------------------------------------ FDS ---
+# Disk games only carry a three-letter code; these are the ones Nintendo's collections use.
+FDS_TITLES = {"PTM": "Hikari Shinwa - Palthena no Kagami", "ZEL": "Zelda no Densetsu - The Hyrule Fantasy",
+              "LNK": "Link no Bouken - The Legend of Zelda 2", "MET": "Metroid", "ICE": "Ice Hockey"}
+
+
 def detect_fds(blob: Blob, limit: int) -> Iterator[Candidate]:
     seen = set()
     for pos in blob.iter_find(b"*NINTENDO-HVC*", limit=limit):
@@ -112,6 +117,7 @@ def detect_fds(blob: Blob, limit: int) -> Iterator[Candidate]:
         size = sides * side + (16 if hdr else 0)
         size = min(size, blob.size - start)
         title = _ascii(head[0x10:0x13])
+        title = FDS_TITLES.get(title, title)
         conv = None
         if qd:
             def conv(data, _sides=sides):
@@ -161,6 +167,8 @@ def detect_snes(blob: Blob, limit: int) -> Iterator[Candidate]:
             mode = chunk[p + 0x15]
             rom_size = 1024 << chunk[p + 0x17]
             title = _ascii(chunk[p:p + 21])
+            if len(title) > 1 and len(set(title)) == 1:
+                continue                    # a pattern in a picture, not a name
             offs = (0x7FC0,) if (mode & 0x0F) in (0, 2) else (0xFFC0, 0x40FFC0)
             for o in offs + (0x7FC0, 0xFFC0):
                 base = hpos - o
@@ -241,7 +249,14 @@ def detect_sms(blob: Blob, limit: int) -> Iterator[Candidate]:
             if base < 0 or base in seen:
                 continue
             seen.add(base)
-            yield Candidate(sids, base, _SMS_SIZES.get(h[15] & 0xF), strong=(o == 0x7FF0))
+            size = _SMS_SIZES.get(h[15] & 0xF)
+            if base == 0 and size and blob.size in (0x20000, 0x40000, 0x80000, 0x100000):
+                size = max(size, blob.size)     # a whole file: many headers state too small a size
+            # Emulators hold the words "TMR SEGA" too, followed by their own code
+            # instead of a region (3 to 7): only a known hash makes that a ROM.
+            # So does a start that no program has (0x40 to 0xBF: register copies and sums).
+            yield Candidate(sids, base, size, strong=o == 0x7FF0 and (
+                base == 0 or 3 <= region <= 7 and not 0x40 <= blob.read(base, 1)[0] < 0xC0))
 
 
 # ------------------------------------------------------------ Game Boy ---
@@ -365,7 +380,15 @@ def detect_a7800(blob: Blob, limit: int) -> Iterator[Candidate]:
 def detect_lynx(blob: Blob, limit: int) -> Iterator[Candidate]:
     for pos in blob.iter_find(b"LYNX\x00", limit=limit):
         h = blob.read(pos, 64)
-        yield Candidate("lynx", pos, None, title=_ascii(h[10:42]))
+        if len(h) < 64:
+            continue
+        # The word alone turns up in names and graphics. A real header goes on
+        # with the bank page sizes, version 1 and a screen rotation of 0 to 2.
+        bank0, bank1, version = struct.unpack("<HHH", h[4:10])
+        pages = (0x100, 0x200, 0x400, 0x800)
+        if version != 1 or bank0 not in pages or bank1 not in (0,) + pages or h[58] > 2:
+            continue
+        yield Candidate("lynx", pos, 64 + 256 * (bank0 + bank1), title=_ascii(h[10:42]))
 
 
 # ------------------------------------------------- headerless, hash-guided ---

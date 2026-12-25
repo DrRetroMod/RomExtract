@@ -6,7 +6,7 @@
   "source": "Console game files",
   "how": "Add the Wii disc image. The SNES game is on the disc as the same files the Virtual Console uses, minus the wad. RomExtract rebuilds the SNES sound it keeps separately.",
   "needs": [],
-  "status": "untested",
+  "status": "partial",
   "match": [
     "super mario all-stars",
     "super mario all stars"
@@ -15,5 +15,18 @@
     "Super Mario All-Stars (Europe) (Super Mario All-Stars - 25th Anniversary)",
     "Super Mario All-Stars (USA) (Super Mario All-Stars - 25th Anniversary)"
   ],
-  "notes": "A RED-Project reply confirms the disc files match the Wii Virtual Console version. Not yet checked against a real copy."
+  "notes": "Tested on the European disc (.wbfs and .rvz). The game is complete and its 5,783 sound blocks are all rebuilt, but it stays unverified: the disc's separate sound data dropped the lowest bit of the 174 quietest blocks, so they can't be made identical to the cartridge from the disc alone.",
+  "versions": [
+    {
+      "label": "Europe",
+      "ids": [
+        "SVMP01"
+      ],
+      "tested": true,
+      "found": "0/1",
+      "expected": [
+        "Super Mario All-Stars (Europe) (Super Mario All-Stars - 25th Anniversary)"
+      ]
+    }
+  ]
 }

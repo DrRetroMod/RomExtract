@@ -26,7 +26,8 @@ MDF = b"mdf\0"
 # (seed, key length) used by the known collections, tried in turn; the right
 # one is recognised because the zlib stream then unpacks to the stated size.
 SEEDS: List[Tuple[str, int]] = [
-    ("25G/xpvTbsb+6", 64),   # Konami (Castlevania, Contra), Metal Gear Solid Master Collection
+    ("25G/xpvTbsb+6", 64),   # Konami (Castlevania, Contra), Metal Gear Solid Master Collection,
+                             # Sega 3D Classics Collection (3DS)
     ("+6ZU4rBUftNHH", 64),   # Namco Museum Archives
 ]
 
@@ -91,6 +92,13 @@ def unpack(data: bytes, file_name: str, seeds=None) -> Optional[bytes]:
         return None
     size = struct.unpack("<I", data[4:8])[0]
     body = data[8:]
+    if body[0] & 0x0F == 8 and (body[0] << 8 | body[1]) % 31 == 0:      # packed but not scrambled
+        try:
+            out = zlib.decompress(body)
+            if len(out) == size:
+                return out
+        except zlib.error:
+            pass
     for seed, key_len in (seeds or SEEDS):
         key = _key(seed, file_name, key_len)
         # check the zlib header first: cheap, and rules out wrong keys

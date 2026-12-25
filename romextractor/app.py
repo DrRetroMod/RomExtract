@@ -290,9 +290,9 @@ def _run_scan(settings: dict, log: Callable[[str], None],
         log("  %s: daily DATs of %s" % (kind, i.get("date")))
     kr = build_keyring(settings)
     ks = kr.summary()
-    if ks["switch_keys"] or ks["wii_common_keys"]:
-        log("Keys: %d Switch, %d title, %d Wii common key candidate(s)"
-            % (ks["switch_keys"], ks["title_keys"], ks["wii_common_keys"]))
+    if ks["switch_keys"] or ks["wii_common_keys"] or ks["wiiu_common_keys"] or ks["loose_keys"]:
+        log("Keys: %d Switch, %d title, %d Wii common key candidate(s), %d Wii U common, %d unnamed (Wii U discs)"
+            % (ks["switch_keys"], ks["title_keys"], ks["wii_common_keys"], ks["wiiu_common_keys"], ks["loose_keys"]))
     bdirs = [os.path.expanduser(d) for d in settings.get("bios_dirs", [])]
     if settings.get("use_retroarch", True):
         bdirs = bios_mod.default_system_dirs() + bdirs

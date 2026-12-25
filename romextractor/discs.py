@@ -354,6 +354,7 @@ class CisoBlob(Blob):
 
     def __init__(self, parent: Blob, bs: int, where: dict, size: int, name: str):
         self.parent, self.bs, self.where, self.size, self.name = parent, bs, where, size, name
+        self.source = parent            # where the bytes are (a split WBFS is several files)
 
     def read(self, off=0, n=None):
         if n is None:
@@ -367,12 +368,76 @@ class CisoBlob(Blob):
             if src is None:
                 parts.append(bytes(take))
             else:
-                d = self.parent.read(src + inner, take)
+                d = self.source.read(src + inner, take)
                 parts.append(d + bytes(take - len(d)))
             off += take
             n -= take
         return parts[0] if len(parts) == 1 else b"".join(parts)
 
+
+
+# ---------------------------------------------------------------- WBFS ---
+class WbfsError(Exception):
+    pass
+
+
+class JoinedBlob(Blob):
+    """Several files read as one (a .wbfs split into .wbfs, .wbf1, .wbf2 ...)."""
+
+    def __init__(self, parts: List[Blob], name: str):
+        self.parts, self.name, self.parent = parts, name, None
+        self.size = sum(p.size for p in parts)
+
+    def read(self, off=0, n=None):
+        if n is None:
+            n = self.size - off
+        n = max(0, min(n, self.size - off))
+        out = []
+        for p in self.parts:
+            if n <= 0:
+                break
+            if off < p.size:
+                d = p.read(off, min(n, p.size - off))
+                out.append(d)
+                n -= len(d)
+                off = 0
+            else:
+                off -= p.size
+        return b"".join(out)
+
+
+def wbfs_images(blob: Blob, data: Optional[Blob] = None) -> List[Blob]:
+    """The Wii discs in a WBFS file, as sparse images: only the blocks a game
+    uses are stored, and the table before each disc says where they are."""
+    data = data or blob
+    h = data.read(0, 0x200)
+    if h[:4] != b"WBFS":
+        return []
+    n_hd, hd_shift, wb_shift = struct.unpack(">IBB", h[4:10])
+    if not 9 <= hd_shift <= 12 or not 15 <= wb_shift <= 27:
+        raise WbfsError("the WBFS header is damaged")
+    if data.size < n_hd << hd_shift:
+        raise WbfsError("part of the WBFS image is missing (%d of %d bytes); keep the .wbf1, .wbf2 ... "
+                        "files next to it" % (data.size, n_hd << hd_shift))
+    hd, wb = 1 << hd_shift, 1 << wb_shift
+    n_blocks = (143432 * 2 * 0x8000 + wb - 1) // wb           # room for a dual-layer disc
+    info = (0x100 + n_blocks * 2 + hd - 1) // hd * hd
+    out: List[Blob] = []
+    stem = os.path.splitext(blob.basename)[0]
+    slots = [i for i, used in enumerate(data.read(12, hd - 12)) if used]
+    for slot in slots:
+        d = data.read(hd + slot * info, info)
+        if len(d) < info or struct.unpack(">I", d[0x18:0x1C])[0] != WII_MAGIC:
+            continue
+        table = struct.unpack(">%dH" % n_blocks, d[0x100:0x100 + n_blocks * 2])
+        where = {i: b * wb for i, b in enumerate(table) if b}
+        if not where:
+            continue
+        name = stem if len(slots) == 1 else d[:6].decode("latin-1")
+        img = CisoBlob(data, wb, where, (max(where) + 1) * wb, name + " [wbfs].iso")
+        img.parent, img.source = blob, data
+        out.append(img)
+    return out
 
 
 # ------------------------------------------------------- RVZ (Dolphin) ---

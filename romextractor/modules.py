@@ -207,7 +207,8 @@ def parents(colls: List[Collection], rows: List[dict], rels: Optional[List[dict]
                 hits = [c for c in hits if n[c.id] == max(n.values())]
             for c in hits:
                 out[c.id].add(src)
-        else:
+        elif not any(m in src.lower() for c in colls if c not in listed for m in c.match):
+            # (a collection that has no list yet, but is named in the path, isn't guessed to be another one)
             # Loose files in one folder are one game; an image is a game of its own.
             loose = not any(outer(s) == src and s != src for r in got for s in r["sources"])
             left.setdefault(os.path.dirname(src) + "/" if loose else src, {})[src] = got

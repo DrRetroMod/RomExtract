@@ -4,26 +4,55 @@
   "group": "Activision",
   "platform": "PlayStation disc (1998; also sold as Activision Classics)",
   "source": "Disc image (.bin/.cue, .iso)",
-  "how": "Point RomExtract at the disc image and turn on Deep scan. The 30 Atari 2600 games run in an emulator on the disc; any stored as plain files or inside the program are matched by hash.",
-  "needs": [
-    "Turn on Deep scan: 2600 ROMs have no header.",
-    "Load the No-Intro Atari 2600 DAT."
-  ],
-  "status": "untested",
+  "how": "Point RomExtract at the disc image. The 30 Atari 2600 games are in RESOURCE/MAINSCR.PKR, zlib-compressed and repeated until each fills 16 KB. RomExtract unpacks them, takes off the repeats and matches them by hash.",
+  "needs": [],
+  "status": "supported",
   "match": [
     "activision classic",
     "activision classics",
     "slus-00777"
   ],
-  "expected": [],
+  "expected": [
+    "Atlantis (USA)",
+    "Barnstorming (USA)",
+    "Boxing (USA)",
+    "Chopper Command (USA)",
+    "Cosmic Commuter (USA)",
+    "Crackpots (USA)",
+    "Dolphin (USA)",
+    "Dragster (USA)",
+    "Enduro (USA)",
+    "Fishing Derby (USA)",
+    "Freeway (USA)",
+    "Frostbite (PAL)",
+    "Grand Prix (USA)",
+    "H.E.R.O. (PAL) [a1]",
+    "Ice Hockey (USA)",
+    "Kaboom! (USA)",
+    "Keystone Kapers (Activision Anthology - Remix Edition)",
+    "Laser Blast (USA)",
+    "MegaMania - A Space Nightmare (USA)",
+    "Pitfall! - Pitfall Harry's Jungle Adventure (USA)",
+    "Plaque Attack (USA)",
+    "River Raid (USA)",
+    "River Raid 2 (Activision Anthology - Remix Edition)",
+    "Seaquest (USA)",
+    "Skiing (USA)",
+    "Sky Jinks (USA)",
+    "Spider Fighter (USA)",
+    "Stampede (USA)",
+    "StarMaster (USA)",
+    "Tennis (USA)"
+  ],
   "versions": [
     {
       "label": "USA",
       "ids": [
         "SLUS-00777"
       ],
-      "tested": false
+      "tested": true,
+      "found": "30/30"
     }
   ],
-  "notes": "I found no one who has extracted the 2600 ROMs from this disc. The only related guide (for the PC Activision Anthology) copies the ROM out of memory while the game runs, which suggests the files are not stored plainly. The full title list is not confirmed. Not tested."
+  "notes": "Checked against a real USA disc: all 30 verified. Frostbite and H.E.R.O. are PAL versions, and Keystone Kapers and River Raid 2 are the versions also used in Activision Anthology."
 }

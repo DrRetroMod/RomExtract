@@ -12,20 +12,20 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Not covered yet** | In scope, but no module and no known extraction method. Needs investigation. |
 | **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-storefront-only releases). |
 
-## Where we are (0.0.27, 2026-12-25)
+## Where we are (0.0.28, 2026-12-25)
 
-87 collection modules ship with the app: 21 marked supported, 3 partial, 63 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
+87 collection modules ship with the app: 28 marked supported, 4 partial, 55 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
 
-Real copies scanned since 0.0.22: a Mega Drive folder (Mega Games 6 splits into its six games, all unverified; lock-on dumps give only the BIOS), and a GBA folder (the Classic NES Series carts and the first Scooby-Doo game verified exact; the Crash & Spyro Super Packs and Scooby-Doo's second game unverified). Five modules were added in 0.0.24 (Konami Antiques MSX, Activision Classics PS1, Mega Man Zero Collection DS, Nintendo 3D Classics, Castlevania Dracula X Chronicles), and MSX became a known system.
+Real copies scanned since 0.0.22: a Mega Drive folder (Mega Games 6 splits into its six games, all unverified; lock-on dumps give only the BIOS), and a GBA folder (the Classic NES Series carts and the first Scooby-Doo game verified exact; the Crash & Spyro Super Packs and Scooby-Doo's second game unverified). Five modules were added in 0.0.24 (Konami Antiques MSX, Activision Classics PS1, Mega Man Zero Collection DS, Nintendo 3D Classics, Castlevania Dracula X Chronicles), and MSX became a known system. In 0.0.28: the NES Remix and Famicom Remix packs, Ultimate NES Remix, Super Mario All-Stars (Wii), Mega Man Zero Collection, Sega 3D Classics, Activision Anthology and Classics, five Sega Ages discs, the Konami MSX collections, the Mega Drive Collection discs, Castlevania: The Dracula X Chronicles and Sonic Jam.
 
 | Status | Rows below |
 |---|---|
-| Tested (incl. Works) | 25 |
-| Module | 39 |
-| Generic | 41 |
+| Tested (incl. Works) | 33 |
+| Module | 30 |
+| Generic | 40 |
 | Needs work | 5 |
 | Needs a dump to test | 1 |
-| Not ROMs | 12 |
+| Not ROMs | 14 |
 | Not covered yet | 4 |
 | Out of scope | 18 |
 
@@ -83,7 +83,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Kirby's Dream Collection | **Tested** (USA), partial | 5 of 6 from the whole disc (needs the Wii common key). Kirby Super Star is verified with its sound put back; Kirby's Dream Land 3 can't be made exact. |
 | Super Smash Bros. Brawl / Dairantou Smash Bros. X | **Tested** (Europe Rev 1) | All 13 Masterpieces, SNES sound put back. Needs the Wii common key. |
-| Super Mario All-Stars 25th Anniversary (Wii) | Module | The disc holds the same SNES files as the Virtual Console; the SNES sound is rebuilt. Untried. |
+| Super Mario All-Stars 25th Anniversary (Wii) | **Tested** (Europe), partial | The SNES game is complete and its sound is put back, but it stays unverified: the disc's sound data dropped the lowest bit of the 174 quietest sample blocks. |
 | Dragon Quest 25th Anniversary (JP) | Generic | |
 | Metal Slug Anthology, SNK Arcade Classics, Data East, Namco Museum Megamix/Remix, Milestone Shooting | Out of scope | Arcade / Neo Geo. |
 | Wii Virtual Console | Out of scope | |
@@ -93,9 +93,9 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Game | Status | Notes |
 |---|---|---|
 | Super Smash Bros. for Wii U | **Tested** (Europe) | All 23 Masterpieces from the game's data packs, SNES sound put back. |
-| NES Remix 1 and 2, Ultimate NES Remix | Module | Base NES/FDS games stored without headers (the header is added); the FDS BIOS is at the end of each unedited FDS game. Remix patches are not in the files. Untried. |
+| NES Remix Pack, Famicom Remix 1 + 2, Ultimate NES Remix | **Tested** (USA, Japan, Europe 3DS) | Wii U packs: 46 of 47 base ROMs verified in each, as `.wua` and as `.wux` with the disc's key. 3DS: 18 NES games and 3 disk games verified. All include the FDS BIOS. The disk version of Kid Icarus matches no known dump. Remix patches are not in the files. |
 | amiibo Touch & Play | Module | 32 NES and SNES games in .szs files; the FDS BIOS is inside the Lost Levels file. Untried. |
-| NES Remix Pack, amiibo Tap, Super Mario 3D World | Generic | Needs the decrypted game files (RomExtract reads Wii U installs, not encrypted discs). |
+| amiibo Tap, Super Mario 3D World | Generic | Reads decrypted installs, Cemu `.wua` files, and encrypted `.wux`/`.wud` discs when you have the keys. |
 | Wii U Virtual Console | Out of scope | |
 
 ## 5. Game Boy Advance
@@ -121,14 +121,14 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Atari Greatest Hits 1–2, Intellivision Lives! (DS) | Generic | 2600 and Intellivision ROMs have no header; turn on Deep scan. |
 | Namco Museum DS | Out of scope | Arcade. |
 | Retro Game Challenge, Dragon Ball DS 2, Ganbare Goemon Toukai Douchuu | Generic | |
-| Mega Man Zero Collection | Module | The four GBA Zero games. Fan sources say the DS version changes text, sound and removes the Zero 2 mini-games, so they would be unverified. Untried. |
+| Mega Man Zero Collection | Not ROMs | Tested (Europe): rebuilt as DS programs, with each game's graphics, stages and music in DS files. No Game Boy Advance ROM or header inside. |
 
 ## 7. Nintendo 3DS
 
 | Game | Status | Notes |
 |---|---|---|
 | Mega Man Legacy Collection 3DS, Kunio-kun Famicom-Hen, J Legend Retsuden, Medarot Classics, Lost Heroes, PachiPara 3D, Fukkoku Archives | Generic | Needs decrypted game files. |
-| Sega 3D Classics | Module | Master System games inside the 3D remakes. Needs decrypted game files; untried. |
+| Sega 3D Classics Collection | **Tested** (Europe) | 6 ROMs verified: Altered Beast (2), Sonic The Hedgehog (2), Fantasy Zone II and Maze Walker. Two Fantasy Zone builds with FM sound match no known dump and are kept as unverified. Needs a decrypted image. The separate eShop 3D Classics are untried. |
 | Nintendo 3D Classics (Excitebike, Kirby's Adventure, Kid Icarus, Urban Champion, TwinBee, Xevious) | Module | eShop NES/Famicom games. Needs decrypted game files; untried. |
 | 3DS Virtual Console | Out of scope | The 3DS VC FDS BIOS variants are recognised when found. |
 
@@ -138,8 +138,8 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | PS1 Namco Anthology Vol. 1 & 2 | Not ROMs | Famicom games are stored with their instructions changed for the PlayStation port (only Star Luster is intact), and the Mega Drive games are native ports, so the CRCs never match the cartridges. |
 | Chrono Trigger (JP), Final Fantasy Chronicles, Rockman Complete Works 1–6, Sonata, Memorial Series Sunsoft 1–6, Jaleco Collection, Tantei Jinguuji Saburou, Namco Anthology 1–2 | Generic | PlayStation disc images are read; nothing tried on a real disc yet. |
-| Konami Antiques MSX Collection Vol. 1–3 | Module | Ten MSX games per disc. MSX is now a known system (matched by hash only). Reported stored in a packed form and edited by Konami (pad code patched), so probably not extractable to verified ROMs. Untried. |
-| A Collection of Activision Classic Games for the Atari 2600 | Module | 30 Atari 2600 games under emulation. No known extraction method found. Untried. |
+| Konami Antiques MSX Collection Vol. 1–3, Ultra Pack (Saturn) | **Tested** (Japan, all four discs) | All 30 MSX games unpack. Konami changed them for the discs, so 29 are kept as unverified; Konami's Billiards is verified. |
+| A Collection of Activision Classic Games for the Atari 2600 | **Tested** (USA) | All 30 Atari 2600 games verified. |
 | Zanac X Zanac | Needs work | Reported as not extractable. |
 | Namco Museum 1–5/Encore, Capcom Generations, Atari/Williams Arcade collections | Out of scope | Arcade. |
 
@@ -147,13 +147,13 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Sega Genesis Collection | Module | Untested on a real disc. |
+| Sega Genesis Collection / Sega Mega Drive Collection (PS2, PSP) | **Tested** (USA and Europe, PS2 and PSP) | All 28 Genesis games on the USA discs and all 27 on the European ones. Arcade games are out of scope. |
 | Sonic Mega Collection Plus | **Tested** (Europe) | |
 | Sonic Gems Collection (PS2) | Generic | |
-| Activision Anthology | Module | Reads Activision's RPF packs. Untested on a real disc. |
+| Activision Anthology | **Tested** (Europe) | 50 Atari 2600 games verified, one in each RPF pack. |
 | Intellivision Lives! | **Tested** (Europe) | All 75 games and 2 BIOS files. |
-| Sega Ages 2500: Fantasy Zone Complete Collection and the other console compilations | Module | Loose Mega Drive, Master System, Game Gear and Sega CD-era ROMs in BIN.PAK, plus the Japanese Master System boot ROM (collected as shipped, three bytes differ). Arcade System 16 ROMs are out of scope. Untried. |
-| Sega Ages 2500 (the rest: Hokuto no Ken, Gunstar Heroes Treasure Box, Monster World, Phantasy Star, Tetris, others) | Generic | |
+| Sega Ages 2500: Vol. 20 Space Harrier, 25 Gunstar Heroes, 28 Tetris, 29 Monster World, 33 Fantasy Zone | **Tested** (Japan) | 3, 7, 2, 13 and 38 console games verified. Vol. 20 and 33 also hold a Japanese Master System boot ROM (collected as shipped). Games Sega changed are kept as unverified. System 16 and other arcade ROMs are out of scope. |
+| Sega Ages 2500 (the rest: Hokuto no Ken, Phantasy Star, others) | Module | The same BIN.PAK or CCF packs are read. Untried. |
 | Kinnikuman Muscle Grand Prix 2 Tokumori | Generic | |
 | Atari Anthology, Capcom Classics, Midway Arcade Treasures, Taito Legends/Memories, Namco Museum 50th, Metal Slug, Oretachi Geasen Zoku, SNK collections | Out of scope | Arcade / Neo Geo. |
 | Mega Man Anniversary | Not ROMs | |
@@ -166,7 +166,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | EA Replay (PSP) | Needs work | ROMs are in `roms.viv`, each starting with the bytes C7 82 and smaller than the cartridges: an unknown extra compression, and the games were edited for Sony's button rules. |
 | Sega Genesis / Mega Drive Collection (PSP) | Not covered yet | Games are `.PRX` files; no method found. |
 | Sega Genesis / Mega Drive Collection | Module | Same as PS2. |
-| Castlevania: The Dracula X Chronicles | Module | Original Rondo of Blood is an unlockable, in a `pce` folder under PSP_GAME/USRDIR/res; not a plain PC Engine disc. Untried. |
+| Castlevania: The Dracula X Chronicles | Not ROMs | Tested (Europe): the original Rondo of Blood is only a shortened data track with re-encoded music, not a copy of the PC Engine disc. |
 | TwinBee Portable, Activision Hits Remixed, Capcom Classics Reloaded (SNES parts), Atari Classics Evolved | Generic | |
 | PC Engine Best Collection (Soldier, Tengai Makyou, Ginga Ojousama) | Generic | HuCard `.pce` files and the Super System Card are picked up by hash. CD games use re-encoded audio, so they can't match the original discs. |
 | Salamander Portable, Gradius, Parodius, Capcom Puzzle World, Midway, Namco, SNK collections | Out of scope | Arcade. |
@@ -197,7 +197,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 |---|---|---|
 | Sega Ages Phantasy Star Collection, I Love Mickey/Donald, Thunder Force Gold Packs | Generic | |
 | Sega Smash Pack Vol. 1 (DC), Dream Passport 3 | Generic | |
-| Sonic Jam | Not ROMs | Tested: nothing found; the games are modified Saturn ports. |
+| Sonic Jam | Not ROMs | Tested (Europe): nothing found; the games are modified Saturn ports. |
 | Shenmue I/II | Not ROMs | Disc 1 (Europe) scanned deep through its .gdi: no ROMs found. Hang-On is Dreamcast code (`HANGON.BIN`, `HANGON.EMU`), Space Harrier a packed `HARRIER.PKS`. Arcade games are also out of scope (rule 5). |
 | Sega Classics Arcade Collection (Mega-CD) | Not ROMs | Tested: nothing inside. |
 | Yu Suzuki Game Works, arcade collections, Bang Bang Busters | Out of scope | |

@@ -314,7 +314,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 5
     </div>
     <div class="card" id="keycard">
       <h2>Console keys <span class="muted" style="font-weight:400">— only read on this Mac, never copied or logged</span></h2>
-      <p class="hint">Needed only for encrypted images: Switch NSP/XCI (<code>prod.keys</code>, <code>title.keys</code>) and Wii discs (a keys file with the common key, or a Wii U <code>otp.bin</code>). Keys must come from your own console.</p>
+      <p class="hint">Needed only for encrypted images: Switch NSP/XCI (<code>prod.keys</code>, <code>title.keys</code>) Wii discs (a keys file with the common key, or a Wii U <code>otp.bin</code>) and Wii U discs (<code>.wux</code>, <code>.wud</code>: a Wii U <code>otp.bin</code>, plus the disc's own <code>.key</code> file next to the image or added here). Keys must come from your own console.</p>
       <div class="keyrow" id="keys"></div>
       <label class="opt"><input type="checkbox" id="s-autokeys"><span>Look for keys in Ryujinx, yuzu and Dolphin folders automatically</span></label>
       <ul class="paths" id="key_files"></ul>
@@ -428,7 +428,7 @@ function renderEnv(){
   $("ra-dirs").textContent=ra.length?ra.join(" · "):"RetroArch databases not found. Install RetroArch and update its databases, or add DAT files below.";
   $("proj-dats").innerHTML=ENV.project_dats?`DATs in the app's <code>dats</code> folder are always used.`:"";
   const k=ENV.keys||{};
-  $("keys").innerHTML=[["Switch keys",k.switch_keys],["Title keys",k.title_keys],["Wii common key",k.wii_common_keys?"found":"—"]]
+  $("keys").innerHTML=[["Switch keys",k.switch_keys],["Title keys",k.title_keys],["Wii common key",k.wii_common_keys?"found":"—"],["Wii U common key",k.wiiu_common_keys?"found":"—"]]
     .map(([a,b])=>`<div class="stat"><b>${esc(b||0)}</b><span>${a}</span></div>`).join("");
   $("tools").innerHTML=`<p>Decryption library (cryptography): ${ENV.crypto?"available":"missing — encrypted Switch/Wii images can't be read"}</p>
     <p>7-Zip: ${ENV.sevenzip?"available":"not installed — needed only for .7z archives and self-extracting .exe installers (<code>brew install sevenzip</code>)"}</p>
@@ -442,7 +442,7 @@ async function loadChecks(){try{const r=await api("/api/checklists");if(Array.is
   renderNav();if(VIEW=="collection"&&CUR)openColl(CUR);}
 // "Nintendo - Nintendo Wii/Game (USA).iso" → "Game (USA).iso"; a game in a folder → the folder.
 function gameNames(a){return [...new Set(a.map(p=>{const s=p.split("/"),f=s[s.length-1];
-  return s.length>2?s[0]:/\.(iso|gcm|rvz|ciso|gcz|wbfs|wia|chd|bin|img|nsp|xci|z64|n64|v64|wua|zip|7z|gba|nds|3ds|cia)$/i.test(f)||s.length<2?f:s[0];}))];}
+  return s.length>2?s[0]:/\.(iso|gcm|rvz|ciso|gcz|wbfs|wia|wux|wud|cci|cxi|chd|bin|img|nsp|xci|z64|n64|v64|wua|zip|7z|gba|nds|3ds|cia)$/i.test(f)||s.length<2?f:s[0];}))];}
 function covFor(id){const s=CHECK.find(c=>c.id==id),p=REPORT&&REPORT.dry_run&&(REPORT.coverage||[]).find(c=>c.id==id);
   return p&&p.active?Object.assign({preview:true},p):s;}
 function renderNav(){

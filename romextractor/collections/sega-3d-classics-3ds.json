@@ -3,10 +3,12 @@
   "title": "Sega 3D Classics (3DS)",
   "group": "Sega",
   "platform": "Nintendo 3DS (cartridge or eShop)",
-  "source": "Console game files",
-  "how": "Add a decrypted 3DS install or CIA. The games are compressed inside the package; RomExtract matches what it can read by hash.",
-  "needs": [],
-  "status": "untested",
+  "source": "Decrypted 3DS image (.3ds, .cci, .cxi, .app, .cia)",
+  "how": "Add a decrypted cartridge dump or CIA. RomExtract reads the game's file system in place, unpacks M2's scrambled ROM files and matches them by hash.",
+  "needs": [
+    "The image must be decrypted (GodMode9 on the console can make a decrypted copy)."
+  ],
+  "status": "supported",
   "match": [
     "3d classics",
     "sega 3d"
@@ -15,5 +17,23 @@
     "Fantasy Zone (World) (Sega 3D Classics) (FM Music)",
     "Maze Walker (Japan) (En) (Sega 3D Classics)"
   ],
-  "notes": "Master System games inside the 3D remakes. Needs decrypted game files; untried. Not yet checked against a real copy."
+  "notes": "Checked against a decrypted European Sega 3D Classics Collection cartridge. It also holds two Fantasy Zone builds with FM sound that match no known dump (kept as unverified) and a Puyo Puyo 2 arcade package (out of scope). Galaxy Force II, Power Drift, Thunder Blade and Fantasy Zone II W are programs of their own, not ROMs. The separate eShop 3D Classics are untried.",
+  "versions": [
+    {
+      "label": "Sega 3D Classics Collection (Europe)",
+      "ids": [
+        "AK3P"
+      ],
+      "tested": true,
+      "found": "6/6",
+      "expected": [
+        "Altered Beast (USA, Europe) (Sega 3D Classics)",
+        "Altered Beast (Japan, USA) (En) (Sega 3D Classics)",
+        "Fantasy Zone II - Opa-Opa no Namida (Japan) (En)",
+        "Maze Walker (Japan) (En) (Sega 3D Classics)",
+        "Sonic The Hedgehog (World) (Sonic Mega Collection)",
+        "Sonic The Hedgehog (USA, Europe)"
+      ]
+    }
+  ]
 }

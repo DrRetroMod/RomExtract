@@ -24,6 +24,8 @@ NINTENDO_REGIONS = {
 PS_REGIONS = {
     "SLES": "Europe", "SCES": "Europe", "SLUS": "USA", "SCUS": "USA", "SLPM": "Japan",
     "SLPS": "Japan", "SCPS": "Japan", "SLKA": "Korea", "SCKA": "Korea", "SLAJ": "Asia", "SCAJ": "Asia",
+    "ULES": "Europe", "UCES": "Europe", "ULUS": "USA", "UCUS": "USA", "ULJM": "Japan", "ULJS": "Japan",
+    "UCJS": "Japan", "ULAS": "Asia", "UCAS": "Asia", "ULKS": "Korea", "UCKS": "Korea",
 }
 GC_MAGIC, WII_MAGIC = 0xC2339F3D, 0x5D1C9EA3
 
@@ -50,12 +52,27 @@ def from_blob(blob, verified_name: str = "") -> Optional[dict]:
             if cart:
                 return {"platform": "n64", "id": cart, "region": NINTENDO_REGIONS.get(cart[3], cart[3]),
                         "rev": hh[0x1F], "title": _ascii(hh[:0x14]).strip(), "name": verified_name}
+        magic = blob.read(0x100, 4)
+        if magic in (b"NCSD", b"NCCH"):              # Nintendo 3DS: "CTR-P-AK3P" in the game's own header
+            code = _ascii(blob.read(0x4150 if magic == b"NCSD" else 0x150, 10))
+            if re.fullmatch(r"(CTR|KTR)-\w-\w{4}", code):
+                return {"platform": "3ds", "id": code[6:], "region": NINTENDO_REGIONS.get(code[9], code[9]),
+                        "rev": None, "title": "", "name": verified_name}
         if blob.read(0x15C, 2) == b"\x56\xCF":       # Nintendo DS: the logo's checksum
             cart = _ascii(h[0x0C:0x10])
             if len(cart) == 4 and cart.isalnum():
                 return {"platform": "nds", "id": cart, "region": NINTENDO_REGIONS.get(cart[3], cart[3]),
                         "rev": h[0x1E], "title": _ascii(h[:12].rstrip(b"\0")).strip(), "name": verified_name}
     return None
+
+
+def from_umd_data(text: str) -> Optional[dict]:
+    """PSP disc: UMD_DATA.BIN starts with the serial, "ULES-00556|...". """
+    m = re.match(r"([A-Z]{4})-(\d{5})\|", text)
+    if not m:
+        return None
+    return {"platform": "psp", "id": m.group(1) + "-" + m.group(2), "region": PS_REGIONS.get(m.group(1), "?"),
+            "rev": None, "title": ""}
 
 
 def from_system_cnf(text: str) -> Optional[dict]:

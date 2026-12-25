@@ -20,7 +20,8 @@ import zlib
 from typing import Callable, List, Optional
 
 from .blob import Blob, BytesBlob, FileBlob, TempFileBlob, TransformBlob
-from . import codecs, crypto, discs, fat, marchive, nso, switch
+from . import codecs, crypto, ctr, discs, fat, marchive, nso, switch, wiiu
+from . import nes_vc, ps_packs
 
 MAX_STREAM = 1 << 30
 
@@ -258,11 +259,12 @@ _SMASH_ROM = (re.compile(rb"\0{4}.{4}\x30\0{3}.{20}F[A-Z0-9]{3}", re.S),        
 
 
 def _smash_probe(b, ctx):
-    if b.basename != "ls" or b.parent is not None or not b.fs_path():
+    packs = getattr(b, "packs", None)           # inside a Wii U image: set by _wiiu_open
+    if b.basename != "ls" or not packs and (b.parent is not None or not b.fs_path()):
         return False
     h = b.read(0, 8)
     return h[:4] == b"of\x02\0" and b.size == 8 + 16 * struct.unpack("<I", h[4:])[0] \
-        and os.path.exists(os.path.join(os.path.dirname(b.fs_path()), "dt00"))
+        and bool(packs or os.path.exists(os.path.join(os.path.dirname(b.fs_path()), "dt00")))
 
 
 def _smash_is_rom(head: bytes) -> bool:
@@ -270,8 +272,8 @@ def _smash_is_rom(head: bytes) -> bool:
 
 
 def _smash_open(b, ctx):
-    folder, packs = os.path.dirname(b.fs_path()), {}
-    for n in range(2):
+    folder, packs = os.path.dirname(b.fs_path() or ""), dict(getattr(b, "packs", None) or {})
+    for n in range(0 if packs else 2):
         p = os.path.join(folder, "dt%02d" % n)
         if os.path.exists(p):
             packs[n] = FileBlob(p, "dt%02d" % n)
@@ -571,7 +573,7 @@ def _rpf_probe(b, c):
 def _rpf_open(b, ctx):
     count = b.u32le(4)
     table = b.read(64, count * 84)
-    pos = 64 + count * 84
+    pos = start = 64 + count * 84
     out = []
     for i in range(count):
         ent = table[i * 84:(i + 1) * 84]
@@ -579,15 +581,20 @@ def _rpf_open(b, ctx):
         name = ent[0x14:0x54].split(b"\0", 1)[0].decode("latin-1")
         if pos + size > b.size:
             break
-        out.append(b.slice(pos, size, name))
+        f = b.slice(pos, size, name)
+        if size == 0x4000 and f.ext == "bin":       # an Atari 2600 game, usually repeated to fill 16 KB
+            out += ps_packs.cartridge_blobs(f.data(), name, b)
+        else:
+            out.append(f)
         pos += size
-        # entries may be followed by 0xFD padding up to a 64-byte boundary
+        # entries may be followed by 0xFD padding up to a 64-byte boundary,
+        # counted from where the first file starts
         if i < count - 1 and pos < b.size:
             nxt = b.read(pos, 4)
             if nxt == b"\xfd\xfd\xfd\xfd":
-                pos = (pos + 4 + 63) // 64 * 64
+                pos = start + (pos + 4 - start + 63) // 64 * 64
             elif size % 64 and nxt[:1] == b"\xfd":
-                pos = (pos + 63) // 64 * 64
+                pos = start + (pos - start + 63) // 64 * 64
     return out
 
 
@@ -1042,6 +1049,10 @@ def _namco_fc_open(b, ctx):
     return [child]
 
 
+register(Unpacker("wiiu-nes", lambda b, c: nes_vc.is_wiiu(b), lambda b, c: nes_vc.wiiu_files(b),
+                  description="NES and Famicom Disk System games in Nintendo's Wii U emulator"))
+register(Unpacker("tnes", lambda b, c: nes_vc.is_tnes(b), lambda b, c: nes_vc.tnes_files(b),
+                  description="NES and Famicom Disk System games in Nintendo's 3DS emulator (TNES)"))
 register(Unpacker("namco-fc", _namco_fc_probe, _namco_fc_open, exclusive=False,
                   description="Famicom ROM in a Namco GameCube emulator module (Star Fox: Assault)"))
 
@@ -1206,6 +1217,93 @@ register(Unpacker("rvz", lambda b, c: _head(b, 4) == discs.RVZ_MAGIC, _rvz_open,
                   exclusive=True, description="Dolphin RVZ disc image"))
 register(Unpacker("ciso", lambda b, c: _head(b, 4) == b"CISO", _ciso_open,
                   exclusive=True, description="Compact ISO (.ciso)"))
+def _wbfs_open(b, ctx):
+    data, path = b, b.fs_path() if b.parent is None else None
+    if path:
+        parts = [b]
+        while os.path.isfile("%s.wbf%d" % (os.path.splitext(path)[0], len(parts))):
+            p = FileBlob("%s.wbf%d" % (os.path.splitext(path)[0], len(parts)))
+            ctx.open_files.append(p)
+            parts.append(p)
+        if len(parts) > 1:
+            data = discs.JoinedBlob(parts, b.name)
+    try:
+        return discs.wbfs_images(b, data)
+    except (discs.WbfsError, struct.error) as e:
+        ctx.warn("%s: %s" % (b.basename, e))
+        return []
+
+
+def _wiiu_open(b, ctx):
+    try:
+        if wiiu.is_wua(b):
+            if not codecs.zstd_available():
+                ctx.warn("%s: zstd is needed for this file: install it with 'brew install zstd'" % b.basename)
+                return []
+            files = wiiu.wua_files(b)
+        else:
+            files = wiiu.wud_files(wiiu.WuxBlob(b) if _head(b, 8) == wiiu.WUX_MAGIC else b, ctx.keyring)
+        by_name = {f.name: f for f in files}
+        for f in files:                         # Smash Bros.: the index is read together with its data packs
+            if f.basename == "ls":
+                f.packs = {n: by_name[p] for n in range(2) for p in [f.name[:-2] + "dt%02d" % n] if p in by_name}
+        return files
+    except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+        ctx.warn("%s: needs %s" % (b.basename, e))
+    except (wiiu.WiiUError, codecs.CodecError, struct.error, IndexError) as e:
+        ctx.warn("%s: %s" % (b.basename, e))
+    return []
+
+
+def _ps_pack(fn):
+    def open_(b, ctx):
+        try:
+            return fn(b)
+        except (ValueError, IndexError, struct.error, zlib.error) as e:
+            ctx.warn("%s: %s" % (b.basename, e))
+            return []
+    return open_
+
+
+def _shr_name(name):
+    """The console is in the name on the disc: "gunstar_heroes_gg.shr"."""
+    stem = name[:-4] if name.lower().endswith(".shr") else name
+    end = stem.lower().rsplit("_", 1)[-1]
+    return stem + "." + (end if end in ("gg", "sms") else "bin")
+
+
+register(Unpacker("pakfile", lambda b, c: b.size > 80 and _head(b, 8) == b"PAKFILE\0", _ps_pack(ps_packs.pakfile_files),
+                  description="Sega Ages 2500 (PS2) BIN.PAK"))
+register(Unpacker("ccf-ps2", lambda b, c: ps_packs.is_ccf(b), _ps_pack(ps_packs.ccf_files),
+                  description="Sega Ages 2500 (PS2) .ccf"))
+register(Unpacker("shr", lambda b, c: ps_packs.is_shr(b),
+                  _ps_pack(lambda b: [_mem(ps_packs.shr(b.data()), _shr_name(b.basename), b)]),
+                  description="Sega Ages 2500 (PS2) .shr"))
+register(Unpacker("pkr", lambda b, c: b.size > 60 and _head(b, 4) == b"PKR1", _ps_pack(ps_packs.pkr_files),
+                  description="Activision Classics (PlayStation) .PKR"))
+register(Unpacker("konami-msx", lambda b, c: ps_packs.is_konami_msx(b), _ps_pack(ps_packs.konami_msx_files),
+                  description="Konami Antiques MSX Collection game"))
+
+
+def _ctr_open(b, ctx):
+    try:
+        return ctr.files(b)
+    except ctr.Encrypted:
+        ctx.warn("%s: this 3DS image is encrypted. Add a decrypted copy (GodMode9 on the console can make one)" % b.basename)
+    except (ctr.CtrError, struct.error, IndexError) as e:
+        ctx.warn("%s: %s" % (b.basename, e))
+    return []
+
+
+register(Unpacker("3ds", lambda b, c: ctr.is_ncsd(b) or ctr.is_ncch(b) or ctr.is_cia(b), _ctr_open,
+                  description="Nintendo 3DS image, decrypted (.3ds, .cci, .cxi, .app, .cia)"))
+register(Unpacker("wbfs", lambda b, c: _head(b, 4) == b"WBFS", _wbfs_open,
+                  description="Wii WBFS disc image, also split into .wbf1, .wbf2 ..."))
+register(Unpacker("wua", lambda b, c: wiiu.is_wua(b), _wiiu_open, description="Cemu Wii U archive (.wua)"))
+register(Unpacker("wux", lambda b, c: _head(b, 8) == wiiu.WUX_MAGIC, _wiiu_open,
+                  description="Compressed Wii U disc image (.wux), decrypted on the fly"))
+register(Unpacker("wud", lambda b, c: wiiu.is_wud(b), _wiiu_open,
+                  description="Wii U disc image (.wud), decrypted on the fly"))
 register(Unpacker("tgc", lambda b, c: b.size > 0x40 and b.u32be(0) == discs.TGC_MAGIC,
                   lambda b, c: discs.tgc_files(b), description="Embedded GameCube image (.tgc)"))
 

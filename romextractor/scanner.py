@@ -393,6 +393,8 @@ class Scanner:
             return
         if os.path.basename(path).startswith("."):
             return
+        if re.fullmatch(r"wbf[1-9]", ext) and os.path.isfile(os.path.splitext(path)[0] + ".wbfs"):
+            return                  # the rest of a split .wbfs, read with its first part
         if ext in self.SWITCH_EXT and not self._switch_wanted(path):
             try:
                 self._switch_skipped.append((name, os.path.getsize(path)))
@@ -504,6 +506,8 @@ class Scanner:
             r = None
             if blob.basename.upper() == "SYSTEM.CNF" and blob.size < 4096:
                 r = releases.from_system_cnf(blob.read(0, blob.size).decode("latin-1"))
+            elif blob.basename.upper() == "UMD_DATA.BIN" and blob.size < 4096:
+                r = releases.from_umd_data(blob.read(0, blob.size).decode("latin-1"))
             elif depth <= 1 or blob.ext in ("iso", "gcm", "z64", "n64", "v64"):
                 r = releases.from_blob(blob)
             if r:
@@ -532,6 +536,10 @@ class Scanner:
                             if self.cancelled.is_set():
                                 return
                             self.process(c, depth + 1)
+            return
+        if getattr(blob, "rom", None):      # its collection's reader knows it is a whole ROM
+            if self.include_unverified:
+                self._emit(blob.data(), blob.rom[0], "unverified", None, blob, blob.rom[1])
             return
         # A known emulator-patched BIOS at the start of the blob: restore it.
         if bios_mod.PATCHED and blob.size >= 256:
@@ -906,6 +914,8 @@ class Scanner:
         if not self.options.get("check_discs") or blob.parent is not None or blob.size <= WHOLE_LIMIT \
                 or blob.size not in self.db.disc_sizes:
             return
+        if blob.read(0, 4) in (b"WUX0", b"WBFS", b"RVZ\x01", b"CISO", b"MCom") or blob.ext == "wua":
+            return                      # repacked: its own size and hash say nothing about the disc inside
         self.log("  Comparing the whole disc with Redump (%s to read)…" % _human(blob.size))
         crc, sha, pos, step = 0, hashlib.sha1(), 0, 8 << 20
         while pos < blob.size:
@@ -1088,6 +1098,8 @@ class Scanner:
             e = None
             if ents and any(x.size == s for x in ents):
                 e = self.db.lookup(window[:s], crc & 0xFFFFFFFF, systems)
+                if e and s == blob.size and blob.parent is None and (e.source or "").startswith("Redump: "):
+                    e = None            # the disc or music track you gave it, not a ROM in it
                 # The largest known dump is what this is: Sonic & Knuckles +
                 # Sonic 2 starts with the whole of Sonic & Knuckles.
                 if e and (hit is None or is_reference(e)):
@@ -1166,7 +1178,7 @@ class Scanner:
             what = ["Converted: %s (an extra file; the original is saved too)" % note]
             if e:
                 self._emit(cdata, e.system or cand.systems[0], "verified", e, blob, note=note, changes=what)
-            elif self.include_unverified:
+            elif self.include_unverified and cdata[:4] != b"FDS\x1a":     # one copy is enough
                 self._emit(cdata, cand.systems[0], "unverified", None, blob, cand.title, note, changes=what)
 
     def _convert_quick_disk(self, data: bytes, system, blob) -> None:
@@ -1211,8 +1223,10 @@ class Scanner:
                 target = entry.name if entry else ""
                 data, original, title, entry = raw, None, target or title, None
                 status = status if status == "bios" else "unverified"
-                changes = ["Kept as found: it's stored in another byte order (reordering is off)" +
-                           ("; in normal order it matches %s" % target if target else "")]
+                how = "repeated to fill a bigger size" if what.startswith("Repeats") else \
+                    "with a header changed by the collection" if "eader" in what else "in another byte order"
+                changes = ["Kept as found: it's stored %s (reordering is off)" % how +
+                           ("; in normal form it matches %s" % target if target else "")]
         if self._is_parent(data, blob, changes):
             name = entry.name if entry else blob.basename
             if self._current not in self.parents:
@@ -1474,7 +1488,7 @@ def _write_file(path: str, data: bytes, sha1: Optional[str] = None):
 
 
 _IMAGES = {"iso", "bin", "cue", "img", "chd", "gcm", "rvz", "wia", "wbfs", "ciso", "gdi", "nsp", "xci", "nsz", "xcz",
-           "wua", "wux", "wud", "3ds", "cia", "cci", "nds", "z64", "n64", "v64", "pkg", "zip", "7z", "exe", "dmg", "apk"}
+           "wua", "wux", "wud", "3ds", "cia", "cci", "cxi", "nds", "z64", "n64", "v64", "pkg", "zip", "7z", "exe", "dmg", "apk"}
 
 
 def _is_gba_game(blob) -> bool:

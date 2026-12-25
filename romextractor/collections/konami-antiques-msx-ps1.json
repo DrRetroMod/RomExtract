@@ -4,11 +4,11 @@
   "group": "Konami",
   "platform": "PlayStation disc (Japan); the Saturn Ultra Pack holds all 30 games on one disc",
   "source": "Disc image (.bin/.cue, .iso)",
-  "how": "Point RomExtract at the disc image. The MSX games are read from the disc's files and matched by hash against the No-Intro MSX list. MSX has no header, so a game that was changed for the disc is kept as found and listed as unverified.",
+  "how": "Point RomExtract at the disc image. Each MSX game is a packed .BIN file, which RomExtract unpacks. Konami changed nearly every game for these discs, so they are kept as unverified; only Konami's Billiards matches a known dump.",
   "needs": [
     "Load the No-Intro MSX DAT, or MSX games can't be recognised."
   ],
-  "status": "untested",
+  "status": "supported",
   "match": [
     "konami antiques",
     "antiques msx",
@@ -52,14 +52,41 @@
       "ids": [
         "SLPM-86052"
       ],
-      "tested": false
+      "tested": true,
+      "found": "10/10",
+      "expected": [
+        "Antarctic Adventure",
+        "Gradius",
+        "Gofer no Yabou Episode II",
+        "Hyper Sports 2",
+        "Konami's Boxing",
+        "Konami's Ping-Pong",
+        "Mopi Ranger",
+        "Road Fighter",
+        "Sky Jaguar",
+        "Yie Ar Kung-Fu"
+      ]
     },
     {
       "label": "Vol. 2 (Japan)",
       "ids": [
+        "SLPM-86062",
         "SCPS-45155"
       ],
-      "tested": false
+      "tested": true,
+      "found": "10/10",
+      "expected": [
+        "Athletic Land",
+        "Gradius 2",
+        "Knightmare",
+        "Konami's Golf",
+        "Konami's Billiards",
+        "Hyper Sports 3",
+        "Magical Tree",
+        "Super Cobra",
+        "TwinBee",
+        "Yie Ar Kung-Fu II"
+      ]
     },
     {
       "label": "Vol. 3 (Japan)",
@@ -67,8 +94,21 @@
         "SLPM-86072",
         "SCPS-45205"
       ],
-      "tested": false
+      "tested": true,
+      "found": "10/10",
+      "expected": [
+        "Comic Bakery",
+        "King's Valley",
+        "Konami's Tennis",
+        "Konami's Soccer",
+        "Konami Rally",
+        "Parodius",
+        "Penguin Adventure",
+        "Pippols",
+        "Salamander",
+        "Time Pilot"
+      ]
     }
   ],
-  "notes": "Forum reports (2010–2016, msx.org) say the games are stored in an unknown packed or encoded form, not as plain ROM files, and that Konami edited them: copy protection removed, text changed, and some code patched to read the PlayStation pad. So even once unpacked they will probably not match the original MSX ROMs. The one method people tried was searching an emulator save state for the 16 KB ROM marker 41 42, and it only partly worked. Treat as likely not extractable to verified ROMs. Not tested."
+  "notes": "Checked against real copies of Vol. 1, 2 and 3 (PlayStation) and the Ultra Pack (Saturn). All 30 games unpack, and each game is the same on both consoles. Konami took out copy protection and patched the code for the new consoles, so 29 of the 30 match no cartridge dump, and some are a little larger than the original cartridge."
 }

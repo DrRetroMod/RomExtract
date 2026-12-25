@@ -4,9 +4,9 @@
   "group": "Activision",
   "platform": "PC / PS2",
   "source": "Install folder",
-  "how": "The Atari 2600 ROMs are stored as files or in Activision's .rpf packs (PS2), which RomExtract unpacks. Hashes from RED-Project.",
+  "how": "The Atari 2600 ROMs are stored as files or in Activision's .rpf packs (PS2), which RomExtract unpacks. Smaller games are repeated until they fill 16 KB; the repeats are taken off. Hashes from RED-Project.",
   "needs": [],
-  "status": "untested",
+  "status": "supported",
   "match": [
     "activision anthology"
   ],
@@ -219,5 +219,68 @@
       "md5": "cfa4e5f53965e45907f875a26d83b8fc",
       "system": "a2600"
     }
-  ]
+  ],
+  "versions": [
+    {
+      "label": "Europe, Australia (PS2)",
+      "ids": [
+        "SLES-51313"
+      ],
+      "tested": true,
+      "found": "50/50",
+      "expected": [
+        "Atlantis (Activision Anthology - Remix Edition)",
+        "Barnstorming (USA)",
+        "Beamrider (USA)",
+        "Boxing (USA)",
+        "Bridge (USA)",
+        "Checkers (USA)",
+        "Chopper Command (USA)",
+        "Commando (USA) (Alt)",
+        "Cosmic Commuter (USA)",
+        "Crackpots (USA)",
+        "Activision Decathlon, The (Activision Anthology - Remix Edition)",
+        "Demon Attack (Activision Anthology - Remix Edition)",
+        "Dolphin (USA)",
+        "Dragster (USA)",
+        "Enduro (USA)",
+        "Tomcat - The F-14 Fighter Simulator (Europe) (Activision Anthology - Remix Edition) (PAL)",
+        "Fishing Derby (USA)",
+        "Freeway (USA)",
+        "Frostbite (PAL)",
+        "Grand Prix (USA)",
+        "H.E.R.O. (USA)",
+        "Ice Hockey (USA)",
+        "Kabobber (USA) (Proto)",
+        "Thwocker (USA) (Proto)",
+        "Kaboom! (USA)",
+        "Keystone Kapers (Activision Anthology - Remix Edition)",
+        "Laser Blast (USA)",
+        "MegaMania - A Space Nightmare (USA)",
+        "Moonsweeper (Activision Anthology - Remix Edition)",
+        "Oink! (USA)",
+        "Baseball (USA) (Activision Anthology - Remix Edition)",
+        "Pitfall! - Pitfall Harry's Jungle Adventure (USA)",
+        "David Crane's Pitfall II - Lost Caverns (USA)",
+        "Plaque Attack (USA)",
+        "Pressure Cooker (USA)",
+        "Private Eye (USA)",
+        "Rampage! (USA)",
+        "River Raid (USA)",
+        "River Raid 2 (Activision Anthology - Remix Edition)",
+        "Robot Tank (USA)",
+        "Seaquest (USA)",
+        "Skate Boardin' (USA) (Activision Anthology - Remix Edition)",
+        "Skiing (USA)",
+        "Sky Jinks (USA)",
+        "Space Shuttle - A Journey into Space (USA)",
+        "Spider Fighter (USA)",
+        "Stampede (USA)",
+        "StarMaster (USA)",
+        "Tennis (USA)",
+        "Title Match Pro Wrestling (USA) (Activision Anthology - Remix Edition)"
+      ]
+    }
+  ],
+  "notes": "Checked against a real European PlayStation 2 disc: one verified game in each of its 50 packs. The main list is for the PC Remix Edition, which has more games and is untried."
 }

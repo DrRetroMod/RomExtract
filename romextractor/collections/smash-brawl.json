@@ -2,7 +2,7 @@
   "title": "Super Smash Bros. Brawl (Masterpieces)",
   "group": "Nintendo",
   "platform": "Wii disc",
-  "source": "Wii disc image (.iso / .wbfs not supported) or a Dolphin 'Extract Entire Disc' folder",
+  "source": "Wii disc image (.iso / .wbfs / .rvz) or a Dolphin 'Extract Entire Disc' folder",
   "how": "Every Wii partition is decrypted on the fly. NES Masterpieces are found inside each channel's main.dol, N64 ROMs are the 'rom' files, and the SNES ones are Virtual Console .rom files.",
   "needs": [
     "The Wii common key: put your keys file or a Wii/Wii U otp.bin in Settings → Key files. Not needed for a Dolphin-extracted folder.",

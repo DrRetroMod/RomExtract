@@ -32,7 +32,7 @@ Nothing else has to be installed for most collections. Switch and Wii images als
 /usr/bin/python3 -m pip install --user cryptography
 ```
 
-Optional tools are found in Homebrew's folders too, even when RomExtract is opened from Finder: `7zz` (`brew install sevenzip`) for 7-Zip archives and installers, and `zstd` for some RVZ images.
+Optional tools are found in Homebrew's folders too, even when RomExtract is opened from Finder: `7zz` (`brew install sevenzip`) for 7-Zip archives and installers, and `zstd` for `.wua` files and some RVZ images.
 
 To use it from the command line instead:
 
@@ -57,7 +57,7 @@ Every scan that saves files also writes these next to them:
 ## How it works
 
 1. **Unpack.** It recurses through containers until no more layers are left. The supported containers are:
-   - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (ISO with encrypted partitions decrypted on the fly, or RVZ, which needs no keys), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
+   - **Disc images:** GameCube (ISO, GCM, CISO, Dolphin RVZ, embedded TGC), Wii (ISO or WBFS with encrypted partitions decrypted on the fly, or RVZ, which needs no keys), Wii U (Cemu WUA, which needs no keys, or encrypted WUX/WUD), Nintendo 3DS (decrypted 3DS/CCI, CXI, APP and CIA), ISO9660 (PS2/PC), MAME CHD (v5, CD and DVD) and Xbox/Xbox 360 XDVDFS. RVZ, WBFS, WUA, WUX and CHD are read in place, decoding only the blocks a scan touches, so no space is needed for an unpacked copy.
    - **Switch:** NSP, XCI, NCA, RomFS and executables (NSO, LZ4-compressed). Zip files stored inside an executable are read when a collection asks for it. Switch files are very large, so they are only opened when you add the file itself; ones inside a folder named after the Switch (for example `Nintendo - Switch` or `switch`) are scanned along with the folder; Switch files in any other folder are left alone unless you turn on "Look inside Switch files in folders" (`--switch` on the command line).
    - **Disk images:** FAT12/16/32 volumes, with or without a partition table (flash cartridges such as Evercade).
    - **Dreamcast:** GD-ROM discs through their `.gdi` sheet (absolute sector numbers handled).
@@ -105,7 +105,8 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Intellivision Lives! | PS2 | Supported (tested on the European disc: all 75 verified, plus 2 BIOS files) |
 | Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
 | Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested on the Australian disc: all 46 verified) |
-| Sega Genesis Collection | PS2/PSP | Not tested yet |
+| Sega Genesis Collection / Mega Drive Collection | PS2/PSP | Supported (tested on the USA discs: 28 of 28, and the European ones: 27 of 27, PS2 and PSP) |
+| Sega 3D Classics Collection | 3DS (decrypted) | Supported (tested on the European version: 6 verified) |
 | Mega Drive Ultimate Collection | Xbox 360 | Supported (tested on the European disc: all 42 verified) |
 | Mega Games 6 | Mega Drive cartridge | Supported (tested on the European cart: all 6 games run on their own, unverified) |
 | 2 Games in 1 and Crash & Spyro Super Packs | Game Boy Advance cartridge | Supported (tested on 4 European carts: 1 game verified, the other 7 run on their own, unverified) |
@@ -117,13 +118,19 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Metroid Prime (NES Metroid) | GameCube | Supported (tested on the European disc: Metroid (Europe) and (USA) verified) |
 | Star Fox: Assault (Xevious, Battle City, Star Luster) | GameCube | Supported (tested on the European disc: all 3 verified) |
 | Super Smash Bros. Brawl Masterpieces | Wii | Supported (needs the Wii common key; tested on the European Rev 1 disc: all 13 verified) |
-| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder) | Supported (tested on the European version: all 23 verified, SNES sound put back) |
+| NES Remix Pack, Famicom Remix 1 + 2, Ultimate NES Remix | Wii U / 3DS (decrypted) | Supported (tested on the USA, Japanese and European versions: 46 of 47 on Wii U, 21 of 23 on 3DS, plus the FDS BIOS; a `.wux` needs your keys) |
+| Super Mario All-Stars 25th Anniversary | Wii | Partial (tested on the European disc: complete with sound, but unverified because the disc's sound data isn't exact) |
+| Super Smash Bros. for Wii U Masterpieces | Wii U (decrypted folder; `.wua` and `.wux` untested) | Supported (tested on the European version: all 23 verified, SNES sound put back) |
 | Kirby's Dream Collection | Wii | Partial (needs the Wii common key; tested on the USA disc: 5 of 6 verified, Kirby's Dream Land 3 unverified) |
 | Pokémon Channel (Pokémon mini games + BIOS) | GameCube | Supported (tested on the European disc: all 12 ROMs, 3 of them in No-Intro, plus the Pokémon mini BIOS; versions 0.0.7 to 0.0.10 miss the other 9) |
 | Pokémon Stadium 1 & 2 (Game Boy Pocket boot ROM, and Stadium 2's own Game Boy Color one) | N64 | Supported (tested on both European carts) |
 | Fight Night Round 2 (Super Punch-Out!!) | GameCube | Not tested yet |
 | Sega Smash Pack 1 & 2 | PC CD-ROM | Not tested yet (`.kvq` files decoded) |
-| Activision Action Pack, Activision Anthology (PC/PS2 `.rpf`), Intellivision Collection | PC / PS2 | Not tested yet |
+| Activision Anthology | PS2 | Supported (tested on the European version: 50 of 50) |
+| Activision Classics | PS1 | Supported (tested on the USA version: 30 of 30) |
+| Sega Ages 2500 Vol. 20, 25, 28, 29, 33 | PS2 | Supported (tested on the Japanese discs) |
+| Konami Antiques MSX Collection Vol. 1–3, Ultra Pack | PS1 / Saturn | Supported (all 30 games; Konami changed 29 of them, so they stay unverified) |
+| Activision Action Pack, Activision Anthology (PC), Intellivision Collection | PC | Not tested yet |
 
 [docs/coverage.md](docs/coverage.md) goes through every game on the preservation master list: what's supported, what the generic scanner should pick up, and why the rest isn't (converted ROMs, reimplementations, arcade sets, firmware).
 
@@ -244,12 +251,14 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 - **Keys.** These come from your own console and are only read on this Mac. They're never copied into output or logs.
   - Switch `prod.keys`/`title.keys`: picked up automatically from Ryujinx or yuzu.
   - Wii common key: from a keys file or a Wii/Wii U `otp.bin`.
+  - Wii U discs (`.wux`, `.wud`) need two keys: the Wii U common key (from a Wii U `otp.bin`, or a keys file with `wiiu_common_key = ...`), and the disc's own key. The disc key is read from a `.key` file with the image's name, or `game.key`, next to the image, or from Cemu's `keys.txt`. A `.wua` needs no keys.
 
   You don't need either for Dolphin "Extract Entire Disc" folders or PC releases.
 
 ## Limitations
 
-- **Disc formats.** WIA, WBFS, NKit and encrypted Wii U `.wud`/`.wux` images aren't read. Convert them to ISO, or extract them to a folder with Dolphin or Cemu first. GameCube RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
+- **Disc formats.** WIA and NKit images aren't read. Convert them to ISO, or extract them to a folder with Dolphin first. Wii U `.wux`/`.wud` decryption has only been checked on made-up test discs so far, not on a real disc with its key. `.wua` files and RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
+- **3DS images** must be decrypted. CIA packages have only been checked on made-up test files.
 - **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
 - **SNES Virtual Console sound.** For a game outside the built-in table, a few very quiet samples may not be recoverable, so the rebuilt ROM stays unverified. Kirby's Dream Land 3 is one of these.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.

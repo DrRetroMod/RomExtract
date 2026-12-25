@@ -4,7 +4,7 @@
   "group": "Konami",
   "platform": "PSP disc",
   "source": "Disc image (.iso, .cso)",
-  "how": "Add the disc image. The original PC Engine CD game Rondo of Blood is an unlockable on the disc. It is searched for in the disc's files; PC Engine CD games on PSP usually have re-encoded audio, so it may not match the Redump disc.",
+  "how": "Not extractable to a known dump. The disc holds only the data track of the original PC Engine CD game, with its music re-encoded.",
   "needs": [],
   "status": "untested",
   "match": [
@@ -12,5 +12,5 @@
     "dracula x chronicle"
   ],
   "expected": [],
-  "notes": "A community post puts the disc's game data under PSP_GAME/USRDIR/res, with a pce folder for Rondo of Blood, a ps folder for Symphony of the Night, a peke folder for a PC Engine bonus game and a psp folder for the remake. The RondoRecomp project says it only accepts PC Engine disc images, not these PSP files, so the PSP copy is not a plain disc. The remake itself is not a ROM. Not tested."
+  "notes": "Checked against a real European PSP disc: no ROMs. The original Rondo of Blood is in PSP_GAME/USRDIR/res/pce: its data track (arc/DRACX_02.DAT, 10,072 sectors where the PC Engine disc has 10,374), with the music as ATRAC3 files. So it isn't a copy of the PC Engine disc. The remake itself is not a ROM."
 }

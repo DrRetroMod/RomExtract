@@ -2,10 +2,10 @@
   "title": "Super Smash Bros. for Wii U (Masterpieces)",
   "group": "Nintendo",
   "platform": "Wii U disc",
-  "source": "A decrypted game folder (code/content/meta), e.g. as dumped for Cemu",
+  "source": "A decrypted game folder (code/content/meta), a Cemu .wua, or a disc image (.wux / .wud)",
   "how": "Point at the decrypted game folder. The Masterpieces are found in the game's data packs (content/dt00), and the SNES games' separate sound samples are put back.",
   "needs": [
-    "Encrypted Wii U discs (.wud/.wux) are not decrypted; dump the title to a folder first."
+    "Only for .wux/.wud discs: the Wii U common key and the disc's own .key file. A folder or .wua needs no keys. So far only the folder has been tested."
   ],
   "status": "supported",
   "versions": [

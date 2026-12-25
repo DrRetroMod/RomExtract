@@ -4,7 +4,7 @@
   "group": "Capcom",
   "platform": "Nintendo DS cartridge",
   "source": "DS ROM (.nds), also inside a .zip",
-  "how": "Add the .nds. The four Game Boy Advance games are searched for by header and matched by hash. Capcom adapted them for the DS, so a game that differs from the original GBA cartridge is kept as found and listed as unverified.",
+  "how": "Add the .nds. The cartridge itself is checked against the known dumps. The four games are DS ports, so there are no Game Boy Advance ROMs to take out.",
   "needs": [],
   "status": "untested",
   "match": [
@@ -12,11 +12,6 @@
     "rockman zero collection",
     "megaman zero collection"
   ],
-  "expected": [
-    "Mega Man Zero (USA)",
-    "Mega Man Zero 2 (USA)",
-    "Mega Man Zero 3 (USA)",
-    "Mega Man Zero 4 (USA)"
-  ],
-  "notes": "Fan sources describe the DS games as a direct port of the GBA games with changes: the Zero 2 mini-games removed, some words softened, a changed sprite effect in Zero 3, better sound, and added menus and an easy story mode. So the four games will not match the GBA cartridges and will be kept as unverified. I found no description of how they are stored on the cartridge. Not tested."
+  "expected": [],
+  "notes": "Tested on the European cartridge. The games were rebuilt as DS programs: the graphics, stages and text sit in separate files for each game, the music is in the DS format (SDAT), and there is no Game Boy Advance header anywhere on the cartridge."
 }

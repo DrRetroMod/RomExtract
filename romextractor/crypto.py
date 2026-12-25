@@ -1,5 +1,6 @@
 """AES helpers (via the 'cryptography' package) and key discovery for
-Switch (prod.keys / title.keys) and Wii (common key from keys file or OTP).
+Switch (prod.keys / title.keys), Wii and Wii U (common keys from a keys file
+or OTP, and Wii U disc keys).
 
 Keys are read only from files on this computer and are never written to
 reports, logs or output."""
@@ -62,6 +63,14 @@ def aes_xts_decrypt_nintendo(key32, data, sector_start=0, sector_size=0x200):
     return bytes(out)
 
 
+def key_bytes(data: bytes) -> Optional[bytes]:
+    """The key in a small key file: 16 raw bytes, or 32 hex digits."""
+    if len(data) == 16:
+        return data
+    m = re.fullmatch(rb"\s*([0-9A-Fa-f]{32})\s*", data)
+    return bytes.fromhex(m.group(1).decode()) if m else None
+
+
 class Keyring:
     """Collects keys from user-supplied files plus well-known locations."""
 
@@ -69,6 +78,8 @@ class Keyring:
         self.switch: Dict[str, bytes] = {}
         self.title_keys: Dict[bytes, bytes] = {}
         self.wii_common: List[bytes] = []
+        self.wiiu_common: List[bytes] = []
+        self.loose: List[bytes] = []        # keys with no name: Wii U disc keys, Cemu's keys.txt
         self.sources: List[str] = []
 
     def load_file(self, path: str):
@@ -86,17 +97,28 @@ class Keyring:
                 if k not in self.wii_common and any(k):
                     self.wii_common.append(k)
                     self.sources.append("Wii common key candidate: " + path)
+            if len(data) == 0x400:          # Wii U OTP: its own common key is in bank 7
+                k = data[0xE0:0xF0]
+                if k not in self.wiiu_common and any(k):
+                    self.wiiu_common.append(k)
+                    self.sources.append("Wii U common key: " + path)
             return
         if len(data) == 16 and name.endswith((".key", ".bin")):
             if data not in self.wii_common:
                 self.wii_common.append(data)
                 self.sources.append("Wii common key: " + path)
+            if data not in self.loose:
+                self.loose.append(data)
             return
         text = data.decode("utf-8", "replace")
-        n_before = len(self.switch) + len(self.title_keys) + len(self.wii_common)
+        count = lambda: sum(map(len, (self.switch, self.title_keys, self.wii_common, self.wiiu_common, self.loose)))
+        n_before = count()
         for line in text.splitlines():
             m = re.match(r"\s*([0-9A-Za-z_]+)\s*[=:,]\s*([0-9A-Fa-f]{32,64})\s*$", line)
             if not m:
+                m = re.match(r"\s*([0-9A-Fa-f]{32})\s*(?:[#;/].*)?$", line)
+                if m and bytes.fromhex(m.group(1)) not in self.loose:
+                    self.loose.append(bytes.fromhex(m.group(1)))
                 continue
             k, v = m.group(1).lower(), bytes.fromhex(m.group(2))
             if re.fullmatch(r"[0-9a-f]{32}", k) and len(v) == 16:
@@ -104,9 +126,12 @@ class Keyring:
             elif k in ("common_key", "wii_common_key", "commonkey"):
                 if v not in self.wii_common:
                     self.wii_common.append(v)
+            elif k in ("wiiu_common_key", "wii_u_common_key", "wiiu_common", "wiiucommonkey"):
+                if v not in self.wiiu_common:
+                    self.wiiu_common.append(v)
             else:
                 self.switch[k] = v
-        if len(self.switch) + len(self.title_keys) + len(self.wii_common) > n_before:
+        if count() > n_before:
             self.sources.append(path)
 
     def autodetect(self):
@@ -120,6 +145,7 @@ class Keyring:
             "Library/Application Support/yuzu/keys/title.keys",
             ".local/share/yuzu/keys/prod.keys", ".local/share/yuzu/keys/title.keys",
             "Library/Application Support/Dolphin/Wii/keys.bin",
+            "Library/Application Support/Cemu/keys.txt", ".local/share/Cemu/keys.txt",
         ]
         for c in cands:
             p = os.path.join(home, c)
@@ -131,4 +157,5 @@ class Keyring:
 
     def summary(self):
         return {"switch_keys": len(self.switch), "title_keys": len(self.title_keys),
-                "wii_common_keys": len(self.wii_common), "sources": list(self.sources)}
+                "wii_common_keys": len(self.wii_common),
+                "wiiu_common_keys": len(self.wiiu_common), "loose_keys": len(self.loose), "sources": list(self.sources)}

@@ -3,13 +3,135 @@
   "group": "SEGA",
   "platform": "PS2 / PSP disc",
   "source": "Disc image (.iso)",
-  "how": "The .SR archives in 0CLASSIC are parsed and their zlib-compressed .68k ROMs verified.",
+  "how": "The .SR archives on the disc are parsed and their zlib-compressed Mega Drive ROMs verified. The unlockable arcade games are out of scope.",
   "needs": [],
-  "status": "untested",
+  "status": "supported",
   "match": [
     "0classic",
-    "genesis collection"
+    "genesis collection",
+    "mega drive collection"
   ],
-  "expected": [],
-  "id": "sega-genesis-collection-ps2"
+  "expected": [
+    "Alex Kidd in the Enchanted Castle (USA)",
+    "Altered Beast (USA, Europe) (Rev 2)",
+    "Bonanza Bros. (Japan, Europe) (En,Ja)",
+    "Columns (USA, Europe)",
+    "Comix Zone (USA)",
+    "DEcapAttack (USA, Europe, Korea) (En)",
+    "Ecco the Dolphin (USA, Europe, Korea) (En)",
+    "Ecco - The Tides of Time (USA)",
+    "Ecco Jr. (USA, Australia) (Beta)",
+    "Flicky (USA, Europe)",
+    "Gain Ground (USA)",
+    "Golden Axe (World) (Rev A)",
+    "Golden Axe II (World)",
+    "Golden Axe III (Japan) (En)",
+    "Kid Chameleon (USA, Europe)",
+    "Phantasy Star II (USA, Europe) (Rev A)",
+    "Phantasy Star III - Generations of Doom (USA, Europe, Korea) (En)",
+    "Phantasy Star IV (USA)",
+    "Ristar",
+    "Shadow Dancer - The Secret of Shinobi (World)",
+    "Shinobi III - Return of the Ninja Master (USA)",
+    "Sonic The Hedgehog (USA, Europe)",
+    "Sonic The Hedgehog 2 (World) (Rev A)",
+    "Sword of Vermilion (USA, Europe)",
+    "Super Thunder Blade (World)",
+    "Vectorman (USA, Europe)",
+    "Vectorman 2 (USA)",
+    "Virtua Fighter 2 (USA, Europe)"
+  ],
+  "id": "sega-genesis-collection-ps2",
+  "versions": [
+    {
+      "label": "USA (PS2)",
+      "ids": [
+        "SLUS-21542"
+      ],
+      "tested": true,
+      "found": "28/28"
+    },
+    {
+      "label": "USA (PSP)",
+      "ids": [
+        "ULUS-10192"
+      ],
+      "tested": true,
+      "found": "28/28"
+    },
+    {
+      "label": "Europe (PSP)",
+      "ids": [
+        "ULES-00556"
+      ],
+      "tested": true,
+      "found": "27/27",
+      "expected": [
+        "Alex Kidd in the Enchanted Castle (USA)",
+        "Altered Beast (USA, Europe) (Rev 2)",
+        "Bonanza Bros. (Japan, Europe) (En,Ja)",
+        "Columns (USA, Europe)",
+        "Comix Zone (USA)",
+        "DEcapAttack (USA, Europe, Korea) (En)",
+        "Ecco the Dolphin (USA, Europe, Korea) (En)",
+        "Ecco - The Tides of Time (USA)",
+        "Ecco Jr. (USA, Australia) (Beta)",
+        "Flicky (USA, Europe)",
+        "Gain Ground (USA)",
+        "Golden Axe (World) (Rev A)",
+        "Golden Axe II (World)",
+        "Golden Axe III (Japan) (En)",
+        "Kid Chameleon (USA, Europe)",
+        "Phantasy Star II (USA, Europe) (Rev A)",
+        "Phantasy Star III - Generations of Doom (USA, Europe, Korea) (En)",
+        "Phantasy Star IV (USA)",
+        "Ristar",
+        "Shinobi III - Return of the Ninja Master (USA)",
+        "Sonic The Hedgehog (USA, Europe)",
+        "Sonic The Hedgehog 2 (World) (Rev A)",
+        "Sword of Vermilion (USA, Europe)",
+        "Super Thunder Blade (World)",
+        "Vectorman (USA, Europe)",
+        "Vectorman 2 (USA)",
+        "Virtua Fighter 2 (USA, Europe)"
+      ]
+    },
+    {
+      "label": "Europe (PS2)",
+      "ids": [
+        "SLES-54333"
+      ],
+      "tested": true,
+      "found": "27/27",
+      "expected": [
+        "Alex Kidd in the Enchanted Castle (USA)",
+        "Altered Beast (USA, Europe) (Rev 2)",
+        "Bonanza Bros. (Japan, Europe) (En,Ja)",
+        "Columns (USA, Europe)",
+        "Comix Zone (USA)",
+        "DEcapAttack (USA, Europe, Korea) (En)",
+        "Ecco the Dolphin (USA, Europe, Korea) (En)",
+        "Ecco - The Tides of Time (USA)",
+        "Ecco Jr. (USA, Australia) (Beta)",
+        "Flicky (USA, Europe)",
+        "Gain Ground (USA)",
+        "Golden Axe (World) (Rev A)",
+        "Golden Axe II (World)",
+        "Golden Axe III (Japan) (En)",
+        "Kid Chameleon (USA, Europe)",
+        "Phantasy Star II (USA, Europe) (Rev A)",
+        "Phantasy Star III - Generations of Doom (USA, Europe, Korea) (En)",
+        "Phantasy Star IV (USA)",
+        "Ristar",
+        "Shinobi III - Return of the Ninja Master (USA)",
+        "Sonic The Hedgehog (USA, Europe)",
+        "Sonic The Hedgehog 2 (World) (Rev A)",
+        "Sword of Vermilion (USA, Europe)",
+        "Super Thunder Blade (World)",
+        "Vectorman (USA, Europe)",
+        "Vectorman 2 (USA)",
+        "Virtua Fighter 2 (USA, Europe)"
+      ]
+    }
+  ]
 }
