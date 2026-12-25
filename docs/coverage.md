@@ -12,16 +12,19 @@ What RomExtract does for each game on the preservation master list. Test results
 | **Not covered yet** | In scope, but no module and no known extraction method. Needs investigation. |
 | **Out of scope** | Anything excluded by the Scope rules below (arcade/MAME sets, mini consoles and firmware, Virtual Console and online-service catalogues, PC-storefront-only releases). |
 
-## Where we are (0.0.18, 2026-12-24)
+## Where we are (0.0.27, 2026-12-25)
 
-82 collection modules ship with the app. 24 rows are **Tested** against a real copy; every module added since 0.0.17 is untried, because no copy of those games was available to scan. New in this release: readers for FAT disk images, Switch executables (NSO) and zips inside them, Atari Jaguar support, loose boot ROMs named by a module (`bios_files`), and BIOS and boot ROMs now listed with the game that carries them.
+87 collection modules ship with the app: 21 marked supported, 3 partial, 63 untested. Only the rows marked **Tested** (and Classic NES Series, listed as "Works") have been run on a real copy; every other module is untried, because no copy of those games was available to scan.
+
+Real copies scanned since 0.0.22: a Mega Drive folder (Mega Games 6 splits into its six games, all unverified; lock-on dumps give only the BIOS), and a GBA folder (the Classic NES Series carts and the first Scooby-Doo game verified exact; the Crash & Spyro Super Packs and Scooby-Doo's second game unverified). Five modules were added in 0.0.24 (Konami Antiques MSX, Activision Classics PS1, Mega Man Zero Collection DS, Nintendo 3D Classics, Castlevania Dracula X Chronicles), and MSX became a known system.
 
 | Status | Rows below |
 |---|---|
-| Tested | 21 |
-| Module | 34 |
-| Generic | 39 |
-| Needs work | 7 |
+| Tested (incl. Works) | 25 |
+| Module | 39 |
+| Generic | 41 |
+| Needs work | 5 |
+| Needs a dump to test | 1 |
 | Not ROMs | 12 |
 | Not covered yet | 4 |
 | Out of scope | 18 |
