@@ -43,7 +43,8 @@
       "ids": [
         "SLES-*"
       ],
-      "tested": true
+      "tested": true,
+      "found": "21/21"
     },
     {
       "label": "USA (PS2)",

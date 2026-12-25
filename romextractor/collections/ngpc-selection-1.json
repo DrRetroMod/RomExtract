@@ -11,7 +11,9 @@
   "status": "untested",
   "match": [
     "neo geo pocket color selection",
-    "ngpc selection"
+    "ngpc selection",
+    "neogeo pocket color selection vol.1",
+    "neogeo pocket color selection vol. 1"
   ],
   "expected": [
     "Bakumatsu Rouman Tokubetsu Hen - Gekka no Kenshi - Tsuki ni Saku Hana, Chiri Yuku Hana (Japan)",
@@ -155,5 +157,5 @@
       "system": "ngpc"
     }
   ],
-  "notes": "Includes the Neo Geo Pocket and Pocket Color boot ROMs, collected as BIOS. Not yet checked against a real copy."
+  "notes": "Includes the Neo Geo Pocket and Pocket Color boot ROMs, collected as BIOS. The PC version's files gave every game except SNK vs. Capcom: The Match of the Millennium, which is sold separately there; a console copy hasn't been tried yet."
 }

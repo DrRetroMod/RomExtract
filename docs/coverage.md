@@ -218,7 +218,7 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 
 | Game | Status | Notes |
 |---|---|---|
-| Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch), partial | 10 of 11. |
+| Disney Classic Games Collection (with Jungle Book) | **Tested** (Switch) | Every listed ROM, plus the three Game Boy boot ROMs. The Jungle Book sound-test ROM has no No-Intro entry, so it's unverified. |
 | Animal Crossing: New Horizons | Generic | The FDS BIOS variants are recognised by CRC if found. |
 | Super Mario 3D All-Stars, NWC: NES Edition, Fire Emblem Shadow Dragon, Pokémon FireRed/LeafGreen | Generic | |
 | Capcom Arcade Stadium, fighting collections, Arcade Archives, ACA Neo Geo, Toaplan, S-Tributes, Street Fighter 30th Anniversary, Samurai Shodown NeoGeo Collection, Psikyo and other arcade collections | Out of scope | Arcade (scope rule 5). |
@@ -230,10 +230,10 @@ Anything RomExtract finds but cannot verify is still kept, in `_Unverified/`, si
 | Mega Man Legacy Collection 2, Star Force Legacy Collection | Generic | Switch and PS4 releases. Mega Man 7 has two 2.3 MB `rm07_common.lzs` files that might hold a ROM; the format is unknown. Untried. |
 | Mega Man Zero/ZX Legacy Collection | Not ROMs | A RED-Project reply says the games are native ports. |
 | Rayman 30th Anniversary Edition, Bubsy: The Purrfect Collection, Bubsy Two-Fur | Module | Checklists and hashes from RED-Project. Jaguar ROMs are now recognised by hash (new Atari Jaguar system). Untried on a real copy. |
-| TMNT: The Cowabunga Collection, Toy Story Retro Roundup!, Yu-Gi-Oh! Early Days Collection, The Disney Afternoon Collection | Module | Digital Eclipse releases; assets.pie is already read. Early Days also ships two boot ROMs (collected as BIOS). Toy Story's ROMs have Nintendo and Sega mentions removed, so they will not match the original dumps. Untried. |
+| TMNT: The Cowabunga Collection, Toy Story Retro Roundup!, Yu-Gi-Oh! Early Days Collection, The Disney Afternoon Collection | Module | Digital Eclipse releases; assets.pie is already read. Early Days also ships two boot ROMs (collected as BIOS). Toy Story's ROMs have Nintendo and Sega mentions removed, so they will not match the original dumps. Cowabunga's PC files gave every listed ROM; no console copy tried. |
 | Double Dragon Trilogy | Generic | On No-Intro and the extraction toolbox. Untried. |
-| Neo Geo Pocket Color Selection Vol. 1 | Module | Plain files; the BIOS names are in the module. Untried on a real copy. |
-| Neo Geo Pocket Color Selection Vol. 2 | Module | No checklist (no DAT yet); carries the same two boot ROMs as Volume 1. Untried. |
+| Neo Geo Pocket Color Selection Vol. 1 | Module | Plain files. The PC files gave all but The Match of the Millennium (sold separately there) and both boot ROMs; no console copy tried. |
+| Neo Geo Pocket Color Selection Vol. 2 | Module | No checklist (no DAT yet); carries the same two boot ROMs as Volume 1. The PC files read correctly; no console copy tried. |
 | Assault Suits Valken Declassified | Module | Two SNES games in the M2 archive (same key as Konami's). Untried. |
 | Sega Genesis Classics (Sega Mega Drive & Genesis Classics) | Module | Set 1 is plain files and Set 2 is `.pak`, which the existing PSCD reader handles. Hashes and checklist from RED-Project; Gold Edition variants may need more work. Untried on a real copy. |
 | Collection of Mana / Seiken Densetsu Collection, Collection of SaGa | Module | Mana: M2 archive (the same reader as Castlevania). SaGa: Unity bundles. Untried. |

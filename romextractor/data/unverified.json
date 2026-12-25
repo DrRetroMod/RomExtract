@@ -44,5 +44,37 @@
   },
   "smash-wiiu": {
     "251c1e54484fc5ce0a6493155613896fceac6179": "Masterpieces - SMB (FB2N)"
+  },
+  "sega-ages-2500-ps2": {
+    "c38b46a80266ea3e6056524cbce9365d75793793": "Dynamite Headdy (Game Gear, Sega Ages 2500 version)",
+    "e4744e833b857bbe7e200af8d8458ff1abfb35ad": "Gunstar Heroes (Game Gear, Sega Ages 2500 version)",
+    "9ad63119f494ce181a990fd01a3d60964150153d": "Dynamite Headdy (Master System, Sega Ages 2500 version)",
+    "29a2534a8d62c1184aed9062bcc9249f706d54ce": "Monster World II - Dragon no Wana (arranged version)",
+    "598d319aef22574f661871a8f2a6acbba44d44b1": "Fantasy Zone (Japan) (old version)",
+    "4e77eaa526e55c12c06f907ae803d138f30354a2": "Phantasy Star (Japan) (hiragana text)",
+    "0551962cc73d7d58ca88f98b78f7c1db61dbc26c": "Quartet (Japan) (Sega Ages 2500 version)",
+    "196d0a527bc9e4323d771349a59278b52f2df7a4": "SDI (Sega Ages 2500 version)",
+    "c0b00e193f51c67dec159707050ae09f2fb1ab35": "Alien Soldier (Japan) (cut-down copy for the music player)",
+    "45f3ae579e082ce204d3f8aa4ae1946792f9d287": "Dynamite Headdy (Japan) (cut-down copy for the music player)",
+    "66778868f732858bbbcbfd67f117d3ed4f5a46f0": "Gunstar Heroes (Japan) (cut-down copy for the music player)",
+    "85a86966fa82d4a76a1a03d151b39854f82ceda3": "Monster World IV (Japan) (cut-down copy for the music player)",
+    "f554513f501b63af779289c58adf04a55a1ff98e": "Phantasy Star IV (Japan) (cut-down copy for the music player)",
+    "907eb70495e225ece74fca32ab80868b7d860552": "Phantasy Star IV (USA) (cut-down copy for the music player)",
+    "fa42a1eae369d12effce9cc6a83b7ececab1f076": "Monster World III (Japan) (battery save version)",
+    "c0333ffe9fbc91749347372b1fe1a24a14d0572f": "Wonder Boy in Monster World (USA) (battery save version)",
+    "36a5a7ef1259542c67dd9221bef6bacc433c73ea": "Space Harrier II (Sega Ages 2500 version)"
+  },
+  "sega-3d-classics-3ds": {
+    "1ff731f221f40c534bc0e3909a778a86b7073d0b": "Fantasy Zone (FM sound, new version)",
+    "dabd6346401197d1dae5281c9d24bf4860eb067b": "Fantasy Zone (FM sound, old version)",
+    "8cc8335ec3c885f6db12c037d52e110940015e4a": "Puyo Puyo 2 (arcade version)"
+  },
+  "disney-classic-games": {
+    "6b470244f49e1c2d2cd30811ff0c6c633324b78f": "Jungle Book, The (sound test ROM, Disney Classic Games)"
+  },
+  "ngpc-selection-2": {
+    "74ef25a02284ea81dfba00a02098ab46656ed4a9": "Biomotor Unitron (Japan) (Selection Vol. 2 version)",
+    "5a9792d7674ead92c08fb6f2d108b26e47a696bf": "Baseball Stars Color (World) (En,Ja) (Selection Vol. 2 version)",
+    "d14251209ca5da8000643cd5bf6e5196a5e56ee4": "Pocket Tennis Color - Pocket Sports Series (World) (En,Ja) (Selection Vol. 2 version)"
   }
 }

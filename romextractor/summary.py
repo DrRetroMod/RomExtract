@@ -92,7 +92,8 @@ def text(report: dict, settings: dict, version: str, when: float) -> str:
 
     games = report.get("parents") or {}
     if games:
-        add("  %s were games themselves, not collections, so they weren't copied." % _count(len(games), "file"))
+        add("  1 file was a game itself, not a collection, so it wasn't copied." if len(games) == 1 else
+            "  %s were games themselves, not collections, so they weren't copied." % _count(len(games), "file"))
 
     media = (report.get("media") or {}).values()
     if media:

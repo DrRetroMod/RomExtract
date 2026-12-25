@@ -285,10 +285,20 @@ class Scanner:
             d = parent
         return False
 
+    def _switch_files(self, paths: List[str]) -> List[str]:
+        """The Switch files this scan was given: picked by name, or beside the one being read
+        when a whole folder was."""
+        out = [p for p in map(os.path.expanduser, paths) if os.path.isfile(p)]
+        here = os.path.dirname(getattr(self, "_reading", "") or "")
+        if here and not self._direct:
+            out += [os.path.join(here, f) for f in sorted(os.listdir(here)) if not f.startswith(".")]
+        return [p for p in out if p.lower().endswith((".xci", ".nsp"))]
+
     def scan_paths(self, paths: List[str]):
         picked = self.options.get("chosen")
         self._chosen = {os.path.abspath(os.path.expanduser(p)) for p in (picked if picked is not None else paths)}
         self.inputs_total = len(paths)
+        self.ctx.switch_files = lambda: self._switch_files(paths)
         self.ctx.clear_stale_temp()
         try:
             for p in paths:
@@ -378,6 +388,7 @@ class Scanner:
         return False
 
     def _scan_file(self, path: str, root: str):
+        self._reading = path
         self._library_rom = not self._claimed_by_module(path)
         name = os.path.relpath(path, os.path.dirname(root.rstrip("/")) or "/")
         ext = path.rsplit(".", 1)[-1].lower() if "." in os.path.basename(path) else ""

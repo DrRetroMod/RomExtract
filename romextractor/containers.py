@@ -52,6 +52,23 @@ class Context:
         self.warnings = []
         self.cancelled = lambda: False  # set by the scanner
         self.open_files = []  # extra files an unpacker opened (closed after each input)
+        self.switch_files = lambda: []  # set by the scanner: where an update's base game may be
+        self._switch_titles = {}  # path -> title IDs in it
+
+    def switch_base(self, title_id: int) -> Optional[Blob]:
+        """The base game an update belongs to, from the Switch files in this scan."""
+        want = "%016X" % title_id
+        for path in self.switch_files():
+            if want in self._switch_titles.get(path, (want,)):
+                fb = FileBlob(path)
+                secs = switch.program_sections(fb, self.keyring)
+                self._switch_titles[path] = [x.name for x in secs]
+                for sec in secs:
+                    if sec.name == want:
+                        self.open_files.append(fb)      # stays open while this input is read
+                        return sec
+                fb.close()
+        return None
 
     # Almost everything is read in place. Only archives that need 7-Zip are
     # unpacked to disk: in the output folder, removed after each input.
@@ -350,6 +367,13 @@ def bplist_files(b: Blob) -> List[Blob]:
 
     def off(i):
         return int.from_bytes(offs_raw[i * osz:(i + 1) * osz], "big")
+
+    if top >= nobj:
+        # Disney Classic Games gives the top object's place in the file (counted
+        # after the 8-byte magic) instead of its number.
+        top = next((i for i in range(nobj - 1, -1, -1) if off(i) in (top + 8, top)), None)
+        if top is None:
+            return []
 
     def length(p, low):
         if low != 0xF:
@@ -1349,6 +1373,19 @@ def _switch_guard(fn):
     return open_
 
 
+def _nca_open(f, ctx, siblings=()):
+    try:
+        return switch.nca_sections(f, ctx.keyring, siblings, base=ctx.switch_base)
+    except (crypto.KeyMissing, crypto.CryptoMissing) as e:
+        ctx.warn("%s: needs %s" % (f.display_path(), e))
+    except switch.BaseMissing:
+        ctx.warn("%s is an update, which only holds what changed. Add the game itself to the same scan to search it"
+                 % (f.parent or f).basename)
+    except switch.SwitchError as e:
+        ctx.warn("%s: %s" % (f.display_path(), e))
+    return []
+
+
 def _nsp_open(b, ctx):
     files = switch.pfs0_files(b)
     out = []
@@ -1357,10 +1394,7 @@ def _nsp_open(b, ctx):
             if f.basename.lower().endswith(".ncz"):
                 ctx.warn("%s: compressed NCZ is not supported; decompress to NSP first" % f.basename)
                 continue
-            try:
-                out.extend(switch.nca_sections(f, ctx.keyring, files))
-            except (crypto.KeyMissing, crypto.CryptoMissing) as e:
-                ctx.warn("%s: needs %s" % (f.display_path(), e))
+            out.extend(_nca_open(f, ctx, files))
         elif not f.basename.lower().endswith((".tik", ".cert", ".xml", ".cnmt")):
             out.append(f)
     return out
@@ -1375,17 +1409,13 @@ def _xci_open(b, ctx):
     files = switch.xci_files(b)
     for f in files:
         if f.basename.lower().endswith(".nca"):
-            try:
-                out.extend(switch.nca_sections(f, ctx.keyring, files))
-            except (crypto.KeyMissing, crypto.CryptoMissing) as e:
-                ctx.warn("%s: needs %s" % (f.display_path(), e))
+            out.extend(_nca_open(f, ctx, files))
     return out
 
 
 register(Unpacker("xci", lambda b, c: b.read(0x100, 4) == b"HEAD", _switch_guard(_xci_open),
                   description="Switch XCI cartridge image"))
-register(Unpacker("nca", lambda b, c: b.ext == "nca", _switch_guard(
-    lambda b, c: switch.nca_sections(b, c.keyring)), description="Switch NCA"))
+register(Unpacker("nca", lambda b, c: b.ext == "nca", _nca_open, description="Switch NCA"))
 register(Unpacker("romfs", lambda b, c: _head(b, 8) == b"\x50\x00\x00\x00\x00\x00\x00\x00",
                   lambda b, c: switch.romfs_files(b), description="Switch RomFS"))
 

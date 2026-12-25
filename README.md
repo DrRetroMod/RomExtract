@@ -106,7 +106,7 @@ The table is a summary. The [RomExtract Compatibility Tracker](https://github.co
 | Pokémon Box: Ruby & Sapphire (GBA games + GBA BIOS) | GameCube | Supported (tested on the European Rev 1 disc: all 20 Ruby/Sapphire ROMs and the GBA BIOS) |
 | Animal Forest / Doubutsu no Mori (Famicom games) | N64 | Supported (7 verified, the rest kept as unverified) |
 | Atari: 80 Classic Games in One! | PC | Supported (tested: 70 of 71) |
-| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch | Supported (Switch needs your keys; tested on Switch: 10 of 11) |
+| Disney Classic Games: Aladdin, Lion King, Jungle Book DLC | Switch | Supported (Switch needs your keys; tested on Switch: all listed ROMs verified, plus the sound-test ROM and 3 boot ROMs) |
 | Intellivision Lives! | PS2 | Supported (tested on the European disc: all 75 verified, plus 2 BIOS files) |
 | Zelda Collector's Edition, OoT & Master Quest | GameCube | Supported (tested: Zelda 1 & 2, OoT, MM, OoT MQ verified) |
 | Mega Drive Classic Collection Gold Edition | PC disc | Supported (needs 7-Zip for `SCCGE.exe`; tested on the Australian disc: all 46 verified) |
@@ -265,7 +265,7 @@ Collections often carry the BIOS or boot ROM their emulator needs, such as the P
 
 - **Disc formats.** WIA and NKit images aren't read. Convert them to ISO, or extract them to a folder with Dolphin first. Wii U `.wux`/`.wud` decryption has only been checked on made-up test discs so far, not on a real disc with its key. `.wua` files and RVZ files compressed with zstd need libzstd (`brew install zstd`) on Python older than 3.14.
 - **3DS images** must be decrypted. CIA packages have only been checked on made-up test files.
-- **Switch updates.** Patch NCAs (BKTR) are skipped, so ROMs added only by an update aren't seen.
+- **Switch updates.** An update only holds what changed, so add it together with the game it belongs to (both files, or the folder they're in). On its own it can't be searched, and the log says so.
 - **SNES Virtual Console sound.** For a game outside the built-in table, a few very quiet samples may not be recoverable, so the rebuilt ROM stays unverified. Kirby's Dream Land 3 is one of these.
 - **Compressed save states.** Dolphin states (LZO) and most PCSX2 states (ZIP) are unpacked only if the container is one listed above. Uncompressed states and memory dumps work.
 - **Arcade ROMs.** Arcade ROMs (SNK 40th, Cowabunga) need MAME set rebuilding and aren't extracted.

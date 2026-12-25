@@ -22,6 +22,12 @@ class Catalogue(unittest.TestCase):
         self.assertIn('unverified', f.filename())
         self.assertIn('_Unverified', f.folder())
 
+    def test_music_player_copies_are_marked_not_playable(self):
+        copies = [d for d, n in catalogue.NAMES.items() if n.endswith("(cut-down copy for the music player)")]
+        self.assertEqual(len(copies), 6)
+        for digest in copies:
+            self.assertIn("Not a playable game", catalogue.LIMITATIONS[digest])
+
     def test_saved_and_missing_from_observed_release(self):
         coll = next(c for c in modules.load_collections() if c.id == 'animal-crossing-gc')
         digest = next(iter(catalogue.COLLECTIONS[coll.id]))

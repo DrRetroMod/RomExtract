@@ -262,6 +262,90 @@ class Codecs(unittest.TestCase):
         self.assertEqual(codecs.pie_find_key(enc[:4]), key)
         self.assertEqual(codecs.pie_decrypt_range(enc[1000:2000], 1000, key), plain[1000:2000])
 
+    def test_pie_matches_the_cipher_word_by_word(self):
+        for key in (0, 1, 0xFFFFFFFF, *codecs.PIE_KEYS.values()):
+            for start, size in ((0, 0), (0, 3), (3, 61), (2, 63), (5, 1001), (0xFFFFFF00, 1024), (0x21A000003, 300),
+                                (0x10000 - 6, 0x10000 + 11)):
+                if size > 0x10000 and key != 1:
+                    continue
+                want = b"".join(codecs._pie_word_key(w, key).to_bytes(4, "little")
+                                for w in range(start & ~3, start + size, 4))[start & 3:][:size]
+                self.assertEqual(codecs.pie_decrypt_range(bytes(size), start, key), want)
+
+    def test_md_rom_at_any_position_in_an_archive(self):
+        rom = bytearray(0x20000)
+        rom[:8], rom[0x100:0x110] = bytes.fromhex("00FF000000000200"), b"SEGA GENESIS    "
+        rom[0x150:0x15A], rom[0x1A0:0x1A8] = b"ODD PLACES", struct.pack(">II", 0, 0x1FFFF)
+        for start in (0, 1, 2, 1001, 4096):
+            found = list(detect.detect_md(BytesBlob(b"\x55" * start + bytes(rom) + b"\x55" * 99, "x"), 1 << 20))
+            self.assertEqual([(c.base, c.size_hint, c.title) for c in found], [(start, 0x20000, "ODD PLACES")])
+
+    def test_random_data_is_not_a_huge_nes_rom(self):
+        head = bytes.fromhex("4e45531a031c9eab18ca633e9e8c515a")
+        self.assertEqual(list(detect.detect_nes(BytesBlob(head + bytes(80 << 20), "x"), 1 << 30)), [])
+        good = b"NES\x1a" + bytes([2, 1, 0x10, 0x08, 0, 0, 0, 7, 1, 0, 1, 1])     # a real NES 2.0 header
+        c, = detect.detect_nes(BytesBlob(good + bytes(40960), "x"), 1 << 20)
+        self.assertEqual(c.size_hint, 16 + 40960)
+
+    def test_snes_header_is_not_used_for_the_game_in_front(self):
+        def header(mode):
+            return b"TWO GAMES".ljust(21) + bytes([mode, 0, 12, 0, 1, 0x33, 0]) + struct.pack("<HH", 0x1234, 0xEDCB)
+        for mode, strong in ((0x31, {0x400006}), (0x35, {6, 0x400006})):
+            blob = BytesBlob(bytes(0x400006 + 0xFFC0) + header(mode) + bytes(0x400000), "x")
+            self.assertEqual({c.base for c in detect.detect_snes(blob, 99) if c.strong}, strong)
+
+    def test_mbundle_whose_top_object_is_given_by_position(self):
+        files = {"a.md": b"first" * 9, "b.gb": b"second" * 9}
+        plain = plistlib.dumps(files, fmt=plistlib.FMT_BINARY)
+        osz, top, table = plain[-26], *struct.unpack(">QQ", plain[-16:])
+        place = int.from_bytes(plain[table + top * osz:][:osz], "big")
+        for data in (plain, plain[:-16] + struct.pack(">Q", place - 8 + 0) + plain[-8:]):
+            # The position form is only told apart when it isn't a valid number.
+            got = {f.name: f.data() for f in containers.bplist_files(BytesBlob(data, "x.mbundle"))}
+            self.assertEqual(got, files)
+        self.assertEqual(containers.bplist_files(BytesBlob(plain[:-16] + b"\x7f" * 8 + plain[-8:], "x")), [])
+
+    @unittest.skipUnless(crypto.available(), "needs the cryptography module")
+    def test_switch_update_is_applied_to_its_base_game(self):
+        from romextractor import switch
+        key, ctr, off = bytes(range(16)), bytes([9, 0, 0, 0, 7, 0, 0, 0]), 0x400
+        rnd = random.Random(3)
+        old = bytes(rnd.getrandbits(8) for _ in range(0x30000))
+        new = bytes(rnd.getrandbits(8) for _ in range(0x9000))
+        upper = bytes(reversed(ctr))
+
+        def table(end, rows, entry):
+            block = struct.pack("<IIQ", 0, len(rows), end) + b"".join(struct.pack(entry, *r) for r in rows)
+            return struct.pack("<IIQ", 0, 1, end).ljust(0x4000, b"\0") + block.ljust(0x4000, b"\0")
+
+        def crypt(o, data, generation=None):
+            c = upper if generation is None else upper[:4] + generation.to_bytes(4, "big")
+            return crypto.aes_ctr_decrypt(key, c + ((off + o) >> 4).to_bytes(8, "big"), data)
+
+        # base, update, base from another place, update again from an odd place
+        rows = [(0, 0x100, 0), (0x12345, 0, 1), (0x16000, 0x20000, 0), (0x20001, 0x5003, 1)]
+        end = 0x22000
+        want = old[0x100:0x12445] + new[:0x3CBB] + old[0x20000:0x2A001] + new[0x5003:0x5003 + 0x1FFF]
+        maps, ctrs = table(end, rows, "<QQI"), table(0x9000, [(0, 0, 1), (0x5000, 0, 2)], "<QII")
+        sec = crypt(0, new[:0x5000], 1) + crypt(0x5000, new[0x5000:], 2) + crypt(0x9000, maps) + crypt(0x11000, ctrs)
+        info = struct.pack("<QQ4sIII", 0x9000, 0x8000, b"BKTR", 1, 4, 0) + struct.pack("<QQ4sIII", 0x11000, 0x8000, b"BKTR", 1, 2, 0)
+        nca = BytesBlob(bytes(off) + sec, "u.nca")
+        got = switch._patched_section(nca, off, len(sec), key, ctr, info, BytesBlob(old, "old"))
+        self.assertEqual(got.size, end)
+        self.assertEqual(got.data(), want)
+        self.assertEqual(got.read(0x12340, 11), want[0x12340:0x1234B])
+        with self.assertRaises(switch.SwitchError):         # too short to be the right base game
+            switch._patched_section(nca, off, len(sec), key, ctr, info, BytesBlob(old[:0x8000], "old")).data()
+        with self.assertRaises(switch.SwitchError):
+            switch._patched_section(nca, off, len(sec), key, ctr, bytes(0x40), BytesBlob(old, "old"))
+
+    def test_switch_update_without_its_game_says_so(self):
+        from unittest.mock import patch
+        ctx = containers.Context(crypto.Keyring(), log=lambda m: None)
+        with patch.object(containers.switch, "nca_sections", side_effect=containers.switch.BaseMissing(1)):
+            self.assertEqual(containers._nca_open(BytesBlob(b"x", "up.nca"), ctx), [])
+        self.assertIn("Add the game itself", ctx.warnings[0])
+
     def test_smc_dat(self):
         plain = bytearray(random.Random(5).getrandbits(8) for _ in range(5000))
         shuffled = bytearray(plain)

@@ -6,6 +6,7 @@ assets.pie keystream description, and the nesdev FDS/QD notes).
 """
 from __future__ import annotations
 
+import functools
 import struct
 
 
@@ -406,23 +407,43 @@ def _pie_word_key(word_offset_bytes: int, game_key: int) -> int:
     return t5 ^ (t5 >> 16)
 
 
+_PIE_WORDS = 0x4000                                 # words worked out at a time (64 KB)
+
+
+@functools.lru_cache(maxsize=4)
+def _pie_lanes(n):
+    """One 64-bit lane per word: all ones, all 32-bit masks, and 0, 4, 8…"""
+    ones = int.from_bytes(b"\1\0\0\0\0\0\0\0" * n, "little")
+    return ones, ones * M32, int.from_bytes(struct.pack("<%dQ" % n, *range(0, n * 4, 4)), "little")
+
+
+def _pie_keystream(base: int, n: int, game_key: int) -> bytes:
+    """The key bytes of ``n`` words from offset ``base``: _pie_word_key on every
+    word at once. Each word sits in its own 64-bit lane of one big number, so
+    a 32-bit multiplication never reaches the next lane."""
+    ones, mask, steps = _pie_lanes(n)
+    s = (((ones * (base & M32) + steps) & mask) * 0xCC9E2D51) & mask
+    s = ((s << 15) & mask) | ((s >> 17) & mask)
+    t = ((s * 0x1B873593) & mask) ^ (ones * game_key)
+    t = ((t << 13) & mask) | ((t >> 19) & mask)
+    t = (t * 5 + ones * (M32 + 1 - 0x19AB949C)) & mask
+    t = ((t ^ (((t ^ (ones * 0x40000)) >> 16) & (ones * 0xFFFF))) * 0x85EBCA6B) & mask
+    t = ((t ^ ((t >> 13) & (ones * 0x7FFFF))) * 0xC2B2AE35) & mask
+    t ^= (t >> 16) & (ones * 0xFFFF)
+    return struct.pack("<%dI" % n, *struct.unpack("<" + "I4x" * n, t.to_bytes(n * 8, "little")))
+
+
 def pie_decrypt_range(cipher: bytes, file_offset: int, game_key: int) -> bytes:
     """Decrypt bytes that start at ``file_offset`` in an assets.pie file."""
-    out = bytearray(cipher)
-    base = file_offset & ~3
-    pre = file_offset - base
-    n = len(out)
-    i = 0
-    w = base
-    while i < n:
-        k = _pie_word_key(w, game_key).to_bytes(4, "little")
-        for j in range(pre if i == 0 else 0, 4):
-            if i >= n:
-                break
-            out[i] ^= k[j]
-            i += 1
-        w += 4
-    return bytes(out)
+    pre = file_offset & 3
+    base, total = file_offset - pre, pre + len(cipher)
+    if total <= 64:
+        key = b"".join(_pie_word_key(w, game_key).to_bytes(4, "little") for w in range(base, base + total, 4))
+    else:
+        key = b"".join(_pie_keystream(base + o, min(_PIE_WORDS, (total - o + 3) // 4), game_key)
+                       for o in range(0, total, _PIE_WORDS * 4))
+    key = key[pre:total]
+    return (int.from_bytes(cipher, "little") ^ int.from_bytes(key, "little")).to_bytes(len(cipher), "little")
 
 
 def pie_find_key(head: bytes, keys=None) -> int:

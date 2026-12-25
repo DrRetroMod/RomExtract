@@ -13,8 +13,7 @@
       "label": "Nintendo Switch",
       "ids": [],
       "tested": true,
-      "found": "10/11",
-      "result": "partial"
+      "found": "11/11 + boot ROMs"
     }
   ],
   "match": [
@@ -34,11 +33,11 @@
     "Aladdin (World) (En) (Disney Classic Games)",
     "Aladdin (World) (Ja) (Disney Classic Games)",
     "Aladdin (World) (Disney Classic Games)",
-    "JungleBookMusicROM.sfc",
+    "Jungle Book, The (sound test ROM, Disney Classic Games)",
     "Lion King, The (World) (En) (Disney Classic Games)",
     "Lion King, The (World) (Ja) (Disney Classic Games)"
   ],
-  "notes": "JungleBookMusicROM.sfc is a sound-test ROM made for the collection and has no No-Intro entry, so it appears as unverified.",
+  "notes": "The Jungle Book sound test is a ROM made for the collection. It has no No-Intro entry, so it's saved in _Unverified.",
   "id": "disney-classic-games",
   "bios": [
     "Game Boy Advance boot ROM (agb_boot.bin)",

@@ -12,12 +12,14 @@
   "match": [
     "neo geo pocket color selection vol",
     "neogeo pocket color selection vol2",
-    "ngpc selection"
+    "ngpc selection",
+    "neogeo pocket color selection vol.2",
+    "neogeo pocket color selection vol. 2"
   ],
   "expected": [],
   "bios": [
     "Neo Geo Pocket BIOS",
     "Neo Geo Pocket Color BIOS"
   ],
-  "notes": "RED-Project has no DAT for this volume yet, so there is no checklist. The two Neo Geo Pocket boot ROMs are the same ones Volume 1 carries. Not yet checked against a real copy."
+  "notes": "RED-Project has no DAT for this volume yet, so there is no checklist. The two Neo Geo Pocket boot ROMs are the same ones Volume 1 carries. The PC version's files gave the games and both boot ROMs, three of the games in versions No-Intro doesn't list; a console copy hasn't been tried yet."
 }

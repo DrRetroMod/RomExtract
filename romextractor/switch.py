@@ -2,13 +2,14 @@
 
 Requires the user's own prod.keys (header_key, key_area_key_application_XX,
 titlekek_XX) and, for retail NSPs, the ticket inside the NSP or title.keys.
-Base games and DLC (AddOnContent) are supported; update patches (BKTR) are
-not, because collection ROMs live in the base/DLC RomFS.
+Base games and DLC (AddOnContent) are read on their own. An update only holds
+what changed (a BKTR section), so it is read together with its base game.
 """
 from __future__ import annotations
 
 import struct
-from typing import List, Optional
+from bisect import bisect_right
+from typing import Callable, List, Optional
 
 from .blob import Blob, TransformBlob
 from . import crypto
@@ -16,6 +17,10 @@ from . import crypto
 
 class SwitchError(Exception):
     pass
+
+
+class BaseMissing(SwitchError):
+    """An update without the game it updates."""
 
 
 def pfs0_entries(blob: Blob, magic=b"PFS0", entry_size=0x18):
@@ -77,8 +82,12 @@ def _ticket_title_keys(siblings: List[Blob]):
     return keys
 
 
-def nca_sections(blob: Blob, keyring: crypto.Keyring, siblings: List[Blob] = ()) -> List[Blob]:
-    """Return decrypted section blobs (RomFS / PFS0 regions) of an NCA."""
+def nca_sections(blob: Blob, keyring: crypto.Keyring, siblings: List[Blob] = (),
+                 base: Optional[Callable[[int], Optional[Blob]]] = None, raw_program=False) -> List[Blob]:
+    """Return decrypted section blobs (RomFS / PFS0 regions) of an NCA.
+
+    ``base(title_id)`` gives the base game's whole program section, which an
+    update is applied to; ``raw_program`` returns just that section."""
     if blob.size < 0xC00:
         return []
     if not crypto.available():
@@ -96,6 +105,8 @@ def nca_sections(blob: Blob, keyring: crypto.Keyring, siblings: List[Blob] = ())
     rights = hdr[0x230:0x240]
     title_id = struct.unpack("<Q", hdr[0x210:0x218])[0]
     label = "%s %016X" % (CONTENT_TYPES.get(ctype, "NCA"), title_id)
+    if raw_program and ctype != 0:
+        return []
 
     if any(rights):
         tk = _ticket_title_keys(siblings).get(bytes(rights)) or keyring.title_keys.get(bytes(rights))
@@ -123,14 +134,25 @@ def nca_sections(blob: Blob, keyring: crypto.Keyring, siblings: List[Blob] = ())
         fs_type, hash_type, enc = fsh[2], fsh[3], fsh[4]
         section_ctr = fsh[0x140:0x148]
         if enc == 4:
-            continue  # BKTR patch section (updates) – not supported
-        if enc == 1:
+            if raw_program or base is None:
+                continue
+            old = base(title_id)
+            if old is None:
+                raise BaseMissing(title_id)
+            sec = _patched_section(blob, sec_off, sec_size, ctr_key, section_ctr, fsh[0x100:0x140], old)
+            label += " (updated)"
+        elif enc == 1:
             sec = blob.slice(sec_off, sec_size, "")
         elif enc == 3:
             sec = _ctr_blob(blob, sec_off, sec_size, ctr_key, section_ctr)
         else:
             continue
         hd = fsh[8:0x100]
+        if raw_program:
+            if fs_type == 0:
+                sec.name = "%016X" % title_id
+                out.append(sec)
+            continue
         if fs_type == 0 and hash_type == 3 and hd[:4] == b"IVFC":
             lvl = 0x10 + 5 * 0x18
             r_off, r_size = struct.unpack("<QQ", hd[lvl:lvl + 16])
@@ -156,6 +178,84 @@ def _ctr_blob(nca: Blob, off: int, size: int, key: bytes, section_ctr: bytes) ->
         return crypto.aes_ctr_decrypt(key, ctr, ct)
 
     return TransformBlob(size, bs, block, name="", parent=nca, cache=32)
+
+
+# -------------------------------------------------------------- updates ---
+def _bucket_tree(sec: Blob, info: bytes, entry: str):
+    """The entries of a BKTR table: a 16 KB node block, then 16 KB entry blocks."""
+    off, size, magic, _ver, count = struct.unpack("<QQ4sII", info[:0x1C])
+    n = struct.calcsize(entry)
+    if magic != b"BKTR" or not 0x4000 <= size <= 256 << 20 or off + size > sec.size or count * n > size:
+        raise SwitchError("the update's patch table is damaged")
+    raw = sec.read(off, size)
+    _pad, blocks, end = struct.unpack("<IIQ", raw[:16])
+    out = []
+    for i in range(1, blocks + 1):
+        head = raw[i * 0x4000:i * 0x4000 + 16]
+        if len(head) < 16:
+            raise SwitchError("the update's patch table is cut short")
+        num = struct.unpack("<I", head[4:8])[0]
+        rows = raw[i * 0x4000 + 16:i * 0x4000 + 16 + num * n]
+        if num > (0x4000 - 16) // n or len(rows) != num * n:
+            raise SwitchError("the update's patch table is damaged")
+        out += struct.iter_unpack(entry, rows)
+    starts = [r[0] for r in out]
+    if len(out) != count or not out or starts[0] != 0 or any(a >= b for a, b in zip(starts, starts[1:])) \
+            or starts[-1] >= end:
+        raise SwitchError("the update's patch table is damaged")
+    return off, end, starts, out
+
+
+def _patched_section(nca: Blob, off: int, size: int, key: bytes, section_ctr: bytes, info: bytes, old: Blob) -> Blob:
+    """The section after the update: each stretch comes from the update or the base game."""
+    plain = _ctr_blob(nca, off, size, key, section_ctr)     # the tables use the section's own counter
+    ctr_off, _ctr_end, ctr_starts, ctrs = _bucket_tree(plain, info[0x20:], "<QII")
+    map_off, end, starts, rows = _bucket_tree(plain, info, "<QQI")
+    data_end = min(ctr_off, map_off)
+    upper = bytes(reversed(section_ctr))[:4]
+
+    def patch_read(o, n):
+        if o + n > data_end:
+            raise SwitchError("the update points outside its own data")
+        parts = []
+        while n > 0:
+            i = bisect_right(ctr_starts, o) - 1
+            stop = ctr_starts[i + 1] if i + 1 < len(ctr_starts) else data_end
+            take, skip = min(n, stop - o), o & 15
+            ctr = upper + ctrs[i][2].to_bytes(4, "big") + ((off + o - skip) >> 4).to_bytes(8, "big")
+            parts.append(crypto.aes_ctr_decrypt(key, ctr, nca.read(off + o - skip, take + skip))[skip:])
+            o, n = o + take, n - take
+        return b"".join(parts)
+
+    bs = 0x10000
+
+    def block(i):
+        o, stop, parts = i * bs, min((i + 1) * bs, end), []
+        while o < stop:
+            k = bisect_right(starts, o) - 1
+            virt, phys, from_patch = rows[k]
+            take = min(stop, starts[k + 1] if k + 1 < len(starts) else end) - o
+            d = patch_read(phys + o - virt, take) if from_patch else old.read(phys + o - virt, take)
+            if len(d) != take:
+                raise SwitchError("the base game is not the one this update is for")
+            parts.append(d)
+            o += take
+        return b"".join(parts)
+
+    return TransformBlob(end, bs, block, name="", parent=nca, cache=32)
+
+
+def program_sections(package: Blob, keyring: crypto.Keyring) -> List[Blob]:
+    """The whole program section of each game in an XCI or NSP, named by its title ID."""
+    files = xci_files(package) or pfs0_files(package)
+    out = []
+    for f in files:
+        if f.basename.lower().endswith(".nca"):
+            try:
+                out.extend(nca_sections(f, keyring, files, raw_program=True))
+            except crypto.KeyMissing:
+                pass
+    return out
 
 
 # ---------------------------------------------------------------- RomFS ---

@@ -80,6 +80,9 @@ def detect_nes(blob: Blob, limit: int) -> Iterator[Candidate]:
             continue
         if not nes2 and prg > 64:
             continue
+        # NES 2.0 keeps these bits at zero; data that isn't a header rarely does.
+        if nes2 and (h[12] & 0xFC or h[14] & 0xFC or h[15] & 0xC0):
+            continue
         size = 16 + (512 if h[6] & 4 else 0) + prg * 16384 + chr_ * 8192
         if pos + size > blob.size:
             continue
@@ -175,7 +178,10 @@ def detect_snes(blob: Blob, limit: int) -> Iterator[Candidate]:
                 if base < 0 or base in seen:
                     continue
                 seen.add(base)
-                yield Candidate("snes", base, rom_size, title=title, strong=(o in offs))
+                # Only map mode 5 keeps its header 4 MB in. For any other, that start
+                # is the game stored in front of this one: only a known hash counts.
+                yield Candidate("snes", base, rom_size, title=title,
+                                strong=o in offs and (o != 0x40FFC0 or mode & 0x0F == 5))
                 found += 1
             if found >= limit:
                 return
@@ -209,13 +215,16 @@ def detect_md(blob: Blob, limit: int) -> Iterator[Candidate]:
     seen = set()
     for magic, swapped in ((b"SEGA", False), (b"ESAG", True)):
         for pos in blob.iter_find(magic, limit=limit):
-            for base in (pos - 0x100, pos - 0x101):
-                if base < 0 or base in seen or base & 1:
-                    continue
-                c = _md_candidate(blob.read(base, 0x200), base, blob.size, swapped)
-                if c:
+            # The even start first. An archive can also put a ROM at an odd one
+            # (Digital Eclipse's .mbundle does): that one needs a full header.
+            for base in sorted((pos - 0x100, pos - 0x101), key=lambda o: o & 1):
+                if base in seen:
+                    break
+                c = _md_candidate(blob.read(base, 0x200), base, blob.size, swapped) if base >= 0 else None
+                if c and (c.strong or not base & 1):
                     seen.add(base)
                     yield c
+                    break
     # Super Magic Drive interleaved dumps (whole file only).
     if blob.size > 512 and (blob.size - 512) % 16384 == 0:
         h = blob.read(0, 16)

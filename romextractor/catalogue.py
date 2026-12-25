@@ -12,6 +12,8 @@ LIMITATIONS = {
     "501f7de781b7689ab05fed956c4b65c4affc174c":
         "SNES sound was rebuilt, but the resulting ROM differs from the cartridge reference",
 }
+LIMITATIONS.update((digest, "Not a playable game: the collection only uses it to play the music")
+                   for digest, name in NAMES.items() if name.endswith("(cut-down copy for the music player)"))
 
 
 def named_row(row):
